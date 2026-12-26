@@ -18,7 +18,7 @@ export const HEROES = [
       "accent": "#ffaac8",
       "glow": "#93e3ff"
     },
-    "description": "举起肉桂卷盾保护队友，用冲撞和击飞开团。",
+    "description": "「躲到我身后！我把盾举高点，你从耳朵缝里瞄准！」",
     "lane": "bot",
     "difficulty": 1,
     "radius": 0.75,
@@ -46,7 +46,7 @@ export const HEROES = [
       {
         "name": "垂耳守护撞",
         "key": "Q",
-        "description": "向前举盾冲撞，击飞落点附近的敌人。",
+        "description": "长耳往后一甩，举盾前冲，击飞落点附近的敌人。",
         "cooldown": 9,
         "mana": 50,
         "range": 7.5,
@@ -89,7 +89,7 @@ export const HEROES = [
       {
         "name": "肉桂卷护盾",
         "key": "E",
-        "description": "撑起肉桂卷护盾，对身边的敌人造成伤害和减速。",
+        "description": "给自己裹上肉桂卷护盾，震伤身边的敌人并使其减速。",
         "cooldown": 11,
         "mana": 60,
         "range": 4.5,
@@ -140,7 +140,7 @@ export const HEROES = [
       {
         "name": "云朵震地跳",
         "key": "R",
-        "description": "跃向目标区域，落地时击飞敌人并留下减速云团。",
+        "description": "跃向指定区域，咚！落地击飞敌人，留下减速云团。",
         "cooldown": 50,
         "mana": 100,
         "range": 9.5,
@@ -175,7 +175,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "甜卷重击",
-      "desc": "每第三次普攻改用肉桂卷盾砸地，对目标额外造成自身 4% 最大生命的法术伤害并减速 30%，持续 1 秒。",
+      "desc": "每第三次普攻，肉桂卷盾咚地砸下！对目标额外造成相当于自身最大生命 4% 的法术伤害，并使其减速 30%，持续 1 秒。",
       "tags": [
         "slow"
       ],
@@ -212,7 +212,7 @@ export const HEROES = [
       "accent": "#ffc244",
       "glow": "#ffab78"
     },
-    "description": "挥舞奶瓶双锤近身缠斗，施放技能后接普攻回血。",
+    "description": "「奶瓶要摇匀，双锤要抡圆！来，陪我练练！」",
     "lane": "top",
     "difficulty": 2,
     "radius": 0.62,
@@ -240,7 +240,7 @@ export const HEROES = [
       {
         "name": "奶瓶横扫",
         "key": "Q",
-        "description": "挥动奶瓶锤横扫前方扇形区域，造成伤害并减速。",
+        "description": "抡圆奶瓶锤，横扫前方扇形区域，打伤敌人并使其减速。",
         "cooldown": 6.5,
         "mana": 40,
         "range": 5.5,
@@ -282,7 +282,7 @@ export const HEROES = [
       {
         "name": "滚滚冲锋",
         "key": "E",
-        "description": "滚成一团向前疾冲，提高攻速。",
+        "description": "蜷成小团子向前翻滚，撞伤沿途敌人并提高自身攻速。",
         "cooldown": 10,
         "mana": 50,
         "range": 5.5,
@@ -332,7 +332,7 @@ export const HEROES = [
       {
         "name": "双锤转圈圈",
         "key": "R",
-        "description": "抡起双锤持续旋转，攻击周围目标并减少所受伤害。",
+        "description": "双锤转成小风车，持续打击周围敌人，旋转时自身受到的伤害降低。",
         "cooldown": 42,
         "mana": 100,
         "range": 4.2,
@@ -366,7 +366,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "越锤越勇",
-      "desc": "施放技能后，4 秒内的下一次普攻变为奶瓶重锤：额外造成 80(+50%物攻) 点物理伤害，并回复自身 5% 最大生命。",
+      "desc": "施放技能后，4 秒内的下一次普攻变为奶瓶重锤。狠狠一敲，额外造成 80(+50%物攻) 点物理伤害，并回复自身 5% 最大生命。",
       "tags": [
         "heal"
       ],
@@ -403,7 +403,7 @@ export const HEROES = [
       "accent": "#ffda77",
       "glow": "#ffaacf"
     },
-    "description": "挥动花杖发射穿透花瓣，从远处聚拢敌人。",
+    "description": "「请站近一点呀，花环里还有空位呢。」",
     "lane": "mid",
     "difficulty": 2,
     "radius": 0.58,
@@ -431,7 +431,7 @@ export const HEROES = [
       {
         "name": "花瓣穿心波",
         "key": "Q",
-        "description": "挥出穿透花浪，对沿途敌人造成伤害。",
+        "description": "轻点花杖，卷起一道花浪，穿透并伤害沿途敌人。",
         "cooldown": 6.3,
         "mana": 50,
         "range": 12,
@@ -472,7 +472,7 @@ export const HEROES = [
       {
         "name": "花环聚拢",
         "key": "E",
-        "description": "花环短暂延迟后收拢，将区域内敌人拉向中心。",
+        "description": "花环稍后收紧，把圈内敌人拉向花心并使其减速。",
         "cooldown": 11,
         "mana": 70,
         "range": 9,
@@ -516,7 +516,7 @@ export const HEROES = [
       {
         "name": "缤纷花瓣雨",
         "key": "R",
-        "description": "在目标区域洒下五波花瓣，造成伤害和减速。",
+        "description": "指定区域接连下起五波花瓣雨，每波都能伤害敌人并使其减速。",
         "cooldown": 48,
         "mana": 120,
         "range": 11,
@@ -552,7 +552,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "三瓣花开",
-      "desc": "技能命中敌人会留下一层花印(持续 5 秒)。叠满 3 层时花朵绽放：造成目标 6% 最大生命的法术伤害(对非英雄上限 300)并眩晕 0.75 秒。",
+      "desc": "技能每次命中敌人都盖上一层花印，持续 5 秒。叠满 3 层，花开啦！造成相当于目标最大生命 6% 的法术伤害（对非英雄上限 300），并眩晕目标 0.75 秒。",
       "tags": [
         "control"
       ],
@@ -590,7 +590,7 @@ export const HEROES = [
       "accent": "#43d9f2",
       "glow": "#ffe878"
     },
-    "description": "用水枪连续射击提升攻速，靠翻跃拉开距离。",
+    "description": "「说好只打水仗的，谁把池塘接到我水枪上啦？」",
     "lane": "bot",
     "difficulty": 2,
     "radius": 0.58,
@@ -618,7 +618,7 @@ export const HEROES = [
       {
         "name": "高压水柱",
         "key": "Q",
-        "description": "喷出穿透兵线的水柱，击中英雄时停止并使其减速。",
+        "description": "水柱嗖地穿过兵线，减速沿途敌人，撞上敌方英雄就停下。",
         "cooldown": 8,
         "mana": 50,
         "range": 14,
@@ -662,7 +662,7 @@ export const HEROES = [
       {
         "name": "扑腾翻跃",
         "key": "E",
-        "description": "拍着翅膀向指定方向翻跃，下一次普攻必定暴击。",
+        "description": "扑腾双翅朝指定方向翻跃，落地加速，紧接着的下一次普攻必定暴击。",
         "cooldown": 9,
         "mana": 40,
         "range": 5,
@@ -697,7 +697,7 @@ export const HEROES = [
       {
         "name": "哗啦水弹雨",
         "key": "R",
-        "description": "向目标区域洒下水弹雨，持续造成伤害和减速。",
+        "description": "哗啦！水弹密密落在指定区域，持续伤害敌人并使其减速。",
         "cooldown": 50,
         "mana": 110,
         "range": 11.5,
@@ -733,7 +733,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "水枪连射",
-      "desc": "普攻命中获得一层水枪连射(最多 5 层，持续 3 秒)，每层提高 6% 攻速。满层时移速提高 10%，且普攻额外造成 20(+每级 4) 点物理伤害。",
+      "desc": "水枪越打越快！普攻命中获得一层水枪连射（最多 5 层，持续 3 秒），每层提高 6% 攻速。满层时移速提高 10%，普攻额外造成 20(+每级 4) 点物理伤害。",
       "tags": [
         "buff"
       ],
@@ -772,7 +772,7 @@ export const HEROES = [
       "accent": "#ff82bb",
       "glow": "#d4abff"
     },
-    "description": "藏在野区伺机突进，用短刃追击残血目标。",
+    "description": "「嘘，别告诉落单的那位。惊喜得从背后送！」",
     "lane": "jungle",
     "difficulty": 3,
     "radius": 0.58,
@@ -800,7 +800,7 @@ export const HEROES = [
       {
         "name": "鬼影突刺",
         "key": "Q",
-        "description": "持短刃向前突刺，命中英雄可返还部分冷却。",
+        "description": "化作鬼影向前突刺，刺中敌方英雄可返还本技能的部分冷却时间。",
         "cooldown": 7,
         "mana": 40,
         "range": 6.5,
@@ -842,7 +842,7 @@ export const HEROES = [
       {
         "name": "三叶飞刃",
         "key": "E",
-        "description": "向前方扇形区域掷出三把小飞刃，使命中的目标减速。",
+        "description": "手腕一抖，三把飞刃向前呈扇形飞出，命中后使目标减速。",
         "cooldown": 8,
         "mana": 50,
         "range": 9,
@@ -888,7 +888,7 @@ export const HEROES = [
       {
         "name": "恶魔追击",
         "key": "R",
-        "description": "闪到指定敌方英雄身边挥刃，根据其已损生命追加伤害。",
+        "description": "锁定敌方英雄，闪到身边送上一刀。目标已损失的生命越多，追加伤害越高。",
         "cooldown": 40,
         "mana": 100,
         "range": 8,
@@ -921,7 +921,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "捣蛋连击",
-      "desc": "捣蛋时间：对生命值低于 40% 的敌人造成的伤害提高 18%。参与击杀英雄后，立即刷新一、二技能冷却并回复 8% 最大生命。对野怪造成的伤害提高 25%。",
+      "desc": "捣蛋还没完！对生命值低于 40% 的敌人造成的伤害提高 18%。击杀敌方英雄或拿到助攻后，立即刷新一、二技能冷却并回复自身 8% 最大生命。对野怪造成的伤害提高 25%。",
       "tags": [
         "burst"
       ],

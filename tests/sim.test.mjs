@@ -33,23 +33,23 @@ test('saved hero labels follow the current roster on both teams', () => {
 test('all five passive descriptions and mechanic values match the original roster', () => {
   const expected = {
     tank: {
-      desc: '每第三次普攻改用肉桂卷盾砸地，对目标额外造成自身 4% 最大生命的法术伤害并减速 30%，持续 1 秒。',
+      desc: '每第三次普攻，肉桂卷盾咚地砸下！对目标额外造成相当于自身最大生命 4% 的法术伤害，并使其减速 30%，持续 1 秒。',
       values: { hits: 3, hpRatio: 0.04, slow: 0.3, slowDur: 1 },
     },
     fighter: {
-      desc: '施放技能后，4 秒内的下一次普攻变为奶瓶重锤：额外造成 80(+50%物攻) 点物理伤害，并回复自身 5% 最大生命。',
+      desc: '施放技能后，4 秒内的下一次普攻变为奶瓶重锤。狠狠一敲，额外造成 80(+50%物攻) 点物理伤害，并回复自身 5% 最大生命。',
       values: { damage: 80, adRatio: 0.5, healHpRatio: 0.05, window: 4 },
     },
     mage: {
-      desc: '技能命中敌人会留下一层花印(持续 5 秒)。叠满 3 层时花朵绽放：造成目标 6% 最大生命的法术伤害(对非英雄上限 300)并眩晕 0.75 秒。',
+      desc: '技能每次命中敌人都盖上一层花印，持续 5 秒。叠满 3 层，花开啦！造成相当于目标最大生命 6% 的法术伤害（对非英雄上限 300），并眩晕目标 0.75 秒。',
       values: { stacks: 3, duration: 5, hpRatio: 0.06, cap: 300, stun: 0.75 },
     },
     marksman: {
-      desc: '普攻命中获得一层水枪连射(最多 5 层，持续 3 秒)，每层提高 6% 攻速。满层时移速提高 10%，且普攻额外造成 20(+每级 4) 点物理伤害。',
+      desc: '水枪越打越快！普攻命中获得一层水枪连射（最多 5 层，持续 3 秒），每层提高 6% 攻速。满层时移速提高 10%，普攻额外造成 20(+每级 4) 点物理伤害。',
       values: { maxStacks: 5, duration: 3, asPerStack: 0.06, haste: 0.1, bonus: 20, bonusPerLevel: 4 },
     },
     assassin: {
-      desc: '捣蛋时间：对生命值低于 40% 的敌人造成的伤害提高 18%。参与击杀英雄后，立即刷新一、二技能冷却并回复 8% 最大生命。对野怪造成的伤害提高 25%。',
+      desc: '捣蛋还没完！对生命值低于 40% 的敌人造成的伤害提高 18%。击杀敌方英雄或拿到助攻后，立即刷新一、二技能冷却并回复自身 8% 最大生命。对野怪造成的伤害提高 25%。',
       values: { threshold: 0.4, bonus: 0.18, healHpRatio: 0.08, monsterBonus: 0.25 },
     },
   };

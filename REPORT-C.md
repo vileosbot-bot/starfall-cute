@@ -37,3 +37,10 @@
 - 启用浏览器运行 `node --test tests/{sim,save-world,save-slots,app-display,passive-detail,skill-timing}.test.mjs`，82 通过，0 跳过。
 - 未指定浏览器运行首轮改动的测试及 r302-gaps、select-result-settings-style、app-display、passive-detail、skill-timing、save-world、save-slots，210 通过，22 跳过，0 失败。
 - 首轮三项失败中，移动全屏和结算播报复测通过。首页和选人截图超阈值，独立 2D 联机页保留旧名。两项均涉及槽位外文件，未标记全绿。
+
+## 三轮 · 选人台词与技能说明
+
+- 五位萌宠的选人简介改为第一人称出场台词，保留原有队伍职责和实战建议。例如，美乐蒂用「请站近一点呀，花环里还有空位呢。」提示聚拢玩法。
+- 润色 15 条主动技能和 5 条被动说明，补充小元宝翻滚撞伤、美乐蒂花环减速和小黄鸭翻跃加速等已有表现。同步更新被动描述测试。
+- 与 `60401e0` 逐行比对，`dist/sim.js` 仅改 25 条 description / desc 字符串，`tests/sim.test.mjs` 仅改 5 条预期文案。逐条核对数字、百分比与中文次数，数值、技能名及逻辑均未改动。
+- Node 22.24.0 下 `npm run check` 和 `git diff --check` 通过。启用浏览器运行 sim、app-display、passive-detail、skill-timing、r302-gaps、select-result-settings-style，共 83 项通过，0 跳过。末次措辞微调后重跑 sim 和 passive-detail，56 项通过，0 跳过。二轮记录的截图基线和独立联机页问题本轮未处理。
