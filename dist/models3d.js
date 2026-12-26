@@ -8,7 +8,7 @@ import { Geo, mesh, M, Q, TAU, VERTEX_STRIDE, MAT, clamp, lerp, hex, shade, rng 
 import { attachment, markCloth, clothWeights, clothRig, solveCloth, CAPES } from './cloth3d.js';
 const DEG = Math.PI / 180;
 
-// Shared reference arm poses so weaponL mounts (Fan Kuai shield, Wang Zhaojun pipa) lock cleanly to forearms.
+// Shared reference arm poses for the shield and flower wand.
 export const TANK_STANCE_ARM_L = {
   armL: [-18 * DEG, -4 * DEG, -21 * DEG],
   foreL: [-68 * DEG, 36 * DEG, 0],
@@ -607,31 +607,6 @@ export function applyTeamChannel(groups, team) {
 
 
 
-// Shoulder tops stay legible from the lane camera even when the cape hides
-// the belt. Keep the gilt edge separate from the dyed fabric.
-function shoulderMantle(arm, x, y, radius, height, trim, seg) {
-  const opts={x,y,seg,smooth:false,caps:false};
-  arm.at(null).resetStyle().mat(MAT.metal).color(trim);
-  lathe(arm,[[radius*.94,-.022],[radius,0],[radius*.96,.014]],opts);
-  arm.mat(MAT.cloth).team(.96).color('#f6f0df');
-  lathe(arm,[[radius*.96,.014],[radius*.72,height*.76],[radius*.29,height]],opts);
-  arm.team(0).mat(MAT.metal).color(trim);
-  lathe(arm,[[radius*.31,height-.004],[radius*.22,height+.018]],{...opts,caps:true});
-}
-
-// Three curled fingers follow the grip axis, with a thumb across the palm.
-// Build in weapon space so wrist rotation keeps the fingers on the grip.
-function gripFingers(geo, x, y, side, skin, size, vertical=false) {
-  geo.at(M.chain(M.translate(x,y,.04),M.rotX(vertical ? -Math.PI/2 : 0),M.scale(size)))
-    .resetStyle().mat(MAT.skin).outline(.4).color(skin);
-  for(const z of [-.036,0,.036])
-    tube(geo,[[side*.035,-.008,z],[side*.027,-.046,z],[-side*.018,-.052,z],[-side*.036,-.021,z]],
-      [.023,.021,.019,.016],{seg:5,caps:false});
-  tube(geo,[[-side*.032,.016,.038],[-side*.052,-.018,.026],[-side*.04,-.04,.004]],
-    [.024,.023,.016],{seg:5});
-  geo.at(null);
-}
-
 function finalizeHero(id, g, s, style, team, extras = null) {
   const height = s.headBaseY + s.headH;
   const { worldHeight, worldScale } = computeHeroWorldScale({ id, height, defScale: s.defScale, sizeMult: s.sizeMult }, id);
@@ -881,73 +856,12 @@ function fighter(team) {
   },team,extras);
 }
 
-// ---- r22 sculpting helpers: lamellar scallop plates, plush fur rings, curved cloth ribbons, forearm FK ----
+// Forearm transform at the reference pose.
 function foreArmFK(spec, armRot, foreRot) {
   const p = heroPivots(spec);
   const mArm = M.pivot(p.armL, Q.toMat4(Q.fromEuler(armRot[0], armRot[1], armRot[2])));
   const mFore = M.pivot(p.foreL, Q.toMat4(Q.fromEuler(foreRot[0], foreRot[1], foreRot[2])));
   return M.mul(mArm, mFore);
-}
-
-/** Scalloped lamellar armor band (aligned with original bc @1177770). */
-function scallopArmor(geo, {
-  yTop, yBot, topRx, topRz, botRx, botRz, n = 8, a0 = 0, a1 = TAU,
-  cx = 0, cz = 0, groove = 0.011, lip = 0.013, scallop = 0.013, cTop = null, cBot = null, doubleSided = false,
-}) {
-  const seg = n * 2;
-  const keep = geo.c;
-  const ca = cTop ? (typeof cTop === 'string' ? hex(cTop) : cTop) : keep;
-  const cb = cBot ? (typeof cBot === 'string' ? hex(cBot) : cBot) : keep;
-  const ptAt = (u, v) => {
-    const isGroove = (u % 2) === 0;
-    const ang = lerp(a0, a1, u / seg);
-    const radialOff = (isGroove ? -groove : 0) + (v > 0.4 ? lip * (v > 0.9 ? 1 : 0.7) : 0);
-    const rx = lerp(topRx, botRx, v) + radialOff;
-    const rz = lerp(topRz, botRz, v) + radialOff;
-    const py = lerp(yTop, yBot, v) + (v > 0.9 && isGroove ? scallop : 0);
-    return [cx + Math.cos(ang) * rx, py, cz + Math.sin(ang) * rz];
-  };
-  const vs = [0, 0.55, 1];
-  for (let row = 0; row < 2; row++) {
-    const v0 = vs[row], v1 = vs[row + 1];
-    const col0 = lerpCol(ca, cb, v0), col1 = lerpCol(ca, cb, v1);
-    for (let u = 0; u < seg; u++) {
-      const p00 = ptAt(u, v0), p10 = ptAt(u + 1, v0), p11 = ptAt(u + 1, v1), p01 = ptAt(u, v1);
-      // Outward winding for increasing angle around +Y (CCW viewed from +Y means p00 -> p01 -> p11 -> p10)
-      geo.tri(p00, p01, p11, null, null, null, col0, col1, col1);
-      geo.tri(p00, p11, p10, null, null, null, col0, col1, col0);
-      if (doubleSided) {
-        geo.tri(p00, p11, p01, null, null, null, col0, col1, col1);
-        geo.tri(p00, p10, p11, null, null, null, col0, col0, col1);
-      }
-    }
-  }
-  geo.c = keep;
-  return geo;
-}
-
-/** Plush multi-lobed snow-white fur collar / hat brim / cuff ring (aligned with original _p @1194459). */
-function furRing(geo, {
-  rx, rz = rx, rMinor = 0.055, rY = rMinor * 0.92, tufts = 9,
-  x = 0, y = 0, z = 0, tiltX = 0, c0 = '#faf7f0', c1 = '#c9cfdd', a0 = 0, a1 = TAU,
-}) {
-  const prevM = geo.m;
-  const baseM = M.chain(M.translate(x, y, z), tiltX ? M.rotX(tiltX) : M.ident());
-  geo.at(baseM);
-  const full = Math.abs(a1 - a0 - TAU) < 1e-3;
-  const count = full ? tufts : tufts + 1;
-  for (let i = 0; i < count; i++) {
-    const t = full ? i / tufts : i / Math.max(1, count - 1);
-    const a = lerp(a0, a1, t);
-    const puff = 1 + 0.14 * Math.sin(i * 2.3);
-    const px = Math.cos(a) * rx, pz = Math.sin(a) * rz;
-    const py = Math.sin(i * 1.9) * rY * 0.14;
-    geo.style({ mat: MAT.fur, team: 0, line: 0.85, ao: 1.0 })
-      .color(i % 2 === 0 ? c0 : lerpCol(c0, c1, 0.45))
-      .sphere(rMinor * 1.15 * puff, rY * puff, rMinor * 1.12 * puff, px, py, pz, 6, 4);
-  }
-  geo.at(prevM);
-  return geo;
 }
 
 /** Curved solid cloth tabard / ribbon strip with optional swallowtail notch (aligned with original Js). */
@@ -1197,173 +1111,29 @@ function marksman(team) {
   },team,extras);
 }
 
-/** Build Jing Ke (assassin, orig yeque VU @1209654): bareheaded topknot + white hair tie & 4 loose hair locks (NO hood/mask!) + lean ink-purple Warring States tunic + diagonal Dukang map scroll tube + unrolling silk map extras + long white-to-ink scarf + asymmetric poisoned cyan-steel reverse-grip main dagger & short plain-steel offhand dagger. */
+// Moonlight scout with a velvet half-mask and paired crystal blades.
 function assassin(team) {
-  const s = HERO_SPECS.assassin, g = newHeroGroups(), P = ASSASSIN_PALETTE;
-  const wristY = s.wristY ?? 0.79;
-
-  // ---- 1. Lean Legs: ink-purple fitted trousers + dark leather boots grounded at y=0 + 3 calf wrap bands ----
-  for (const side of [-1, 1]) {
-    const x = side * s.hipX;
-    const thigh = side < 0 ? g.thighL : g.thighR;
-    const shin = side < 0 ? g.shinL : g.shinR;
-    thigh.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.92 }).color(P.suit);
-    lathe(thigh, [
-      [0.080, s.kneeY - 0.01], [0.090, s.kneeY + 0.10],
-      [0.102, s.hipY - 0.12], [0.106, s.hipY + 0.04],
-    ], { seg: 9, x, caps: true, c0: P.suitDark, c1: P.suit });
-
-    shin.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.94 }).color(P.suitDark);
-    lathe(shin, [
-      [0.064, 0.00], [0.070, 0.05], [0.066, 0.13], [0.076, 0.24], [0.082, 0.32],
-    ], { seg: 9, x, caps: true, c0: P.suitDark, c1: P.leather });
-    shin.at(M.pivot([x,0,0],M.rotY((side<0 ? -4 : 14)*DEG)));
-    bevel(shin, 0.124, 0.068, 0.20, 0.020, x, 0.00, 0.06);
-    shin.at(null);
-    shin.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.suitHi);
-    lathe(shin, [[0.078, 0.31], [0.082, 0.44]], { seg: 9, x, caps: true, c0: P.suit, c1: P.suitHi });
-    for (const wy of [0.32, 0.38, 0.43]) {
-      torusBand(shin, 0.084, 0.084, 0.009, { seg: 9, tubeSeg: 4, m: M.chain(M.translate(x, wy, 0), M.rotX(14 * DEG)) });
-    }
+  const s = HERO_SPECS.assassin, violet = '#754bd4', night = '#272143', rose = '#ff679d';
+  const g = plushBody(s,'#cdc2ff',night,rose,violet);
+  const face = plushFace(g.head,s,'#cdc2ff','#371533');
+  for (const side of [-1,1]) {
+    g.head.at(M.chain(face,M.translate(side*.205,.453,-.12),M.rotZ(-side*.48)));
+    plush(g.head,violet).sphere(.116,.318,.096);
+    g.head.color(rose).sphere(.064,.222,.05,0,.019,.05);
+    g.head.at(face);
+    plush(g.head,night,MAT.cloth,0).sphere(.177,.143,.071,side*.19,.034,.325);
+    plush(g.head,'#ffe17c',MAT.metal,0).sphere(.038,.018,.016,side*.305,.064,.38);
+    g.head.at(M.chain(face,M.translate(side*.176,.136,.38),M.rotZ(side*.32)));
+    plush(g.head,rose,MAT.cloth,0).sphere(.096,.023,.025);
   }
-
-  // ---- 2. Hips: lean tunic skirt + waist sash swallowtail + 3 hidden back-hip throwing knives ----
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.92 }).color(P.suit);
-  lathe(g.hips, [
-    [0.188, 0.168, 0.62], [0.184, 0.160, 0.72], [0.174, 0.144, 0.84], [0.168, 0.136, 0.94],
-  ], { seg: 12, caps: true, c0: P.suitDark, c1: P.suit });
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.suitHi);
-  lathe(g.hips, [[0.192, 0.172, 0.61], [0.196, 0.176, 0.635], [0.190, 0.170, 0.66]], { seg: 12, caps: false, c0: P.suit, c1: P.suitHi });
-  // Hanging purple waist sash tail on right-back hip (sash #4a3a78 -> sashDark #2c2248, 复用 ribbonStrip)
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.95 });
-  const sashStart = g.hips.count;
-  const sashPoints = [
-    [0.165, 0.93, -0.06], [0.225, 0.72, -0.12], [0.255, 0.50, -0.16], [0.265, 0.32, -0.18],
-  ];
-  ribbonStrip(g.hips, sashPoints, [0.048, 0.056, 0.064, 0.070], { thick: 0.012, bowZ: -0.014, swallow: 0.095, c0: P.sash, c1: P.sashDark });
-  markCloth(g.hips, sashStart, attachment('hips', sashPoints, 5,.9,9,65,1.4));
-  // 3 small hidden throwing knives tucked at back waist (z = -0.16)
-  for (let i = 0; i < 3; i++) {
-    const km = M.chain(M.translate(-0.06 + i * 0.06, 0.96, -0.158), M.rotZ((180 + (i - 1) * 14) * DEG));
-    g.hips.at(km).style({ mat: MAT.leather, team: 0, line: 0.7, ao: 1.0 }).color(P.leather);
-    tube(g.hips, [[0, -0.02, 0], [0, 0.06, 0]], 0.012, { seg: 4, caps: true });
-    g.hips.style({ mat: MAT.metal, team: 0, line: 0.7, ao: 1.0 }).color(P.plain);
-    tube(g.hips, [[0, 0.06, 0], [0, 0.11, 0], [0, 0.17, 0]], [0.018, 0.016, 0.004], { seg: 4, scaleX: 0.3, caps: true, c0: P.plain, c1: P.steelDark });
-  }
-  g.hips.at(null);
-
-  // ---- 3. Torso: lean Warring States tunic + leather strap & bronze buckle + purple team waist sash + white neck scarf collar + DIAGONAL DUKANG MAP SCROLL TUBE ----
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.92 }).color(P.suit);
-  lathe(g.torso, [
-    [0.172, 0.138, 0.86], [0.168, 0.132, 0.94], [0.145, 0.112, 1.00],
-    [0.165, 0.126, 1.10], [0.205, 0.146, 1.21], [0.214, 0.140, 1.33],
-    [0.140, 0.108, 1.39], [0.072, 0.068, 1.43],
-  ], { seg: 12, caps: true, c0: P.suit, c1: P.suitHi });
-  // Crossed lapel collar
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.suitHi);
-  tube(g.torso, [[-0.07, 1.435, 0.05], [-0.04, 1.365, 0.12], [0.04, 1.26, 0.144], [0.11, 1.12, 0.124]], 0.022, { seg: 5, scaleY: 0.45, caps: true });
-  tube(g.torso, [[0.07, 1.435, 0.05], [0.045, 1.375, 0.114], [0, 1.315, 0.132]], 0.020, { seg: 5, scaleY: 0.45, caps: true });
-  // Diagonal leather scroll-carrier chest strap + bronze buckle
-  g.torso.style({ mat: MAT.leather, team: 0, line: 1, ao: 1.0 }).color(P.leather);
-  tube(g.torso, [
-    [0.185, 1.385, 0.06], [0.07, 1.27, 0.154], [-0.08, 1.12, 0.144], [-0.16, 1.03, 0.07], [-0.17, 1.00, -0.06],
-  ], 0.024, { seg: 5, scaleY: 0.46, caps: true, c0: P.leather, c1: P.leatherLight });
-  g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze)
-    .at(M.chain(M.translate(0.07, 1.27, 0.162), M.rotZ(-40 * DEG)))
-    .box(0.044, 0.032, 0.016, 0, 0, 0).at(null);
-  // Dark-purple waist sash + localized team accent stripe (腰带 team:1)
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.sash);
-  lathe(g.torso, [
-    [0.180, 0.146, 0.90], [0.186, 0.150, 0.92], [0.158, 0.124, 1.02], [0.150, 0.118, 1.04],
-  ], { seg: 12, caps: true, c0: P.sashDark, c1: P.sash });
-  g.torso.style({ mat: MAT.cloth, team: 0.95, line: 1, ao: 1.0 }).color('#ffffff');
-  lathe(g.torso, [
-    [0.184, 0.149, 0.952], [0.188, 0.153, 0.968], [0.173, 0.140, 0.990],
-  ], { seg: 12, caps: false });
-  // Coiled white neck scarf collar (素白颈巾领圈 #ece8de)
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.scarf);
-  torusBand(g.torso, 0.130, 0.120, 0.046, {
-    seg: 12, tubeSeg: 6,
-    m: M.chain(M.translate(0, 1.445, 0), M.rotX(8 * DEG)),
-    c0: P.scarf, c1: P.scarfShade,
-  });
-
-  // Back-slung Dukang Map Scroll Tube (背后 -52° 斜挎督亢图卷筒: vermilion-brown lacquer + dual bronze caps + team rings)
-  const tubeM = M.chain(M.translate(0, 1.18, -0.23), M.rotZ(-52 * DEG));
-  g.torso.at(tubeM).style({ mat: MAT.leather, team: 0, line: 1, ao: 0.98 });
-  tube(g.torso, [[0, -0.34, 0], [0, 0.34, 0]], 0.050, { seg: 10, caps: true, c0: P.tube, c1: P.tubeDark });
-  g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 });
-  for (const ty of [-0.34, 0.34]) {
-    tube(g.torso, [[0, ty - 0.032, 0], [0, ty + 0.032, 0]], 0.057, { seg: 10, caps: true, c0: P.bronze, c1: P.bronzeDark });
-  }
-  tube(g.torso, [[0, 0.37, 0], [0, 0.405, 0]], [0.030, 0.012], { seg: 7, caps: true, c0: P.bronze, c1: P.bronzeDark });
-  g.torso.style({ mat: MAT.cloth, team: 0.95, line: 1, ao: 1.0 }).color('#ffffff');
-  for (const ty of [-0.14, 0.14]) {
-    tube(g.torso, [[0, ty - 0.016, 0], [0, ty + 0.016, 0]], 0.055, { seg: 10, caps: false });
-  }
-  g.torso.at(null);
-
-  // ---- 4. Lean Arms + Deep-Brown Leather Bracers (team:1 bands) + Skin Hands ----
-  for (const side of [-1, 1]) {
-    const x = side * s.shoulderX;
-    const arm = side < 0 ? g.armL : g.armR;
-    const fore = side < 0 ? g.foreL : g.foreR;
-    arm.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.suit)
-      .sphere(0.076, 0.076, 0.076, x, s.shoulderY, 0, 8, 5);
-    lathe(arm, [
-      [0.058, s.elbowY], [0.066, (s.elbowY + s.shoulderY) * 0.5], [0.072, s.shoulderY],
-    ], { seg: 9, x, caps: true, c0: P.suit, c1: P.suitHi });
-
-    fore.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.suit)
-      .sphere(0.060, 0.060, 0.060, x, s.elbowY, 0, 8, 5);
-    lathe(fore, [
-      [0.050, wristY], [0.055, (wristY + s.elbowY) * 0.5], [0.058, s.elbowY],
-    ], { seg: 9, x, caps: true, c0: P.suit, c1: P.suitHi });
-    // Deep-brown leather bracer (#3e2e26 / #6a5040) + localized team band
-    fore.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.96 }).color(P.leather);
-    lathe(fore, [
-      [0.058, wristY - 0.01], [0.066, wristY + 0.02], [0.070, wristY + 0.16], [0.060, wristY + 0.175],
-    ], { seg: 9, x, caps: true, c0: P.leather, c1: P.leatherLight });
-    fore.style({ mat: MAT.cloth, team: 0.95, line: 1, ao: 1.0 }).color('#ffffff');
-    lathe(fore, [
-      [0.071, wristY + 0.072], [0.074, wristY + 0.090], [0.071, wristY + 0.108],
-    ], { seg: 9, x, caps: false });
-    // Sculpted skin hand at s.handY (0.72)
-    fore.style({ mat: MAT.skin, team: 0, line: 1, ao: 0.96 }).color(P.skin)
-      .sphere(0.050, 0.055, 0.048, x, s.handY, 0.02, 7, 5);
-  }
-
-  // ---- 5. Bareheaded Open Face (NO purple hood! NO black face mask!) + Topknot + White Cloth Hair-Tie & Ribbons + 4 Forehead Loose Locks ----
-  buildHead(g.head, s, {
-    skin: P.skin, jawTaper: 0.98, noseScale: 0.85,
-    eyeW: s.headRx * 0.27, eyeH: 0.034, slant: 8 * DEG, browTilt: 16 * DEG,
-    iris: '#1e1612', brow: P.hair, lip: '#9a5f50', mouthW: 0.80, smile: -0.20, open: 0,
-  });
-  const hy = s.headBaseY + s.headH * 0.52;
-  // 原版 VU @1209654：荆轲为发髻和额前碎发，不是樊哙 zU 的六束怒发；发套前移盖住发际线。
-  g.head.style({ mat: MAT.fur, team: 0, line: 1, ao: 0.96 }).color(P.hair)
-    .sphere(s.headRx + 0.030, s.headH * 0.50, s.headRz + 0.035, 0, hy + 0.033, 0.018, 16, 8, 0, 0.45);
-  // Sculpted back-top tied hair bun (发髻)
-  g.head.style({ mat: MAT.fur, team: 0, line: 1, ao: 0.98 }).color(P.hair)
-    .sphere(0.080, 0.075, 0.080, 0, hy + 0.195, -0.165, 8, 5)
-    .color(P.hairHi).sphere(0.055, 0.050, 0.055, 0, hy + 0.245, -0.205, 7, 4);
-  // 原版 VU @1209654：保留四缕额前/鬓角碎发，加厚根部与前额发量，内侧发梢保持在眼睛上方。
-  g.head.style({ mat: MAT.fur, team: 0, line: 0.7, ao: 1.0 }).color(P.hair);
-  for (const [lx, len, curlX] of [[-0.105, 0.11, -0.025], [0.115, 0.10, 0.025], [-0.175, 0.19, -0.01], [0.175, 0.17, 0.01]]) {
-    const lz = Math.sqrt(Math.max(0.004, s.headRz * s.headRz * (1 - (lx / (s.headRx * 1.15)) ** 2)));
-    tube(g.head, [
-      [lx, hy + 0.17, lz + 0.012],
-      [lx + curlX * 0.6, hy + 0.17 - len * 0.52, lz + 0.035],
-      [lx + curlX, hy + 0.17 - len, lz + 0.020],
-    ], [0.034, 0.023, 0.008], { seg: 5, scaleX: 0.72, caps: true, c0: P.hair, c1: P.hairHi });
-  }
-  // White cloth hair-tie ring + twin trailing white hair-tie ribbons (白布束顶发髻)
-  g.head.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.scarf);
-  torusBand(g.head, 0.074, 0.074, 0.017, {
-    seg: 10, tubeSeg: 4,
-    m: M.chain(M.translate(0, hy + 0.195, -0.148), M.rotX(50 * DEG)),
-    c0: P.scarf, c1: P.scarfShade,
-  });
+  g.head.at(face);
+  plush(g.head,night,MAT.skin,0).sphere(.043,.03,.027,0,-.068,.438);
+  plush(g.head,'#ffda61',MAT.metal).sphere(.094,.095,.036,0,.272,.349);
+  g.head.color(violet).sphere(.079,.074,.033,.034,.295,.371);
+  g.head.at(null);
+  const P = {...ASSASSIN_PALETTE,scarf:rose,scarfShade:violet,tube:violet,tubeDark:night,silk:'#ffe6f5',silkShade:'#ccbbff'};
+  const hy = s.headBaseY+s.headH*.52;
+  streamer(g.hips,attachment('hips',[[.165,.93,-.06],[.225,.72,-.12],[.255,.50,-.16],[.265,.32,-.18]],5,.9,9,65,1.4),rose,.058);
   const tie0 = [[-0.02, hy + 0.185, -0.235], [-0.05, hy + 0.08, -0.285], [-0.08, hy - 0.04, -0.295]];
   const tieStart0 = g.head.count;
   tube(g.head, tie0, [0.022, 0.028, 0.030], { seg: 4, scaleY: 0.28, caps: true, c0: P.scarf, c1: P.scarfShade });
@@ -1373,67 +1143,21 @@ function assassin(team) {
   tube(g.head, tie1, [0.022, 0.028, 0.030], { seg: 4, scaleY: 0.28, caps: true, c0: P.scarf, c1: P.scarfShade });
   markCloth(g.head, tieStart1, attachment('head', tie1, 12,.84,5,35,.8));
 
-  // ---- 6. Asymmetric Long White-to-Ink Scarf across cape0 / cape1 / cape2 (素白渐变蘸墨长巾: 主尾 z=-0.90 + 副尾 z=-0.56, 复用 ribbonStrip) ----
-  const cMid1 = lerpCol(P.scarf, P.ink, 0.22);
-  const cMid2 = lerpCol(P.scarf, P.ink, 0.65);
-  // Main 5-segment long tail (sweeping back to z = -0.90!)
-  g.cape0.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.98 });
-  ribbonStrip(g.cape0, [[-0.05, 1.42, -0.16], [-0.10, 1.32, -0.42], [-0.12, 1.10, -0.64]], [0.100, 0.138, 0.148], { thick: 0.016, bowZ: -0.024, c0: P.scarf, c1: cMid1 });
-  g.cape1.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 });
-  ribbonStrip(g.cape1, [[-0.12, 1.10, -0.64], [-0.12, 0.84, -0.78], [-0.10, 0.56, -0.86]], [0.148, 0.135, 0.114], { thick: 0.015, bowZ: -0.022, c0: cMid1, c1: cMid2 });
-  g.cape2.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 });
-  ribbonStrip(g.cape2, [[-0.10, 0.56, -0.86], [-0.08, 0.28, -0.90]], [0.114, 0.088], { thick: 0.014, bowZ: -0.018, swallow: 0.22, c0: cMid2, c1: P.ink });
-  // Secondary shorter asymmetric tail on opposite side (white -> ink, z = -0.15..-0.56)
-  const secondary = attachment('torso', [[.07,1.42,-.15],[.17,1.06,-.50],[.18,.82,-.56]], 3.4,.92,6,80,3,CAPES.assassin.spheres);
-  const start0 = g.cape0.count, start1 = g.cape1.count;
-  ribbonStrip(g.cape0, [[0.07, 1.42, -0.15], [0.14, 1.28, -0.36], [0.17, 1.06, -0.50]], [0.080, 0.070, 0.058], { thick: 0.013, bowZ: -0.016, c0: P.scarf, c1: cMid2 });
-  ribbonStrip(g.cape1, [[0.17, 1.06, -0.50], [0.18, 0.82, -0.56]], [0.058, 0.048], { thick: 0.012, bowZ: -0.014, swallow: 0.16, c0: cMid2, c1: P.ink });
-  markCloth(g.cape0, start0, secondary);
-  markCloth(g.cape1, start1, secondary);
-
-  // ---- 7. Asymmetric Twin Daggers: Right Reverse-Grip Poisoned Cyan-Steel Long Main Dagger vs Left Short Plain-Steel Offhand Dagger (NO glowing purple symmetrical twin daggers!) ----
-  const buildDagger = (wp, px, bladeLen, bladeW, isMain) => {
-    const dm = M.translate(px, s.handY, 0.04);
-    wp.at(dm).style({ mat: MAT.leather, team: 0, line: 1, ao: 0.98 });
-    tube(wp, [[0, 0, -0.06], [0, 0, 0.10]], [0.020, 0.019], { seg: 6, caps: true, c0: P.leather, c1: P.suitDark });
-    // Bronze crossguard
-    wp.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 });
-    tube(wp, [[0, 0, -0.058], [0, 0, -0.082]], 0.036, { seg: 6, scaleX: 0.62, scaleY: 1.35, caps: true, c0: P.bronze, c1: P.bronzeDark });
-    // Main dagger: swept quillons and open ring pommel.
-    if (isMain) {
-      wp.color(P.bronze);
-      tube(wp,[[0,-.079,-.105],[0,-.049,-.074],[0,0,-.065],[0,.045,-.071],[0,.075,-.094]],
-        [.008,.014,.022,.014,.008],{seg:5,c0:P.bronzeDark,c1:P.bronze});
-      tube(wp,[[0,0,.088],[0,0,.111]], [.022,.018],{seg:5});
-
-      torusBand(wp, 0.036, 0.036, 0.009, { seg: 8, tubeSeg: 4, m: M.mul(dm, M.chain(M.translate(0, 0, 0.138), M.rotZ(90 * DEG))), c0: P.bronze, c1: P.bronzeDark });
-    } else {
-      wp.color(P.bronze).sphere(0.022, 0.022, 0.024, 0, 0, 0.115, 6, 4);
-    }
-    // Reverse-grip tapered blade extending backward along -Z (z = -0.08 .. -0.08 - bladeLen)
-    const bPts = [], bRads = [];
-    for (let k = 0; k <= 6; k++) {
-      const u = k / 6;
-      const halfH = Math.max(0.005, bladeW * 0.5 * Math.pow(Math.sin(Math.PI * (0.22 + u * 0.78)), 0.7));
-      // Splay the two tips away from the thighs while preserving the grip.
-      bPts.push([Math.sign(px)*u*u*bladeLen*.28, -.025*u*u, -0.08 - u * bladeLen]);
-      bRads.push(halfH);
-    }
-    wp.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 });
-    tube(wp, bPts, bRads, { seg: 4, scaleX: 0.26, caps: true, c0: isMain ? P.steel : P.plain, c1: P.steelDark });
-    if (isMain) {
-      // Cold-white poisoned bright cutting edge (#d8f4f2, glow 0.25, MAT.crystal, line: 0)
-      const ePts = bPts.slice(1).map((p, idx) => [p[0], p[1] - bRads[idx + 1] * 0.92, p[2]]);
-      wp.style({ mat: MAT.crystal, team: 0, line: 0, ao: 1.0 }).color(P.edge, 0.25);
-      tube(wp, ePts, 0.0055, { seg: 3, caps: true });
-    }
-    wp.at(null);
-  };
-  // Right hand: broad poisoned cyan-steel blade, with the original reverse-grip reach.
-  buildDagger(g.weaponR, s.shoulderX, 0.42, 0.12, true);
-  // Left hand: short plain-steel offhand dagger (blade 0.28, width 0.06)
-  buildDagger(g.weaponL, -s.shoulderX, 0.28, 0.06, false);
-
+  streamer(g.cape0,attachment('torso',[[.07,1.42,-.15],[.17,1.06,-.5],[.18,.82,-.56]],3.4,.92,6,80,3,CAPES.assassin.spheres),rose,.074);
+  for (const side of [-1,1]) {
+    const blade = side>0 ? g.weaponR : g.weaponL;
+    blade.at(M.chain(M.translate(side*s.shoulderX,s.handY,.04),M.rotY(side>0?Math.PI:0)));
+    plush(blade,violet,MAT.leather);
+    tube(blade,[[0,0,-.173],[0,0,.14]],.042);
+    plush(blade,'#ffcc65',MAT.metal).sphere(.153,.052,.052,0,0,.135);
+    blade.color(rose).sphere(.063,.063,.069,0,0,-.166);
+    const tip = side>0 ? .633 : .468;
+    plush(blade,'#75e4ff',MAT.crystal);
+    tube(blade,[[0,0,.154],[0,0,.248],[.064,0,tip]],[.071,.099,.003],{seg:4,scaleY:.39});
+    blade.color('#fff7ff',.35);
+    tube(blade,[[-.07,0,.154],[-.099,0,.248],[.064,0,tip]],[.01,.015,.002],{seg:5});
+    blade.at(null);
+  }
   // ---- 8. Dynamic Unrolling Dukang Map Scroll (extras: furlTop + 5 progressive silk furlRow0..4 + furlBot, orig VU @1209654) ----
   const { rows: FURL_ROWS, span: FURL_SPAN } = ASSASSIN_SCROLL_SPEC;
   const scrollPt = (u, v, dz = 0) => [
@@ -1480,16 +1204,11 @@ function assassin(team) {
   extras.furlBot.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 });
   tube(extras.furlBot, [[-0.19, 0, 0], [0.19, 0, 0]], 0.034, { seg: 7, caps: true, c0: P.silkShade, c1: P.silk });
 
-  for(const side of [-1,1]) {
-    const x=side*s.shoulderX;
-    shoulderMantle(side<0?g.armL:g.armR,x,1.376,.098,.059,P.bronze,6);
-    gripFingers(side<0?g.weaponL:g.weaponR,x,s.handY,side,P.skin,.96);
-  }
-  return finalizeHero('assassin', g, s, {
-    attack: 'stab', weapon: 'asymmetric_daggers', offhand: 'plain_dagger',
-    headgear: 'bare_topknot', scrollTube: 'dukang_map', reverseGrip: true, dual: true,
-    armBase: -0.10, armLBase: -0.24, elbowBase: 0.70,
-  }, team, extras);
+  return finalizeHero('assassin',g,s,{
+    attack:'stab',weapon:'asymmetric_daggers',offhand:'crystal_dagger',
+    headgear:'moon_mask',scrollTube:'dukang_map',reverseGrip:true,dual:true,
+    armBase:-.10,armLBase:-.24,elbowBase:.70,
+  },team,extras);
 }
 export const HERO_BUILDERS = { fighter, tank, mage, marksman, assassin };
 
