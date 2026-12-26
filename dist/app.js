@@ -7,12 +7,24 @@ import { Renderer } from './render.js';
 import { CAMERA_DISTANCE_ORDER, normalizeCameraDistance, Renderer3D, HeroStage, webgl2Available, scheduleHeroPortraits } from './render3d.js';
 import { enableBattleAnimations } from './models3d.js';
 import { drawMinimap, miniToMap, createMinimapPeek, viewedLane } from './minimap.js';
-import { portraitSVG, portraitURL, iconSVG, enableHeroShowcase } from './portraits.js';
+import { PORTRAIT_CAST, portraitSVG, portraitURL, iconSVG, enableHeroShowcase } from './portraits.js';
 import { GameAudio, skillSoundName, planAnnounceBatch, scheduleAnnounces, ANNOUNCE_MAX_PER_BATCH, ANNOUNCE_MAX_WAIT_SEC, ANNOUNCE_VOICE_DELAY_SEC } from './audio.js';
 import { pickEntityAt, nearestAimTarget, pointerPan, minimapMoveCommand, discardCoopGestures } from './controls.js';
 import { createJoystick, bindPress } from './touch.js';
 import { autoBuyModel, skillManaState, buildSteps, shopCard, shopOffer, quickPurchase, renderCombatRecord, primaryOffenseStat, objectiveText, waveCountdown, deathLines, respawnRingProgress, feedObjectiveModel, scoreboardRowState, refreshScoreboard, localTowerName, killBanner, healthBarModel, stepHealthTrail, objectiveTarget, guideArrowModel, isAimCancelDrag, aimCancelState, TOAST_LEAVE_MS, TOAST_ICONS, pushToast, removeToast, buffModel, buffTooltip, LEVEL_UP_MS, NEW_ITEM_MS, xpTooltip, itemTooltip, levelUpTriggered, newItemSlots, autoBuyNote, statsTooltip, hudState } from './hud.js';
 
+
+// Use the roster names for portrait labels and radar comparisons.
+for (const hero of HEROES) PORTRAIT_CAST[hero.id].name = hero.name;
+
+// The radar builds its options before app startup and reuses them across selections.
+const radarNames = new MutationObserver(() => {
+  const options = document.querySelectorAll('.radar-compare option[value]:not([value=""])');
+  if (!options.length) return;
+  radarNames.disconnect();
+  for (const option of options) option.textContent = getHero(option.value).name;
+});
+radarNames.observe(document.getElementById('hero-detail'), { childList: true, subtree: true });
 
 // Keep the HUD in the bundled entry, including standalone deployments.
 installMatchHud(document, () => window.__starfall, portraitURL);
@@ -76,8 +88,8 @@ const getItem = id => ITEMS.find(i=>i.id===id);
 const skillDisplay = {
   fighter: [['axe','爆发'], ['dash','位移'], ['spin','大招']],
   tank: [['dash','位移'], ['shield','护盾'], ['impact','大招']],
-  mage: [['wave','音波'], ['pull','聚敌'], ['chord','大招']],
-  marksman: [['bow','重箭'], ['dash','位移'], ['volley','大招']],
+  mage: [['wave','花浪'], ['pull','聚敌'], ['chord','大招']],
+  marksman: [['bow','水柱'], ['dash','位移'], ['volley','大招']],
   assassin: [['dash','位移'], ['fan','飞匕'], ['dagger','大招']]
 };
 const lanes = {top:'上路',mid:'中路',bot:'下路',jungle:'打野'};
@@ -492,7 +504,7 @@ duoLink?.addEventListener('click', event => {
   display.gesture(preferredScreenOrientation());
   const room = document.createElement('iframe');
   room.id = 'mobile-duo-shell';
-  room.title = '星陨战纪双人联机';
+  room.title = '星陨萌宠战纪双人联机';
   room.allow = 'fullscreen; autoplay';
   const parkedChildren = inherited ? [...appRoot.children].map(node=>[node,node.inert]) : [];
   const close = owner => {
@@ -675,7 +687,7 @@ async function startMatch(options={}){
     if(coopStarting||world||options.resume)return;
     coopStarting=true;$('#enter-match').disabled=true;
     setCoopHeroLock(true);
-    $('#enter-match').textContent='等对方确认英雄…';
+    $('#enter-match').textContent='等对方确认萌宠…';
   }
   closeModal();audio.unlock();pressed.clear();
   if(!online)$('#loading').hidden=false;
@@ -765,7 +777,7 @@ async function startMatch(options={}){
     changeScreen('selection');
   }
   finally{
-    if(online){coopStarting=false;setCoopHeroLock(false);$('#enter-match').disabled=false;$('#enter-match').textContent='确认英雄';}
+    if(online){coopStarting=false;setCoopHeroLock(false);$('#enter-match').disabled=false;$('#enter-match').textContent='确认萌宠';}
     if(coldRevision!==null){
       try { releaseColdBatch(coldBatch,!coldSucceeded); }
       finally {
@@ -1604,6 +1616,10 @@ function resetHudAcquisitionFeedback(){
 }
 function updateBuffs(){
   const box=$('#buffs'),list=buffModel(world);
+  for(const buff of list){
+    if(buff.id==='empowered') Object.assign(buff,{name:'奶瓶锤就绪',icon:'锤',effect:'下一次普攻变为奶瓶重锤'});
+    if(buff.id==='passive-stacks') buff.name='水枪连射';
+  }
   const sig=list.map(b=>`${b.id}:${b.stacks}`).join('|');
   if(sig!==buffSig){
     buffSig=sig;box.replaceChildren();
@@ -2799,7 +2815,7 @@ if(coopBridge){
       counter.setAttribute('aria-label',counter.title+' '+counter.querySelector('small').textContent);
     }
     roomBadge.hidden=false;
-    $('#enter-match').textContent='确认英雄';
+    $('#enter-match').textContent='确认萌宠';
     $('#back-home').setAttribute('aria-label','退出房间');
     coopBridge.observeDifficulty?.((value,locked)=>showDifficulty(value,{locked}));
     coopBridge.observeDisplay?.(()=>{syncFullscreenButton();resize();});

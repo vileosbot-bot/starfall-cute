@@ -41,7 +41,7 @@ test('official co-op iframe forwards the hero choice, stick, skill and shop with
     await game.locator('#battle').waitFor();
     await game.locator('#match-loading').waitFor({state:'hidden',timeout:30000});
     assert.equal(await game.locator('#battle').getAttribute('data-renderer'), 'webgl2');
-    assert.equal(await game.locator('#player-name').textContent(), '李广');
+    assert.equal(await game.locator('#player-name').textContent(), '小黄鸭');
     const box=await game.locator('#joystick').boundingBox();
     const pointer={pointerType:'touch',pointerId:101,button:0,clientX:box.x+box.width*.8,clientY:box.y+box.height*.5};
     await game.locator('#joystick').dispatchEvent('pointerdown',pointer);
@@ -337,7 +337,7 @@ test('host-only mode and AI difficulty reach both seats; joining needs only the 
         await away.locator('[data-hero="fighter"]').click();
         await away.locator('#enter-match').click();
         await host.waitForFunction(()=>window.coopGame.view().picks?.guest==='fighter');
-        assert.equal(await away.locator('#enter-match').textContent(),'等对方确认英雄…');
+        assert.equal(await away.locator('#enter-match').textContent(),'等对方确认萌宠…');
         assert.equal(await away.locator('#match-loading').isVisible(),false);
         assert.equal(await away.locator('[data-hero="mage"]').isEnabled(),false, 'guest cannot show a different hero after confirming');
         assert.equal(await away.locator('#hero-next').isEnabled(),false);

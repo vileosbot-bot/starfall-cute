@@ -118,7 +118,7 @@ test('GAP-394/395 monster_slain: consumes structured stub events with variant pa
 
 test('GAP-396/397 buff_gain: consumes structured stubs and legacy sim buff events, follows hero, and deduplicates', () => {
   // 1. Structured stub event with moving hero tracking
-  const hero = { id: 7, type: 'hero', team: 'blue', alive: true, x: 5, y: -4, name: '樊哙' };
+  const hero = { id: 7, type: 'hero', team: 'blue', alive: true, x: 5, y: -4, name: '大耳狗' };
   const stubWorld = {
     time: 60,
     entities: [hero],
@@ -126,7 +126,7 @@ test('GAP-396/397 buff_gain: consumes structured stubs and legacy sim buff event
     events: [
       { id: 1, type: 'buff_gain', buffType: 'red', unitId: hero.id, team: 'blue', duration: 70 },
       // Companion legacy buff event in same tick must be deduplicated
-      { id: 2, type: 'buff', text: '樊哙 获得红色增益', team: 'blue' },
+      { id: 2, type: 'buff', text: '大耳狗 获得红色增益', team: 'blue' },
     ],
   };
   const vfx = new VfxController();

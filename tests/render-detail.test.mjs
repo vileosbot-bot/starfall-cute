@@ -476,7 +476,7 @@ test('2D name, level and protection glyph use dark round outlines at label coord
     assert.equal(stroke.alpha, 1);
   }
   const labelTexts = painted.filter(c => c.kind === 'fillText').map(c => c.geometry[0]);
-  assert.deepEqual(labelTexts, ['长风', '12', '王昭君', '2', '◆']);
+  assert.deepEqual(labelTexts, ['长风', '12', '美乐蒂', '2', '◆']);
   assert.match(painted[0].font, /^800 12px /);
   assert.match(painted[4].font, /^700 12px /);
 

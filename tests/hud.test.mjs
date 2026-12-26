@@ -26,11 +26,11 @@ test('audit: every hero starts with 300 gold', () => {
 
 test('audit: hero base stats and per-level growth match the original table', () => {
   const table = {
-    tank: ['樊哙', '鸿门闯帐', [3650, 440, 158, 120, 70, .8, 5.6, 2.3, 11, 3.2], [330, 100, 9.5, 24, 9, .015]],
-    fighter: ['程咬金', '混世魔王', [3450, 430, 172, 104, 55, .9, 6.3, 2.3, 9, 3], [310, 95, 12.5, 21, 8, .022]], // 移速 6.3 以原版截图为准（2026-11-25 卫勒定；仓库旧值 5.8）
-    mage: ['王昭君', '落雁出塞', [3100, 520, 150, 80, 50, .85, 5.5, 7.5, 7, 4.2], [225, 125, 8, 14, 6, .01]],
-    marksman: ['李广', '汉之飞将', [2900, 440, 168, 78, 50, .95, 5.5, 8.2, 7, 3], [205, 100, 13, 14, 6, .03]],
-    assassin: ['荆轲', '易水壮士', [3050, 440, 178, 88, 52, .92, 6, 2.2, 8, 3], [250, 100, 13.5, 16, 6.5, .022]]
+    tank: ['大耳狗', '云朵守卫', [3650, 440, 158, 120, 70, .8, 5.6, 2.3, 11, 3.2], [330, 100, 9.5, 24, 9, .015]],
+    fighter: ['小元宝', '奶瓶力士', [3450, 430, 172, 104, 55, .9, 6.3, 2.3, 9, 3], [310, 95, 12.5, 21, 8, .022]], // 移速 6.3 以原版截图为准（2026-11-25 卫勒定；仓库旧值 5.8）
+    mage: ['美乐蒂', '花语法师', [3100, 520, 150, 80, 50, .85, 5.5, 7.5, 7, 4.2], [225, 125, 8, 14, 6, .01]],
+    marksman: ['小黄鸭', '水枪神射手', [2900, 440, 168, 78, 50, .95, 5.5, 8.2, 7, 3], [205, 100, 13, 14, 6, .03]],
+    assassin: ['库洛米', '捣蛋夜行侠', [3050, 440, 178, 88, 52, .92, 6, 2.2, 8, 3], [250, 100, 13.5, 16, 6.5, .022]]
   };
   for (const h of HEROES) {
     const [name, title, base, growth] = table[h.id], s = h.stats, g = h.growth;
@@ -66,9 +66,9 @@ test('death lines name the killer, class and level; first blood is flagged', () 
   w._damage(killer, p, 1e6, 'true', 'skill');
   assert.equal(p.alive, false);
   const lines = deathLines(w);
-  assert.equal(lines.banner, '敌方王昭君 击杀了你'); assert.equal(lines.killer, `击杀者 敌方 王昭君 法师 Lv.${killer.level}`); assert.ok(killer.level >= 3); assert.equal(lines.first, true); assert.equal(lines.killerHeroId, 'mage');
+  assert.equal(lines.banner, '敌方美乐蒂 击杀了你'); assert.equal(lines.killer, `击杀者 敌方 美乐蒂 法师 Lv.${killer.level}`); assert.ok(killer.level >= 3); assert.equal(lines.first, true); assert.equal(lines.killerHeroId, 'mage');
   const event = w.events.findLast(e => e.type === 'kill'), banner = killBanner(w, event);
-  assert.deepEqual([banner.text, banner.tone, banner.first], ['敌方王昭君 击杀了你', 'enemy', true]);
+  assert.deepEqual([banner.text, banner.tone, banner.first], ['敌方美乐蒂 击杀了你', 'enemy', true]);
   assert.equal(objectiveText(w), '等待复活，先看看装备');
 });
 

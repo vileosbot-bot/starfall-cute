@@ -24,13 +24,13 @@ const read = name => readFileSync(new URL('../dist/' + name, import.meta.url), '
 
 function makeWorld() {
   const player = {
-    id: 1, type: 'hero', team: 'blue', heroId: 'fighter', name: '程咬金', lane: 'top',
+    id: 1, type: 'hero', team: 'blue', heroId: 'fighter', name: '小元宝', lane: 'top',
     isPlayer: true, alive: true, hp: 3000, maxHp: 3000, x: 0, y: 0, cs: 0,
     items: [], autoBuy: true, _castAt: [0, 0, 0]
   };
-  const ally = { id: 2, type: 'hero', team: 'blue', heroId: 'mage', name: '王昭君', alive: true };
-  const enemy1 = { id: 3, type: 'hero', team: 'red', heroId: 'marksman', name: '李广', alive: true };
-  const enemy2 = { id: 4, type: 'hero', team: 'red', heroId: 'assassin', name: '荆轲', alive: true };
+  const ally = { id: 2, type: 'hero', team: 'blue', heroId: 'mage', name: '美乐蒂', alive: true };
+  const enemy1 = { id: 3, type: 'hero', team: 'red', heroId: 'marksman', name: '小黄鸭', alive: true };
+  const enemy2 = { id: 4, type: 'hero', team: 'red', heroId: 'assassin', name: '库洛米', alive: true };
   const entities = [player, ally, enemy1, enemy2];
   return {
     time: 10,
@@ -230,7 +230,7 @@ test('kill/assist banner queue serializes kills, assists and first blood without
   assert.equal(s0.changed, true);
   assert.equal(s0.active.assist, true);
   assert.equal(s0.active.first, true);
-  assert.match(s0.active.text, /^助攻 · 我方王昭君 击杀了 敌方李广$/);
+  assert.match(s0.active.text, /^助攻 · 我方美乐蒂 击杀了 敌方小黄鸭$/);
   assert.equal(s0.pendingCount, 1);
 
   // Mid-duration: still showing first item, never overwritten by second.
@@ -243,7 +243,7 @@ test('kill/assist banner queue serializes kills, assists and first blood without
   assert.equal(s2.changed, true);
   assert.equal(s2.active.eventId, 2);
   assert.equal(s2.active.assist, false);
-  assert.equal(s2.active.text, '你 击杀了 敌方荆轲');
+  assert.equal(s2.active.text, '你 击杀了 敌方库洛米');
   assert.equal(s2.pendingCount, 0);
 
   // After second expires: queue is empty.
@@ -382,7 +382,7 @@ test('installMatchHud wires synchronous kill/assist queue, hit flash, cooldown r
     h.advanceMs(1);
     assert.equal(h.banner.hidden, false);
     assert.ok(!h.banner.classList.contains('is-assist'));
-    assert.equal(h.kbText.textContent, '你 击杀了 敌方荆轲');
+    assert.equal(h.kbText.textContent, '你 击杀了 敌方库洛米');
 
     // With no challenger, the ordinary kill stays for its full real tier and exit.
     h.advanceMs(kill.duration * 1000 - 1);

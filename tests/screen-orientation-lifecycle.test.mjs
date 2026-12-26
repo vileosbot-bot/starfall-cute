@@ -170,13 +170,13 @@ test('guest can change orientation while waiting, then leave fullscreen and re-e
     let frame=page.frames().find(f=>f.parentFrame());
     await game.locator('#enter-match').click();
     await frame.waitForFunction(()=>displayCalls.join(',')==='requestFullscreen,landscape',null,{timeout:6000});
-    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认英雄…');
+    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认萌宠…');
     assert.equal(await page.evaluate(()=>document.fullscreenElement?.id),'game');
     await game.locator('#selection [data-action="settings"]').click();
     await game.getByRole('combobox',{name:'屏幕方向'}).selectOption('portrait');
     await game.locator('#settings-done').click();
     assert.deepEqual(await frame.evaluate(()=>[...displayCalls]),['requestFullscreen','landscape','portrait']);
-    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认英雄…');
+    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认萌宠…');
     assert.equal(await game.locator('#coop-difficulty').textContent(),'困难');
     if(shot)await page.screenshot({path:join(shot,'orientation-lifecycle-guest-waiting-portrait.png')});
     await game.locator('#back-home').click();
@@ -185,7 +185,7 @@ test('guest can change orientation while waiting, then leave fullscreen and re-e
     frame=page.frames().find(f=>f.parentFrame());
     await game.locator('#enter-match').click();
     await frame.waitForFunction(()=>displayCalls.join(',')==='requestFullscreen,portrait',null,{timeout:6000});
-    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认英雄…');
+    assert.equal(await game.locator('#enter-match').textContent(),'等对方确认萌宠…');
     assert.deepEqual(errors,[]);
     await context.close();
   }finally{await browser.close();await server.close();}

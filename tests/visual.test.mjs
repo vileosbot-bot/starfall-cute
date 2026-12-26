@@ -64,8 +64,8 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     const stage = await box('#hero-stage-canvas'), roster = await box('#roster'), detail = await box('#hero-detail');
     assert.equal(await page.evaluate(() => document.querySelectorAll('#roster .hero-card').length), 5);
     assert.ok(roster.cx < stage.cx && stage.cx < detail.cx, 'roster | stage | detail from left to right');
-    assert.deepEqual(await page.evaluate(() => [document.querySelector('#stage-name').textContent, document.querySelector('#stage-role').textContent]), ['程咬金', '战士']);
-    assert.match(await page.evaluate(() => document.querySelector('#hero-detail').textContent), /拦腰一斧.*冷却 6\.5~5 秒.*消耗 40~60.*距离 5\.5 米.*220\/275\/330\/385\/440\/495\(\+80%物攻\).*生命3450.*法力430.*物攻172.*攻速0\.90.*护甲104.*魔抗55.*移速6\.3.*射程2\.3/s);
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('#stage-name').textContent, document.querySelector('#stage-role').textContent]), ['小元宝', '战士']);
+    assert.match(await page.evaluate(() => document.querySelector('#hero-detail').textContent), /奶瓶横扫.*冷却 6\.5~5 秒.*消耗 40~60.*距离 5\.5 米.*220\/275\/330\/385\/440\/495\(\+80%物攻\).*生命3450.*法力430.*物攻172.*攻速0\.90.*护甲104.*魔抗55.*移速6\.3.*射程2\.3/s);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#hero-detail .stat-grid span')].map(s => s.textContent)), ['生命3450', '法力430', '物攻172', '攻速0.90', '护甲104', '魔抗55', '移速6.3', '射程2.3']);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[data-difficulty]')].map(b => b.textContent)), ['简单', '普通', '困难']);
     const selectShot = await baseline('select');
@@ -140,7 +140,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
       locked: [...document.querySelectorAll('.sk-skill')].map(b => [b.dataset.skill, b.classList.contains('locked'), getComputedStyle(b.querySelector('.sk-lock')).display]), border: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopColor, round: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopLeftRadius }));
     assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一塔等着');
     assert.equal(hud.gold, '50', '300 starting gold minus 250 for auto-bought boots');
-    assert.match(hud.stats, /程咬金.*物攻 172.*护甲 104.*魔抗 55.*移速 6\.8/);
+    assert.match(hud.stats, /小元宝.*物攻 172.*护甲 104.*魔抗 55.*移速 6\.8/);
     assert.equal(hud.hp, '3450/3450');
     assert.deepEqual(hud.locked.sort(), [['0', false, 'none'], ['1', true, 'block'], ['2', true, 'block']], 'E and R show the padlock at level 1');
     assert.equal(hud.border, 'rgba(226, 182, 78, 0.82)'); assert.equal(hud.round, '50%');
@@ -172,7 +172,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     }));
     assert.equal(mageHud.label, '法强', 'mage bottom status card switches primary offense label to 法强');
     assert.equal(mageHud.value, mageHud.ap, 'mage bottom status card value matches p.ap');
-    assert.match(mageHud.stats, /王昭君.*法强 0.*护甲 80.*魔抗 50.*移速 6\.0/);
+    assert.match(mageHud.stats, /美乐蒂.*法强 0.*护甲 80.*魔抗 50.*移速 6\.0/);
     // A frozen match still runs wall-clock HUD timers. Drain them after the cast
     // so any feedback emitted by the cast is included, without advancing the sim or VFX.
     // #objective is persistent (settings/world state); only its coach-yield opacity is transient.
@@ -208,8 +208,8 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     await page.evaluate(() => { const s = window.__starfall, w = s.world, p = w.player, k = w.entities.find(e => e.type === 'hero' && e.team === 'red' && e.heroId === 'mage'); p.x = 0; p.y = 0; k.x = 3; k.y = 0; w._buildGrid(); w._damage(k, p, 99999, 'true', 'skill'); s.advance(.4, 2); });
     const dead = await page.evaluate(() => ({ shown: !document.querySelector('#respawn').hidden, text: document.querySelector('#respawn').textContent, banner: document.querySelector('#kill-banner').textContent, bannerShown: !document.querySelector('#kill-banner').hidden, faces: document.querySelectorAll('#kill-banner img').length,
       filter: getComputedStyle(document.querySelector('#battlefield')).filter, cluster: document.querySelector('#skill-controls').classList.contains('dead'), bg: getComputedStyle(document.querySelector('#kill-banner')).backgroundImage }));
-    assert.equal(dead.shown, true); assert.match(dead.text, /你已阵亡\d+秒后复活击杀者 敌方 王昭君 法师 Lv\.\d+阵亡期间金币照涨，(?:自动出装照买|可以打开商店买装备)。/);
-    assert.equal(dead.bannerShown, true); assert.match(dead.banner, /敌方王昭君 击杀了你/); assert.equal(dead.faces, 2, 'both portraits in the banner'); assert.match(dead.bg, /rgba?\(216, 53, 44/, 'red banner');
+    assert.equal(dead.shown, true); assert.match(dead.text, /你已阵亡\d+秒后复活击杀者 敌方 美乐蒂 法师 Lv\.\d+阵亡期间金币照涨，(?:自动出装照买|可以打开商店买装备)。/);
+    assert.equal(dead.bannerShown, true); assert.match(dead.banner, /敌方美乐蒂 击杀了你/); assert.equal(dead.faces, 2, 'both portraits in the banner'); assert.match(dead.bg, /rgba?\(216, 53, 44/, 'red banner');
     assert.match(dead.filter, /grayscale/); assert.equal(dead.cluster, true, 'skill buttons greyed out');
     // The baseline shows the sticky death banner after the wall-clock announcements expire.
     await page.locator('#announce-banner-wrap').waitFor({ state: 'hidden' });
@@ -381,7 +381,7 @@ test('kill banner and killfeed layout: no overlap with each other, top-right bar
         const kbFirst = document.querySelector('#kb-first'), kbText = document.querySelector('#kb-text');
         const savedFirst = kbFirst.hidden, savedText = kbText.textContent;
         kbFirst.hidden = false;
-        kbText.textContent = '我方王昭君 击杀了 敌方程咬金';
+        kbText.textContent = '我方美乐蒂 击杀了 敌方小元宝';
         const bannerLongest = rect(bannerEl);
         kbFirst.hidden = savedFirst;
         kbText.textContent = savedText;
@@ -446,7 +446,7 @@ test('killfeed portraits, assists, sword icon, tower plain row and announce wiri
           firstBlood: true
         });
         // Synthetic streak announce event
-        w._event('announce', '荆轲 三杀', 'blue', { key: 'triple_kill' });
+        w._event('announce', '库洛米 三杀', 'blue', { key: 'triple_kill' });
         s.hud();
         for (const a of document.getAnimations()) { try { a.finish(); } catch {} }
         const rect = el => { const b = el.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, w: b.width, h: b.height }; };
@@ -493,11 +493,11 @@ test('killfeed portraits, assists, sword icon, tower plain row and announce wiri
       });
       const tag = `${view.width}x${view.height}`;
       assert.equal(res.rowCount, 2, `kill and tower rows both rendered at ${tag}`);
-      assert.equal(res.killText, '首杀 · 荆轲 击败 李广', `kill text preserved verbatim at ${tag}`);
+      assert.equal(res.killText, '首杀 · 库洛米 击败 小黄鸭', `kill text preserved verbatim at ${tag}`);
       assert.equal(res.killHasFaces, true, `kill row flagged with faces at ${tag}`);
       assert.equal(res.killIsMe, true, `player kill row flagged is-me at ${tag}`);
-      assert.equal(res.killerAlt, '荆轲', `killer portrait renders 荆轲 at ${tag}`);
-      assert.equal(res.victimAlt, '李广', `victim portrait renders 李广 at ${tag}`);
+      assert.equal(res.killerAlt, '库洛米', `killer portrait renders 库洛米 at ${tag}`);
+      assert.equal(res.victimAlt, '小黄鸭', `victim portrait renders 小黄鸭 at ${tag}`);
       assert.ok(res.killerBox.w >= 14 && res.killerBox.h >= 14, `killer portrait visible at ${tag}`);
       assert.ok(res.victimBox.w >= 14 && res.victimBox.h >= 14, `victim portrait visible at ${tag}`);
       assert.equal(res.assistCount, 2, `two assist portraits rendered at ${tag}`);
@@ -592,16 +592,16 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
       };
 
       const cases = {};
-      cases.first_blood = await fireOne('程咬金 · 首杀', 'blue', { key: 'first_blood', killerId: p.id, victimId: enemy.id });
-      cases.double_kill = await fireOne('程咬金 · 双杀', 'blue', { key: 'double_kill' });
-      cases.triple_kill = await fireOne('程咬金 · 三杀', 'blue', { key: 'triple_kill' });
-      cases.quadra_kill = await fireOne('程咬金 · 四杀', 'blue', { key: 'quadra_kill' });
-      cases.penta_kill = await fireOne('程咬金 · 五杀·星陨降临', 'blue', { key: 'penta_kill' });
-      cases.killing_spree = await fireOne('程咬金 · 星芒乍现', 'blue', { key: 'killing_spree' });
-      cases.unstoppable_foe = await fireOne('王昭君 · 星火燎原', 'red', { key: 'unstoppable' });
-      cases.legendary = await fireOne('程咬金 · 星陨传说', 'blue', { key: 'legendary', streak: 7 });
-      cases.legendary8 = await fireOne('程咬金 · 星陨传说', 'blue', { key: 'legendary', streak: 8 });
-      cases.shutdown_foe = await fireOne('王昭君 终结了 程咬金 的连杀', 'red', { key: 'shutdown' });
+      cases.first_blood = await fireOne('小元宝 · 首杀', 'blue', { key: 'first_blood', killerId: p.id, victimId: enemy.id });
+      cases.double_kill = await fireOne('小元宝 · 双杀', 'blue', { key: 'double_kill' });
+      cases.triple_kill = await fireOne('小元宝 · 三杀', 'blue', { key: 'triple_kill' });
+      cases.quadra_kill = await fireOne('小元宝 · 四杀', 'blue', { key: 'quadra_kill' });
+      cases.penta_kill = await fireOne('小元宝 · 五杀·星陨降临', 'blue', { key: 'penta_kill' });
+      cases.killing_spree = await fireOne('小元宝 · 星芒乍现', 'blue', { key: 'killing_spree' });
+      cases.unstoppable_foe = await fireOne('美乐蒂 · 星火燎原', 'red', { key: 'unstoppable' });
+      cases.legendary = await fireOne('小元宝 · 星陨传说', 'blue', { key: 'legendary', streak: 7 });
+      cases.legendary8 = await fireOne('小元宝 · 星陨传说', 'blue', { key: 'legendary', streak: 8 });
+      cases.shutdown_foe = await fireOne('美乐蒂 终结了 小元宝 的连杀', 'red', { key: 'shutdown' });
       cases.ace_ally = await fireOne('团灭', 'blue', { key: 'ace' });
       cases.ace_foe = await fireOne('团灭', 'red', { key: 'ace' });
       cases.tower_ally = await fireOne('', 'blue', { key: 'tower_destroyed', lane: 'mid', tier: 1 });
@@ -658,13 +658,13 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
         return { queued, beforeMinimum, startsExit, beforeSwitch, switched: readBanner() };
       };
       cw = s.world;
-      cw._event('announce', '程咬金 · 星芒乍现', 'blue', { key: 'killing_spree' });
+      cw._event('announce', '小元宝 · 星芒乍现', 'blue', { key: 'killing_spree' });
       s.hud();
       const afterLow = readBanner();
       cw._event('announce', '团灭', 'blue', { key: 'ace' });
       s.hud();
       const acePreemption = await preemptionWindow(1250);
-      cw._event('announce', '程咬金 · 双杀', 'blue', { key: 'double_kill' });
+      cw._event('announce', '小元宝 · 双杀', 'blue', { key: 'double_kill' });
       s.hud();
       const afterLowerIgnored = readBanner();
       cw._event('announce', '敌方水晶已摧毁', 'blue', { key: 'victory' });
@@ -676,8 +676,8 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
       // Same-batch visual priority: penta_kill wins; the muted audio spy still records both attempts.
       await resetMatch();
       cw = s.world;
-      cw._event('announce', '程咬金 · 双杀', 'blue', { key: 'double_kill' });
-      cw._event('announce', '程咬金 · 五杀·星陨降临', 'blue', { key: 'penta_kill' });
+      cw._event('announce', '小元宝 · 双杀', 'blue', { key: 'double_kill' });
+      cw._event('announce', '小元宝 · 五杀·星陨降临', 'blue', { key: 'penta_kill' });
       s.hud();
       const sameBatch = readBanner();
       const sameBatchSounds = [...played];
@@ -686,7 +686,7 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
       await resetMatch();
       await window.pauseAnnouncementClock(Date.now());
       cw = s.world;
-      cw._event('announce', '程咬金 · 双杀', 'blue', { key: 'double_kill' });
+      cw._event('announce', '小元宝 · 双杀', 'blue', { key: 'double_kill' });
       s.hud();
       const dismissalStart = readBanner();
       await window.advanceAnnouncementClock(2399);
@@ -790,12 +790,12 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
     };
 
     expectCase(func.cases.first_blood, { title: '首杀', tone: 'ally', duration: 3000, sound: 'ann_first_blood', subMatch: /击杀了/ });
-    expectCase(func.cases.double_kill, { title: '双杀', tone: 'ally', duration: 2400, sound: 'ann_double_kill', subMatch: /程咬金/ });
-    expectCase(func.cases.triple_kill, { title: '三杀', tone: 'ally', duration: 2400, sound: 'ann_triple_kill', subMatch: /程咬金/ });
-    expectCase(func.cases.quadra_kill, { title: '四杀', tone: 'ally', duration: 3000, sound: 'ann_quadra_kill', subMatch: /程咬金/ });
-    expectCase(func.cases.penta_kill, { title: '五杀·星陨降临', tone: 'ally', duration: 3000, sound: 'ann_penta_kill', subMatch: /程咬金/ });
-    expectCase(func.cases.killing_spree, { title: '星芒乍现', tone: 'ally', duration: 2000, sound: 'ann_killing_spree', subMatch: /程咬金已连续击杀 3 人/ });
-    expectCase(func.cases.unstoppable_foe, { title: '星火燎原', tone: 'foe', duration: 2400, sound: 'ann_unstoppable', soundTeam: 'red', subMatch: /王昭君已连续击杀 5 人/ });
+    expectCase(func.cases.double_kill, { title: '双杀', tone: 'ally', duration: 2400, sound: 'ann_double_kill', subMatch: /小元宝/ });
+    expectCase(func.cases.triple_kill, { title: '三杀', tone: 'ally', duration: 2400, sound: 'ann_triple_kill', subMatch: /小元宝/ });
+    expectCase(func.cases.quadra_kill, { title: '四杀', tone: 'ally', duration: 3000, sound: 'ann_quadra_kill', subMatch: /小元宝/ });
+    expectCase(func.cases.penta_kill, { title: '五杀·星陨降临', tone: 'ally', duration: 3000, sound: 'ann_penta_kill', subMatch: /小元宝/ });
+    expectCase(func.cases.killing_spree, { title: '星芒乍现', tone: 'ally', duration: 2000, sound: 'ann_killing_spree', subMatch: /小元宝已连续击杀 3 人/ });
+    expectCase(func.cases.unstoppable_foe, { title: '星火燎原', tone: 'foe', duration: 2400, sound: 'ann_unstoppable', soundTeam: 'red', subMatch: /美乐蒂已连续击杀 5 人/ });
     expectCase(func.cases.legendary, { title: '星陨传说', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /已连续击杀 7 人/ });
     expectCase(func.cases.legendary8, { title: '星陨传说·8连杀', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /已连续击杀 8 人/ });
     expectCase(func.cases.shutdown_foe, { title: '终结', tone: 'foe', duration: 2000, sound: 'ann_shutdown', soundTeam: 'red', subMatch: /终结了.*连杀/ });
@@ -971,7 +971,7 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
         const matchStartRect = await measureKey('对战开始', 'neutral', { key: 'match_start' });
         const epicSpawnRect = await measureKey('星陨巨灵已刷新', 'neutral', { key: 'epic_spawn', monsterName: '星陨巨灵', variant: 'star_colossus' });
         const epicSlainRect = await measureKey('我方击败星陨巨灵', 'blue', { key: 'epic_slain', monsterName: '星陨巨灵', variant: 'star_colossus', killerId: p.id });
-        const pentaRect = await measureKey('程咬金 · 五杀·星陨降临', 'blue', { key: 'penta_kill', killerId: p.id, victimId: enemies[0].id });
+        const pentaRect = await measureKey('小元宝 · 五杀·星陨降临', 'blue', { key: 'penta_kill', killerId: p.id, victimId: enemies[0].id });
         const aceRect = await measureKey('团灭', 'blue', { key: 'ace' });
         const terminalRect = terminalKey === 'victory'
           ? await measureKey('敌方水晶已摧毁', 'blue', { key: 'victory' })

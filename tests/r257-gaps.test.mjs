@@ -197,11 +197,11 @@ function bannerHarness(){
   let html='',banner=null;
   const timer=clock(),wrap={hidden:true,get innerHTML(){return html;},
     set innerHTML(value){html=value;banner=value?{id:'announce-banner',classList:classes(),style:{}}:null;},
-    querySelector:()=>banner},hud={classList:classes()},kill={hidden:true,dataset:{}},kbText={textContent:'敌方王昭君 击杀了你'};
-  const player={id:1},world={player,events:[],getEntity:id=>({id,name:id===2?'王昭君':'程咬金'})},audioInputs=[];
+    querySelector:()=>banner},hud={classList:classes()},kill={hidden:true,dataset:{}},kbText={textContent:'敌方美乐蒂 击杀了你'};
+  const player={id:1},world={player,events:[],getEntity:id=>({id,name:id===2?'美乐蒂':'小元宝'})},audioInputs=[];
   const state={...timer,world,screen:'battle',battle:{dataset:{}},announceBannerTimer:null,announceBannerOutTimer:null,activeAnnounce:null,fallbackKillPending:null,
     bannerTierTiming,markBannerOut,mergeKillBannerDeath,
-    ANNOUNCE_BANNERS:{},ANNOUNCE_VOICE_DELAY_SEC:0,ensureAnnounceBannerWrap:()=>wrap,escape:String,extractActorName:s=>String(s).startsWith('王昭君')?'王昭君':String(s).startsWith('程咬金')?'程咬金':'',
+    ANNOUNCE_BANNERS:{},ANNOUNCE_VOICE_DELAY_SEC:0,ensureAnnounceBannerWrap:()=>wrap,escape:String,extractActorName:s=>String(s).startsWith('美乐蒂')?'美乐蒂':String(s).startsWith('小元宝')?'小元宝':'',
     buildAnnounceBannerSpec:e=>({key:e.key,title:e.key,tone:'ally',tier:e.tier??2,priority:e.priority??20,subHTML:''}),
     $:s=>({'#hud':hud,'#announce-banner-wrap':wrap,'#kill-banner':kill,'#kb-text':kbText}[s]),
     audio:{voice:{stop(){}}},planAnnounceBatch:(entries)=>{audioInputs.push(entries.map(e=>e.key));return {interrupt:false,plays:[],slots:[]};}};
@@ -214,12 +214,12 @@ function bannerHarness(){
 test('GAP-551 pairs exact preceding same-time kill only; sticky death merges with duplicate announce while unrelated event remains distinct',()=>{
   const h=bannerHarness(),{state,kill,kbText,wrap}=h;
   const k={type:'kill',id:10,time:2,killerId:2,victimId:1,team:'red',firstBlood:false};
-  const e={type:'announce',id:11,time:2,key:'double_kill',team:'red',text:'王昭君 · 双杀',priority:70,tier:3};
+  const e={type:'announce',id:11,time:2,key:'double_kill',team:'red',text:'美乐蒂 · 双杀',priority:70,tier:3};
   state.world.events=[k,e];assert.equal(state.pairedAnnounceKill(state.world,e),k);
   for(const change of [{victimId:99},{killerId:3},{time:3},{key:'tower_destroyed'},{team:'blue'}])assert.equal(state.pairedAnnounceKill(state.world,{...e,...change}),null);
   state.battle.dataset.deathBanner='1';kill.hidden=false;kill.dataset.killEventId='10';
   assert.equal(state.showAnnounceBanner(e,k),true);assert.equal(wrap.hidden,true);assert.match(kbText.textContent,/double_kill$/);
-  assert.equal(state.showAnnounceBanner({...e,id:12,text:'王昭君 双杀'},k),false,'duplicate announce for same kill is absorbed');
+  assert.equal(state.showAnnounceBanner({...e,id:12,text:'美乐蒂 双杀'},k),false,'duplicate announce for same kill is absorbed');
   assert.equal(kbText.textContent.match(/double_kill/g).length,1);
   const other={...e,id:14,time:4};const k2={...k,id:13,time:4};
   assert.equal(state.showAnnounceBanner(other,k2),true,'a different kill is not deduplicated');assert.equal(wrap.hidden,false);
