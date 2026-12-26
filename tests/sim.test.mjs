@@ -21,6 +21,15 @@ test('complete initial roster and exact map structure', () => {
   assert.equal(w.player.name, '美乐蒂'); assert.equal(w.player.gold, 300);
 });
 
+test('saved hero labels follow the current roster on both teams', () => {
+  const w = fixture();
+  for (const hero of w.entities.filter(e => e.type === 'hero')) hero.name = '旧版称呼';
+  const restored = World.deserialize(w.serialize());
+  for (const hero of restored.entities.filter(e => e.type === 'hero')) {
+    assert.equal(hero.name, HEROES.find(h => h.id === hero.heroId).name);
+  }
+});
+
 test('all five passive descriptions and mechanic values match the original roster', () => {
   const expected = {
     tank: {

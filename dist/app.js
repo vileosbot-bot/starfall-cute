@@ -2126,9 +2126,17 @@ function openHelp(tab='keys'){
   $('#help-content').innerHTML=`<div class="help-layout">${figures[tab]}${instructions}</div>`;
   $$('[data-help]').forEach(btn=>btn.addEventListener('click',()=>openHelp(btn.dataset.help)));
 }
+// Older journal entries stored only the display name. These keys are read-only migration inputs.
+const legacyJournalIds = new Map([
+  ['樊哙','tank'], ['程咬金','fighter'], ['王昭君','mage'], ['李广','marksman'], ['荆轲','assassin']
+]);
+function journalHeroName(record){
+  const id = record.heroId ?? legacyJournalIds.get(record.hero);
+  return HEROES.find(hero => hero.id === id)?.name ?? record.hero;
+}
 function openJournal(){
   clickSound();const records=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);const rows=Array.isArray(records)?records.slice(0,20):[];
-  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(r.hero)}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">✦</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
+  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(journalHeroName(r))}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">✦</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
 }
 $$('[data-action]').forEach(btn=>btn.addEventListener('click',()=>({settings:openSettings,help:openHelp,journal:openJournal,saves:()=>openSaveSlots()}[btn.dataset.action])()));
 $('#pause-button').addEventListener('click',openSettings);
@@ -2392,7 +2400,7 @@ function showResult(){
   if(resultShown||!world?.winner)return;resultShown=true;const p=world.player,won=world.winner===(p?.team||'blue');audio.play(won?'victory':'defeat');clearMusicReturnTimer();musicReturnTimer=setTimeout(()=>{musicReturnTimer=null;audio.setTrack('menu');},won?2200:1800);
   $('#tutorial').hidden=true;
   if(settings.tutorial){settings.tutorial=false;saveSettings();}
-  const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
+  const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,heroId:p.heroId,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
   showModal('result',`<div class="result-hero ${won?'':'defeat'}"><div class="result-symbol">✦</div><h2>${won?'胜利':'失败'}</h2><p>${won?'VICTORY':'DEFEAT'}</p></div>${boardHTML(false)}`,{wide:'result-modal',footer:'<button class="secondary" id="result-home">返回标题</button><button class="primary" id="result-replay">再来一局</button>'});
   $('#result-home').addEventListener('click',()=>{
     closeModal();world=null;changeScreen('home');

@@ -16,24 +16,24 @@
 - `dist/index.html`、`dist/app.js` 更新标题、首页、选人、联机确认、加载和增益提示。头像标签和雷达图读英雄名单。雷达下拉框由头像模块提前生成，首次挂载时同步一次选项名称。
 - 同步测试中的旧名、称号、被动描述、选人和加载文案。没有修改玩法、同步参数、图片或截图基线。
 
-## 旧名检索与合并注意事项
+## 二轮修改与旧名排查
 
-用五个旧名做全仓 `git grep -nE`。C 槽位的三个运行文件和 tests 均无旧英雄名。未改动以下槽位外文件。
+- 旧存档保留了创建时的角色名。现在 `World.deserialize` 校验英雄 ID 后从当前名单恢复双方角色名。用 `5076c09` 版本实际生成存档再读入，双方十个角色名称全部正确，小元宝移速仍为 6.3。`tests/sim.test.mjs` 新增读档名称断言。
+- 新对战记录同时保存 heroId。对战记录面板优先按 ID 取名，旧记录通过旧名映射到 ID，保留原有本地记录。浏览器注入五条旧记录和一条带 ID 的记录，六条均显示预期萌宠名，页面无错误。
+- 全仓执行 `git grep -nE '樊哙|程咬金|王昭君|李广|荆轲|星璃|风翎|影刃'`。主入口的命中仅用于读取历史记录。头像默认名和雷达选项在主入口已被覆盖。模型注释、联机字典、README、交接及归档文档仍有命中。
+- **槽位外仍有玩家可见旧名**。`dist/coop.html` 只加载独立的 `dist/coop-app.js`，第 16 行名单由第 322 行直接画到画布。该页面不经过 C 槽位入口，需集成时另行更新名单。未修改槽位外文件。
 
-- `dist/coop-app.js:16,322` 独立 2D 联机 MVP 仍自行绘制旧名。独立页面 `dist/coop.html`、`dist/coop-game.html` 和 `dist/coop-game-net.js` 仍有旧游戏标题。合并时需由对应槽位同步，并核对 `tests/pages-coop-build.test.mjs` 对这两个页面标题的断言。
-- `dist/portraits.js` 仍含旧的默认名单，主入口已同步。主入口也覆盖了 `dist/hud.js` 的两条旧增益提示。
-- 其余旧英雄名命中联机压缩字典、模型注释、README、交接和归档文档。未改联机字典。
+## 首轮失败项复测
 
-## 验证
+1. 移动端全屏。Chrome Headless Shell 161 下，`coop-game-ui.test.mjs` 中房间、选人、对战全屏及单人全屏转双人两项均通过。未改超时或全屏逻辑。
+2. 视觉回归。按 CI 配置在临时目录加载 Noto CJK 和 Noto Core。HUD 右上角 x 为 624.546875，满足原断言 x > 624。仓库首页基线仍是四字标题及旧模式按钮，首页差异 5.43%，均值 8.104，原用例仍失败。在临时目录单独输出截图继续验证，选人、3D、HUD、死亡和 2D 回退的结构与内容断言均通过。用相同像素算法对比仓库基线，选人差异 9.17%，出生点 1.54%，河道 2.61%，死亡 0.84%。首页、选人两张基线需整合后复核。未修改仓库截图或阈值。
+3. 结算播报。Playwright 1.51.1 下复现 844×390 期望 victory 却仍显示 ace。临时跟踪布局测量过程，发现一次模拟时钟分两步推进 1600 和 240 毫秒，performance.now() 从 12064 变成 12967，上一条播报还在退场，后续读数落后一个事件。未改变播报时长、优先级或断言。
 
-- Node 22.24.0 下执行 `npm run check`，通过。`git diff --check` 通过。
-- 使用本机 Playwright 和 Chrome 打开 960×540 主入口，核对标题，依次切换五位萌宠并点击各自 Q、E、R 和被动，核对名字、称号、20 个技能名称和描述。逐个检查选人 DOM（含雷达选项）无旧英雄名，未捕获页面错误。
-- 在 Node 22 下执行 `node --test --test-concurrency=2 $(git diff --name-only 5076c09 -- tests) tests/{r302-gaps,select-result-settings-style,app-display,passive-detail,skill-timing}.test.mjs`。无浏览器时 199 通过、22 跳过。指定本机 Playwright 和 Chrome 159 后共 224 项（含子测试），221 通过、3 失败、0 跳过。选人技能切换、加载、联机选人、头像雷达、击杀提示、首页及选人布局均通过。
+   改用与 Chrome Headless Shell 161 配套的 Playwright Core 1.66.1 后，原命令 `node --test --test-name-pattern='^announce banner' tests/visual.test.mjs` 通过，四种视口的胜负播报都通过，0 跳过。
 
-### 未全绿的用例
+## 二轮验证汇总
 
-1. `coop-game-ui.test.mjs:144` 移动端全屏等待超时。改用本机 Chrome Headless Shell 单独复测通过。
-2. `visual.test.mjs:16` 首页截图变化像素占 7.14%，超出 5% 阈值。单独将截图输出到临时目录后，选人页新名、技能及数值断言通过，随后右上角 HUD 位置断言失败。用 `git show 5076c09` 在内存中加载原版入口、模拟和测试对照，原版首页差异 6.92%，继续检查也在右上角位置失败（x 约 619，要求大于 624）。未重录仓库基线或放宽断言。
-3. `visual.test.mjs:995` 播报文案检查通过，后续结算阶段 960×540 读到 ace 而非 defeat，Headless Shell 单独复测在 1280×720 读到 ace 而非 victory。原因未确定。没有更改播报时序、优先级或测试期望。
-
-以上两项视觉测试仍未通过，按验收要求标记为未全绿。
+- Node 22.24.0，`npm run check` 与 `git diff --check` 通过。
+- 启用浏览器运行 `node --test tests/{sim,save-world,save-slots,app-display,passive-detail,skill-timing}.test.mjs`，82 通过，0 跳过。
+- 未指定浏览器运行首轮改动的测试及 r302-gaps、select-result-settings-style、app-display、passive-detail、skill-timing、save-world、save-slots，210 通过，22 跳过，0 失败。
+- 首轮三项失败中，移动全屏和结算播报复测通过。首页和选人截图超阈值，独立 2D 联机页保留旧名。两项均涉及槽位外文件，未标记全绿。

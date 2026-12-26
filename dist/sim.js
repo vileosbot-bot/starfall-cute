@@ -3066,6 +3066,8 @@ export class World {
       if (e.type === 'hero' && (!HERO_BY_ID.has(e.heroId) || !Array.isArray(e.items) || !Array.isArray(e.cooldowns) ||
           !Array.isArray(e.skillLevels) || !(e._damagers instanceof Map) || !(e._marks instanceof Map) || !(e._towerFocus instanceof Map))) bad();
       if (e._dash && (!(e._dash.hit instanceof Set) || !['tank', 'piercing'].includes(e._dash.impact?.kind) || !e._dash.castFx || !e._dash.beam)) bad();
+      // Saved display names can predate the current roster. Hero IDs are stable.
+      if (e.type === 'hero') e.name = HERO_BY_ID.get(e.heroId).name;
       // GAP-257: migrate saves made before personal blessing was tracked.
       if (e.type === 'hero' && e._starBlessed === undefined) e._starBlessed = e.alive && state._blessing[e.team] > state.time;
     }
