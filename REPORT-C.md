@@ -44,3 +44,11 @@
 - 润色 15 条主动技能和 5 条被动说明，补充小元宝翻滚撞伤、美乐蒂花环减速和小黄鸭翻跃加速等已有表现。同步更新被动描述测试。
 - 与 `60401e0` 逐行比对，`dist/sim.js` 仅改 25 条 description / desc 字符串，`tests/sim.test.mjs` 仅改 5 条预期文案。逐条核对数字、百分比与中文次数，数值、技能名及逻辑均未改动。
 - Node 22.24.0 下 `npm run check` 和 `git diff --check` 通过。启用浏览器运行 sim、app-display、passive-detail、skill-timing、r302-gaps、select-result-settings-style，共 83 项通过，0 跳过。末次措辞微调后重跑 sim 和 passive-detail，56 项通过，0 跳过。二轮记录的截图基线和独立联机页问题本轮未处理。
+
+## 四轮 · 文案终审与旧名核查
+
+- 五位萌宠各更新一句出场台词、一条定位和一条实战提示。台词呼应举盾、转圈、花环、翻跃和突袭，提示写清技能顺序与时机。库洛米 E 标签统一为「飞刃」。对比 `c1a2a4e`，`dist/sim.js` 只改五行角色简介，属性、技能数值和联机参数未动。
+- 对战记录兼容独立联机页的另外三个旧称。有效 ID 优先，ID 缺失或失效时按旧名查找。浏览器注入八条仅含旧名的记录、一条 ID 与名字冲突的记录、一条无效 ID 记录，十条显示正确。主入口以 2D 模式逐一选中五位萌宠，核对台词、可见文字、头像替代文字、无障碍标签和下拉选项，未见旧名或页面报错。
+- 按二轮八名清单运行 `git grep -lIE`，共命中 14 个跟踪文件。9 个是说明、报告及归档。运行时代码中，`app.js` 用于历史记录迁移，`models3d.js` 为注释，`coop-game-codec.js` 为联机字典，`portraits.js` 默认名由主入口覆盖。另从 `5076c09` 提取五个称号和二十个技能名核对 dist，旧技能名仅见于注释和 HUD 默认值，主入口在显示增益前已覆盖。
+- **全仓玩家可见旧名尚未清零。** 独立入口 `dist/coop.html` 仍由 `dist/coop-app.js:16,322` 绘制旧名。按 C 槽位范围未改该文件。已在本机提供仅替换五个显示名的补丁 `~/reports/cute-C4-coop.patch`，在当前分支通过 `git apply --check`，待集成。
+- Node 22.24.0 下运行 `npm run check` 和 `git diff --check` 通过。启用 Chromium 跑 sim、app-display、passive-detail、skill-timing、r302-gaps、select-result-settings-style，共 83 项通过，0 跳过。末次统一飞刃标签后重跑 passive-detail、r302-gaps，7 项通过，0 跳过。未重跑二轮记录的截图基线。

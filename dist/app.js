@@ -90,7 +90,7 @@ const skillDisplay = {
   tank: [['dash','位移'], ['shield','护盾'], ['impact','大招']],
   mage: [['wave','花浪'], ['pull','聚敌'], ['chord','大招']],
   marksman: [['bow','水柱'], ['dash','位移'], ['volley','大招']],
-  assassin: [['dash','位移'], ['fan','飞匕'], ['dagger','大招']]
+  assassin: [['dash','位移'], ['fan','飞刃'], ['dagger','大招']]
 };
 const lanes = {top:'上路',mid:'中路',bot:'下路',jungle:'打野'};
 const selectionLane = lane => lanes[typeof coopBridge!=='undefined'&&coopBridge?.team==='red'?viewedLane(lane,'red'):lane] || '';
@@ -440,24 +440,24 @@ const contrastInk = hex => {
 // Guidance is keyed by the local HEROES ids, independent of the selected skill tab.
 const SELECTION_GUIDANCE = {
   tank: {
-    roleBrief:'率先接敌、稳住战线，为身后的队友争取输出空间。',
-    tip:'确认队友能跟上再进场。Q 或 R 击飞后用 E 护盾承压；连续普攻时利用第三击的减速留人。'
+    roleBrief:'举盾率先接敌，击飞冲向队友的敌人。',
+    tip:'等队友跟上，用 Q 或 R 击飞敌人，再开 E 护盾。接上普攻，用第三击减速留人。'
   },
   fighter: {
-    roleBrief:'兼顾生存与近战伤害，适合在边路持续换血。',
-    tip:'用 E 缩短距离，技能之间穿插普攻触发回复。R 期间可以减伤，但仍要避开敌塔的持续火力。'
+    roleBrief:'擅长近战，边路换血时用奶瓶重锤回复生命。',
+    tip:'用 E 滚近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌塔。'
   },
   mage: {
-    roleBrief:'依赖法术射程与区域控制，在队友掩护下制造伤害。',
-    tip:'先用 E 聚拢目标再放 R，Q 可穿过兵线。用连续命中触发三层被动的眩晕，并留足撤退距离。'
+    roleBrief:'用花环聚敌，再用范围法术控制整片战场。',
+    tip:'站在队友身后，用 E 聚敌再放 R。隔着兵线也能用 Q 补花印，叠满三层就能眩晕敌人。'
   },
   marksman: {
-    roleBrief:'以远距离持续火力为主，需要安全的输出位置。',
-    tip:'在安全距离连续命中以维持攻速层数；保留 E 拉开距离，翻跃后一击必暴。用 R 限制敌人的走位。'
+    roleBrief:'用水枪从远距离提供持续火力，翻跃躲开追击。',
+    tip:'连续普攻叠加攻速。敌人靠近时用 E 翻走，下一次普攻必暴。用 R 封住追兵的路。'
   },
   assassin: {
-    roleBrief:'游走寻找落单目标，擅长短时爆发而非正面抗伤。',
-    tip:'先从野区积累等级优势，等敌人交出控制技能再切入。优先攻击低血量目标，击杀或助攻后利用刷新的 Q、E 转火。'
+    roleBrief:'从野区绕到侧面，瞄准落单的对手打出爆发。',
+    tip:'先在野区升级，等对手交出控制技能再突袭低血量目标。击杀或助攻后，Q、E 立即刷新。'
   }
 };
 function renderSelected(){
@@ -2128,10 +2128,13 @@ function openHelp(tab='keys'){
 }
 // Older journal entries stored only the display name. These keys are read-only migration inputs.
 const legacyJournalIds = new Map([
-  ['樊哙','tank'], ['程咬金','fighter'], ['王昭君','mage'], ['李广','marksman'], ['荆轲','assassin']
+  ['樊哙','tank'], ['程咬金','fighter'], ['王昭君','mage'], ['李广','marksman'], ['荆轲','assassin'],
+  ['星璃','mage'], ['风翎','marksman'], ['影刃','assassin']
 ]);
 function journalHeroName(record){
-  const id = record.heroId ?? legacyJournalIds.get(record.hero);
+  const current = HEROES.find(hero => hero.id === record.heroId);
+  if(current) return current.name;
+  const id = legacyJournalIds.get(record.hero);
   return HEROES.find(hero => hero.id === id)?.name ?? record.hero;
 }
 function openJournal(){

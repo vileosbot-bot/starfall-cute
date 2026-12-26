@@ -18,7 +18,7 @@ export const HEROES = [
       "accent": "#ffaac8",
       "glow": "#93e3ff"
     },
-    "description": "「躲到我身后！我把盾举高点，你从耳朵缝里瞄准！」",
+    "description": "「躲到我身后！我竖起盾，再把耳朵挪开一点。」",
     "lane": "bot",
     "difficulty": 1,
     "radius": 0.75,
@@ -212,7 +212,7 @@ export const HEROES = [
       "accent": "#ffc244",
       "glow": "#ffab78"
     },
-    "description": "「奶瓶要摇匀，双锤要抡圆！来，陪我练练！」",
+    "description": "「奶瓶摇一摇，双锤抡一抡。瞧，我会转圈啦！」",
     "lane": "top",
     "difficulty": 2,
     "radius": 0.62,
@@ -403,7 +403,7 @@ export const HEROES = [
       "accent": "#ffda77",
       "glow": "#ffaacf"
     },
-    "description": "「请站近一点呀，花环里还有空位呢。」",
+    "description": "「请站近一点呀，花环一收，花瓣雨就要来啦。」",
     "lane": "mid",
     "difficulty": 2,
     "radius": 0.58,
@@ -590,7 +590,7 @@ export const HEROES = [
       "accent": "#43d9f2",
       "glow": "#ffe878"
     },
-    "description": "「说好只打水仗的，谁把池塘接到我水枪上啦？」",
+    "description": "「扑通！嘿嘿，猜猜我的下一枪从哪儿来？」",
     "lane": "bot",
     "difficulty": 2,
     "radius": 0.58,
@@ -772,7 +772,7 @@ export const HEROES = [
       "accent": "#ff82bb",
       "glow": "#d4abff"
     },
-    "description": "「嘘，别告诉落单的那位。惊喜得从背后送！」",
+    "description": "「嘘，等那家伙一落单……嘿！吓到了吧？」",
     "lane": "jungle",
     "difficulty": 3,
     "radius": 0.58,
