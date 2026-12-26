@@ -99,7 +99,8 @@ test('team channel: blue and red accents differ while hero main body colors stay
     assert.equal(blue.teamColor, TEAM_MAIN.blue);
     assert.equal(red.teamColor, TEAM_MAIN.red);
 
-    let mainChecked = 0, teamChecked = 0, blueBias = 0, redBias = 0;
+    const accents = {};
+    let mainChecked = 0, blueBias = 0, redBias = 0;
     for (const joint of HERO_JOINTS) {
       const gb = blue.groups[joint], gr = red.groups[joint];
       assert.equal(gb.n, gr.n, `${id}.${joint} vertex count matches across teams`);
@@ -120,12 +121,13 @@ test('team channel: blue and red accents differ while hero main body colors stay
           assert.ok(diff > 0.3, `${id}.${joint} team accent differs meaningfully between blue and red (${diff.toFixed(3)})`);
           blueBias += gb.buf[i + 8] - gb.buf[i + 6]; // B - R for blue team
           redBias += gr.buf[i + 6] - gr.buf[i + 8];  // R - B for red team
-          teamChecked++;
+          accents[joint] = (accents[joint] || 0) + 1;
         }
       }
     }
     assert.ok(mainChecked > 2000, `${id} has substantial unpolluted main body vertices (${mainChecked})`);
-    assert.ok(teamChecked >= 300, `${id} has localized team-tinted accent vertices (${teamChecked})`);
+    const extra = id === 'tank' ? { weaponL: 864 } : id === 'mage' ? { hips: 264 } : {};
+    assert.deepEqual(accents, { armL: 120, armR: 120, ...extra }, `${id} team accents stay on both cuffs and signature gear`);
     assert.ok(blueBias > 0 && redBias > 0, `${id} blue team trends blue and red team trends red`);
   }
 });
