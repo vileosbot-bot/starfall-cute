@@ -954,8 +954,10 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
           const previous = document.querySelector('#announce-banner');
           if (previous) {
             // Finish the previous natural life and exit in separate clock steps.
-            await window.advanceAnnouncementClock(Number(previous.dataset.duration), true);
-            await window.advanceAnnouncementClock(240, true);
+            // Leave one frame of slack for fractional timer deadlines on fastForward.
+            await window.advanceAnnouncementClock(Number(previous.dataset.duration) + 16, true);
+            await window.advanceAnnouncementClock(240 + 16, true);
+            if (previous.isConnected) throw new Error(`Banner ${previous.dataset.key} did not exit before ${extra.key}`);
           }
           // Repopulate through real events: feed and personal kill banner can expire
           // while the previous announcement lives. Check both in THIS snapshot.
