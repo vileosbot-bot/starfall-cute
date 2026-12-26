@@ -1008,409 +1008,53 @@ function ribbonStrip(geo, pts, widths, {
   return geo;
 }
 
-/** Fan Kuai double-curved black-lacquer great shield (1.45m x 0.90m, curvature -0.11; orig zU @1178290). */
-function buildTankShield(geo, mountM, pal) {
-  const H = 1.45, HW = 0.45;
-  const topCurve = [0.15, 0.045, 0.085, 0.10, 0.08, 0.02, -0.13];
-  const botCurve = [-0.045, -0.03, -0.012, 0, 0.012, 0.045, 0.14];
-  const sample = (arr, t) => {
-    const f = clamp(t, 0, 1) * (arr.length - 1);
-    const i = Math.min(arr.length - 2, Math.floor(f));
-    return lerp(arr[i], arr[i + 1], f - i);
-  };
-  const yBotBase = -H * 0.5 + 0.05, yTopBase = H * 0.5 - 0.15;
-  const surf = (u, v, zOff = 0) => {
-    const edge = Math.abs(u * 2 - 1);
-    const w = HW * (0.93 + 0.07 * Math.cos(v * TAU));
-    const x = (u * 2 - 1) * w;
-    const y = lerp(yBotBase + sample(botCurve, edge), yTopBase + sample(topCurve, edge), v);
-    const z = -0.11 * (x / HW) * (x / HW) + zOff;
-    return [x, y, z];
-  };
-  const prevM = geo.m;
-  geo.at(mountM);
-  // Front glossy black lacquer curved surface (+Z outward)
-  const nu = 8, nv = 6;
-  geo.style({ mat: MAT.leather, team: 0, line: 1, ao: 1.0 });
-  const cLac0 = hex(pal.lacquer), cLac1 = hex(pal.lacquerHi);
-  for (let j = 0; j < nv; j++) {
-    const v0 = j / nv, v1 = (j + 1) / nv;
-    const ca = lerpCol(cLac0, cLac1, v0), cb = lerpCol(cLac0, cLac1, v1);
-    for (let i = 0; i < nu; i++) {
-      const u0 = i / nu, u1 = (i + 1) / nu;
-      const p00 = surf(u0, v0, 0.022), p10 = surf(u1, v0, 0.022), p11 = surf(u1, v1, 0.022), p01 = surf(u0, v1, 0.022);
-      geo.tri(p00, p10, p11, null, null, null, ca, ca, cb);
-      geo.tri(p00, p11, p01, null, null, null, ca, cb, cb);
-    }
+// Rescue spaniel with a caramel eye patch and a paw-print shield.
+function tank(team) {
+  const s = HERO_SPECS.tank, cream = '#fffbef', toffee = '#bd6d39', teal = '#19bcb3';
+  const g = plushBody(s,cream,teal,'#ffbe35');
+  const face = plushFace(g.head,s,cream,'#422936');
+  plush(g.head,toffee, MAT.fur,0).sphere(.172,.19,.076,-.196,.048,.315);
+  for (const side of [-1,1]) {
+    g.head.at(M.chain(face,M.translate(side*.489,-.065,-.05),M.rotZ(side*.26)));
+    plush(g.head,toffee).sphere(.164,.39,.175,0,0,0,14,10);
+    g.head.color('#854637').sphere(.157,.176,.165,0,-.225,0);
+    g.head.at(face);
+    plush(g.head,'#fff1d7',MAT.fur,0).sphere(.125,.098,.087,side*.072,-.091,.42);
   }
-  // Back dark leather lining (-Z outward)
-  geo.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.85 }).color(pal.leatherDark);
-  for (let j = 0; j < 4; j++) {
-    const v0 = j / 4, v1 = (j + 1) / 4;
-    for (let i = 0; i < 6; i++) {
-      const u0 = i / 6, u1 = (i + 1) / 6;
-      const p00 = surf(u0, v0, -0.014), p10 = surf(u1, v0, -0.014), p11 = surf(u1, v1, -0.014), p01 = surf(u0, v1, -0.014);
-      geo.quad(p00, p01, p11, p10);
-    }
+  plush(g.head,'#402639',MAT.leather).sphere(.084,.057,.05,0,-.04,.497);
+  plush(g.head,'#ff7684',MAT.skin).sphere(.056,.079,.031,0,-.187,.431);
+  g.head.at(null);
+  streamer(g.hips,attachment('hips',[[0,.87,.295],[0,.65,.32],[0,.44,.325],[0,.27,.325]],9,.85,10,45,0),teal,.14);
+  const hbY = s.headBaseY + s.headH*.72;
+  for (const side of [-1,1]) {
+    const dy = side>0 ? -.22 : -.18;
+    const tie = [[side*.03,hbY+.005,-.302],[side*.065,hbY+dy*.5,-.34],
+      [side>0?.08:-.1,hbY+dy,side>0?-.40:-.42]];
+    streamer(g.head,attachment('head',tie,12,.84,5,35,.8),teal,.052);
   }
-  // Crimson lacquer perimeter rim tube
-  const rimPts = [];
-  for (let i = 0; i < 8; i++) rimPts.push(surf(i / 8, 0, 0.004));
-  for (let i = 0; i < 4; i++) rimPts.push(surf(1, i / 4, 0.004));
-  for (let i = 0; i < 8; i++) rimPts.push(surf(1 - i / 8, 1, 0.004));
-  for (let i = 0; i < 4; i++) rimPts.push(surf(0, 1 - i / 4, 0.004));
-  rimPts.push(rimPts[0]);
-  geo.style({ mat: MAT.leather, team: 0, line: 1, ao: 1.0 }).color(pal.red);
-  tube(geo, rimPts, 0.028, { seg: 5, caps: false, c0: pal.red, c1: pal.redDark });
+  const top = s.headBaseY+s.headH-.02;
+  streamer(g.head,attachment('head',[[0,top,-.08],[0,top+.18,-.23],[0,top+.30,-.48]],16,.8,3,26,.8),'#ffba38',.077);
 
-  // Bronze corner shoes bridge the lacquer rim and the front panel.
-  geo.style({ mat: MAT.metal, team: 0, line: 1 }).color(pal.bronze);
-  for (const u of [0,1]) {
-    const inner=lerp(u,.5,.27);
-    for (const v of [0,1]) {
-      const inset=lerp(v,.5,.16);
-      tube(geo, [surf(inner,v,.027),surf(u,v,.02),surf(u,inset,.023)], [.014,.043,.016],
-        {seg:5,c0:pal.bronzeDark,c1:pal.bronze});
-    }
+  const inv = M.invert(foreArmFK(s,TANK_STANCE_ARM_L.armL,TANK_STANCE_ARM_L.foreL));
+  const shield = g.weaponL.at(M.chain(inv,M.translate(-.58,.92,.61),M.rotY(-24*DEG),M.rotX(-6*DEG)));
+  plush(shield,'#ffc247',MAT.metal).sphere(.494,.648,.126,0,0,0,24,16);
+  plush(shield,'#ffffff',MAT.cloth,1,1).sphere(.447,.59,.12,0,0,.039,24,16);
+  plush(shield,teal,MAT.leather).sphere(.395,.532,.13,0,0,.069,24,16);
+  plush(shield,cream,MAT.fur,0).sphere(.205,.15,.055,0,-.116,.193);
+  for (const side of [-1,1]) {
+    shield.sphere(.071,.108,.05,side*.087,.168,.183);
+    shield.sphere(.061,.089,.047,side*.24,.059,.148);
   }
-
-  // Center vertical team-colored stripe (team: 1, line: 0)
-  geo.style({ mat: MAT.cloth, team: 1.0, line: 0, ao: 1.0 }).color('#ffffff');
-  for (let j = 0; j < 6; j++) {
-    const v0 = lerp(0.06, 0.92, j / 6), v1 = lerp(0.06, 0.92, (j + 1) / 6);
-    geo.quad(surf(0.41, v0, 0.032), surf(0.59, v0, 0.032), surf(0.59, v1, 0.032), surf(0.41, v1, 0.032));
-  }
-
-  // Four curved crimson/gold Han cloud-scroll motifs conforming to shield curvature
-  const scrollPts = [[0.20, 0.34], [0.50, 0.35], [0.74, 0.23], [0.76, 0.07], [0.58, 0.0], [0.42, 0.07], [0.44, 0.18], [0.55, 0.20]];
-  for (const sx of [-1, 1]) {
-    for (const [sy, yOff] of [[1, 0.06], [-1, -0.10]]) {
-      const pts3 = scrollPts.map(([ux, uy]) => {
-        const lx = sx * ux * HW;
-        const ly = yOff + sy * uy;
-        const lz = -0.11 * (lx / HW) * (lx / HW) + 0.038;
-        return [lx, ly, lz];
-      });
-      geo.style({ mat: MAT.metal, team: 0, line: 0, ao: 1.0 }).color(pal.bronze);
-      tube(geo, pts3, t => lerp(0.022, 0.011, t), { seg: 4, caps: true, c0: pal.red, c1: pal.bronze });
-    }
-  }
-
-  // Recessed handle behind the boss. Its midpoint meets the palm in stance.
-  geo.style({mat:MAT.leather,team:0,line:1}).color(pal.leather);
-  tube(geo, [[0,-.13,-.015],[0,-.10,-.15],[0,.18,-.15],[0,.21,-.015]],
-    [.04,.032,.032,.04],{seg:6,caps:false});
-  // Central bronze/amber glowing shield boss + dark bronze collar ring
-  geo.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(pal.amber, 0.14)
-    .sphere(0.115, 0.115, 0.075, 0, -0.02, 0.035, 10, 6);
-  geo.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(pal.bronzeDark);
-  const ringPts = [];
-  for (let i = 0; i <= 10; i++) {
-    const a = (i / 10) * TAU;
-    ringPts.push([Math.cos(a) * 0.15, -0.02 + Math.sin(a) * 0.15, 0.035]);
-  }
-  tube(geo, ringPts, 0.022, { seg: 4, caps: false, c0: pal.bronzeDark, c1: pal.bronze });
-  geo.at(prevM);
-  return geo;
-}
-
-function tank(team) { // 樊哙（原版 panyue）: 无盔赤红抹额怒发 + 络腮虬髯 + 玄铁札甲 + 粗布战裙 + 黑漆金纹双弧大盾 + 汉剑
-  // Provenance: index.html@1177353 (de palette), @1177707 (DU skeleton), @1178290 (zU modeling)
-  const s = HERO_SPECS.tank, g = newHeroGroups(), P = TANK_PALETTE;
-
-  // ---- 1. Broad coarse-cloth under-tunic, legs, boots & forearms ----
-  // Hips / pelvis base
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.clothDark);
-  lathe(g.hips, [
-    [0.24, 0.20, 0.64],
-    [0.33, 0.26, 0.74],
-    [0.345, 0.275, 0.90],
-  ], { seg: 12, caps: true, c0: P.clothDark, c1: P.cloth });
-  // Thick leather waist belt + bronze beast-head buckle + hanging bronze ring
-  g.hips.style({ mat: MAT.leather, team: 0, line: 1, ao: 1.0 }).color(P.leather);
-  lathe(g.hips, [
-    [0.365, 0.295, 0.875],
-    [0.382, 0.312, 0.89],
-    [0.382, 0.312, 0.99],
-    [0.365, 0.295, 1.005],
-  ], { seg: 12, caps: true, c0: P.leatherDark, c1: P.leather });
-  g.hips.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze);
-  extrude(g.hips, [[-0.085, 0.07], [0.085, 0.07], [0.10, 0], [0.06, -0.075], [-0.06, -0.075], [-0.10, 0]], 0.04, {
-    bevel: 0.014, m: M.translate(0, 0.94, 0.315),
-  });
-  g.hips.color(P.bronzeDark)
-    .box(0.055, 0.022, 0.022, -0.042, 0.955, 0.338)
-    .box(0.055, 0.022, 0.022, 0.042, 0.955, 0.338)
-    .sphere(0.022, 0.032, 0.018, 0, 0.93, 0.34, 6, 4);
-  // Hanging bronze ring beneath buckle
-  const bRing = [];
-  for (let i = 0; i <= 8; i++) { const a = (i / 8) * TAU; bRing.push([Math.cos(a) * 0.042, 0.855 + Math.sin(a) * 0.042, 0.335]); }
-  g.hips.color(P.bronze);
-  tube(g.hips, bRing, 0.011, { seg: 4, caps: false });
-
-  // 2-tier lamellar hip tassets on left & right flanks + bronze trim
-  for (const side of [-1, 1]) {
-    const aMid = side < 0 ? Math.PI : 0;
-    g.hips.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.95 });
-    scallopArmor(g.hips, {
-      yTop: 0.90, yBot: 0.72, topRx: 0.365, topRz: 0.295, botRx: 0.405, botRz: 0.325,
-      n: 3, a0: aMid - 62 * DEG, a1: aMid + 62 * DEG, cTop: P.ironDark, cBot: P.ironLight,
-    });
-    scallopArmor(g.hips, {
-      yTop: 0.75, yBot: 0.56, topRx: 0.38, topRz: 0.305, botRx: 0.425, botRz: 0.34,
-      n: 3, a0: aMid - 56 * DEG, a1: aMid + 56 * DEG, cTop: P.ironDark, cBot: P.ironLight,
-    });
-    const rim = [-56, -28, 0, 28, 56].map(d => [Math.cos(aMid + d * DEG) * 0.435, 0.558, Math.sin(aMid + d * DEG) * 0.35]);
-    g.hips.color(P.bronze);
-    tube(g.hips, rim, 0.015, { seg: 4, caps: true, c0: P.bronze, c1: P.bronzeDark });
-  }
-
-  // Front war-skirt swallowtail tabard (coarse red-brown cloth + wider team:1 backing)
-  const tabStart = g.hips.count;
-  const frontPts = [[0, 0.87, 0.295], [0, 0.65, 0.32], [0, 0.44, 0.325], [0, 0.27, 0.325]];
-  g.hips.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-  ribbonStrip(g.hips, frontPts.map(p => [p[0], p[1], p[2] - 0.008]), [0.185, 0.172, 0.162, 0.155], { thick: 0.014, bowZ: 0.025, swallow: 0.12 });
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.98 }).color(P.skirt);
-  ribbonStrip(g.hips, frontPts, [0.15, 0.142, 0.132, 0.125], { thick: 0.014, bowZ: 0.03, swallow: 0.095, c0: P.skirt, c1: P.skirtDark });
-  markCloth(g.hips, tabStart, attachment('hips', frontPts, 9,.85,10,45,0));
-  // Back war-skirt swallowtail flap split across cape0 -> cape1 -> cape2
-  const backSegs = [
-    { geo: g.cape0, pts: [[0, 0.88, -0.27], [0, 0.66, -0.31]], w: [0.20, 0.188], sw: 0 },
-    { geo: g.cape1, pts: [[0, 0.66, -0.31], [0, 0.44, -0.325]], w: [0.188, 0.176], sw: 0 },
-    { geo: g.cape2, pts: [[0, 0.44, -0.325], [0, 0.24, -0.33]], w: [0.176, 0.165], sw: 0.11 },
-  ];
-  for (const seg of backSegs) {
-    seg.geo.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 0.96 }).color('#ffffff');
-    ribbonStrip(seg.geo, seg.pts.map(p => [p[0], p[1], p[2] + 0.008]), seg.w.map(v => v + 0.03), { thick: 0.015, bowZ: -0.026, swallow: seg.sw ? seg.sw + 0.025 : 0 });
-    seg.geo.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.skirt);
-    ribbonStrip(seg.geo, seg.pts, seg.w, { thick: 0.015, bowZ: -0.03, swallow: seg.sw, c0: P.skirt, c1: P.skirtDark });
-  }
-
-  // Torso broad chest + collar + 4-tier Xuan-Tie lamellar cuirass + crimson lacing cords
-  const torsoProf = [
-    [0.335, 0.272, 0.86],
-    [0.340, 0.275, 1.00],
-    [0.388, 0.302, 1.15],
-    [0.432, 0.328, 1.30],
-    [0.415, 0.302, 1.42],
-    [0.295, 0.232, 1.50],
-    [0.155, 0.145, 1.56],
-  ];
-  const torsoR = y => {
-    for (let i = 1; i < torsoProf.length; i++) {
-      if (y <= torsoProf[i][2]) {
-        const u = clamp((y - torsoProf[i - 1][2]) / (torsoProf[i][2] - torsoProf[i - 1][2]), 0, 1);
-        return [lerp(torsoProf[i - 1][0], torsoProf[i][0], u), lerp(torsoProf[i - 1][1], torsoProf[i][1], u)];
-      }
-    }
-    return [0.16, 0.15];
-  };
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.cloth);
-  lathe(g.torso, torsoProf, { seg: 12, caps: true, c0: P.clothDark, c1: P.cloth });
-  // Coarse cloth collar roll
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.clothLight);
-  lathe(g.torso, [[0.18, 0.165, 1.49], [0.215, 0.195, 1.53], [0.165, 0.155, 1.565]], { seg: 10, caps: false });
-  // 4 overlapping Xuan-Tie iron lamellar armor bands + crimson cord ties between tiers
-  const tiers = [[1.475, 1.30], [1.325, 1.165], [1.185, 1.045], [1.065, 0.94]];
-  tiers.forEach(([yT, yB], idx) => {
-    const rt = torsoR(yT), rb = torsoR(yB), padT = idx === 0 ? 0.012 : 0.022;
-    g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.95 });
-    scallopArmor(g.torso, {
-      yTop: yT, yBot: yB, topRx: rt[0] + padT, topRz: rt[1] + padT, botRx: rb[0] + 0.032, botRz: rb[1] + 0.032,
-      n: 8, cTop: P.ironDark, cBot: P.ironLight,
-    });
-    if (idx > 0) {
-      const rc = torsoR(yT - 0.012);
-      g.torso.style({ mat: MAT.cloth, team: 0, line: 0.6, ao: 1.0 }).color(P.red);
-      lathe(g.torso, [[rc[0] + 0.036, rc[1] + 0.036, yT - 0.025], [rc[0] + 0.036, rc[1] + 0.036, yT - 0.004]], { seg: 12, caps: false, c0: P.redDark, c1: P.red });
-    }
-  });
-
-  // Limbs: heavy cloth sleeves, leather bracers + twin bronze bands, layered square-plate pauldrons + team trim, shin greaves & war boots
-  for (const side of [-1, 1]) {
-    const arm = side < 0 ? g.armL : g.armR;
-    const fore = side < 0 ? g.foreL : g.foreR;
-    const thigh = side < 0 ? g.thighL : g.thighR;
-    const shin = side < 0 ? g.shinL : g.shinR;
-    const ax = side * s.shoulderX, lx = side * s.hipX;
-
-    // Upper arm + layered 3-tier square lamellar pauldron (方片披膊) + bronze rim + team cloth trim
-    arm.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.95 }).color(P.cloth);
-    lathe(arm, [[0.135, s.elbowY - 0.02], [0.15, lerp(s.elbowY, s.shoulderY, 0.5)], [0.16, s.shoulderY + 0.05]], { seg: 8, x: ax, caps: true, c0: P.clothDark, c1: P.cloth });
-    arm.sphere(0.132, 0.132, 0.132, ax, s.elbowY, 0, 7, 5);
-    const px = ax + side * 0.01;
-    const aMid = side < 0 ? Math.PI : 0;
-    // Top iron shoulder dome
-    arm.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.96 }).color(P.ironLight);
-    lathe(arm, [[0.20, 0.21, 1.545], [0.15, 0.16, 1.605], [0.03, 0.03, 1.635]], { seg: 8, x: px - side * 0.025, caps: true, c0: P.ironDark, c1: P.ironLight });
-    // 3 scalloped iron pauldron tiers
-    scallopArmor(arm, { yTop: 1.585, yBot: 1.455, topRx: 0.16, topRz: 0.20, botRx: 0.255, botRz: 0.265, n: 3, a0: aMid - 108 * DEG, a1: aMid + 108 * DEG, cx: px, lip: 0.017, cTop: P.ironDark, cBot: P.ironLight });
-    scallopArmor(arm, { yTop: 1.485, yBot: 1.345, topRx: 0.225, topRz: 0.245, botRx: 0.295, botRz: 0.29, n: 3, a0: aMid - 104 * DEG, a1: aMid + 104 * DEG, cx: px, lip: 0.017, cTop: P.ironDark, cBot: P.ironLight });
-    scallopArmor(arm, { yTop: 1.375, yBot: 1.225, topRx: 0.25, topRz: 0.26, botRx: 0.315, botRz: 0.30, n: 3, a0: aMid - 98 * DEG, a1: aMid + 98 * DEG, cx: px, lip: 0.018, cTop: P.ironDark, cBot: P.ironLight });
-    // Bronze bottom rim on pauldron
-    const pRim = [-98, -49, 0, 49, 98].map(d => [px + Math.cos(aMid + d * DEG) * 0.33, 1.222, Math.sin(aMid + d * DEG) * 0.315]);
-    arm.color(P.bronze);
-    tube(arm, pRim, 0.016, { seg: 4, caps: true, c0: P.bronze, c1: P.bronzeDark });
-    // Team-colored scalloped cloth skirt beneath pauldron
-    arm.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-    scallopArmor(arm, { yTop: 1.215, yBot: 1.125, topRx: 0.315, topRz: 0.30, botRx: 0.335, botRz: 0.315, n: 3, a0: aMid - 92 * DEG, a1: aMid + 92 * DEG, cx: px, groove: 0.005, lip: 0.005, scallop: -0.015 });
-
-    // Forearm: cloth upper cuff + strapped leather bracer + twin bronze rings + bare bronze fist
-    fore.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.clothDark);
-    lathe(fore, [[0.145, s.handY + 0.18], [0.148, s.handY + 0.22], [0.136, s.elbowY + 0.04]], { seg: 8, x: ax, caps: true, c0: P.clothDark, c1: P.cloth });
-    fore.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.98 }).color(P.leather);
-    lathe(fore, [[0.106, s.handY + 0.02], [0.124, s.handY + 0.06], [0.135, s.handY + 0.20]], { seg: 8, x: ax, caps: true, c0: P.leatherDark, c1: P.leather });
-    fore.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze);
-    for (const ry of [s.handY + 0.045, s.handY + 0.165]) {
-      lathe(fore, [[0.132, ry], [0.142, ry + 0.015], [0.136, ry + 0.03]], { seg: 8, x: ax, caps: false });
-    }
-    fore.style({ mat: MAT.skin, team: 0, line: 1, ao: 1.0 }).color(P.skin)
-      .sphere(0.095, 0.105, 0.098, ax, s.handY, 0.02, 8, 5);
-
-    // Thigh (coarse cloth trousers)
-    thigh.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.clothDark);
-    lathe(thigh, [[0.15, s.kneeY - 0.01], [0.172, lerp(s.kneeY, s.hipY, 0.52)], [0.19, s.hipY + 0.05]], { seg: 8, x: lx, caps: true, c0: P.clothDark, c1: P.cloth });
-    thigh.sphere(0.148, 0.148, 0.148, lx, s.kneeY, 0, 7, 5);
-
-    // Shin (leather greaves + cloth leg wraps + bronze knee boss + sturdy war boot at y=0)
-    shin.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.95 }).color(P.leatherDark);
-    lathe(shin, [[0.13, 0.10], [0.155, 0.22], [0.158, 0.43], [0.125, 0.46]], { seg: 8, x: lx, caps: true, c0: P.leatherDark, c1: P.leather });
-    shin.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.98 }).color(P.clothLight);
-    for (const wy of [0.17, 0.29]) lathe(shin, [[0.162, wy], [0.166, wy + 0.036]], { seg: 8, x: lx, caps: false });
-    shin.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze)
-      .sphere(0.048, 0.052, 0.035, lx, s.kneeY + 0.01, 0.15, 6, 4);
-    shin.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.92 }).color('#1d1612');
-    shin.at(M.pivot([lx,0,0],M.rotY((side*23)*DEG)));
-    bevel(shin, 0.26, 0.125, 0.36, 0.03, lx, 0, 0.06);
-    shin.at(null);
-  }
-
-  // ---- 2. Bareheaded Roaring Head: NO helmet/horns, crimson headband + 6 bristling mane spikes + 7-tuft beard & handlebar mustache ----
-  buildHead(g.head, s, {
-    skin: P.skin, noseScale: 1.25, smile: -0.7, open: 0.5, browTilt: 22 * DEG,
-    browThick: s.headRx * 0.145, eyeW: s.headRx * 0.25, eyeH: s.headH * 0.085,
-    mouthW: 1.25, iris: '#2e1d12', brow: P.hair, lip: '#6c3226',
-  });
-  const hy = s.headBaseY + s.headH * 0.52;
-  // Dark hair cap (no helmet!)
-  g.head.style({ mat: MAT.fur, team: 0, line: 1, ao: 0.96 }).color(P.hair)
-    .sphere(s.headRx + 0.028, s.headH * 0.52, s.headRz + 0.028, 0, hy + 0.02, -0.022, 12, 6, 0, 0.52);
-
-  // 7-tuft bristling full beard wrapping jaw + curled handlebar mustache (orig Bx @1178290)
-  g.head.style({ mat: MAT.fur, team: 0, line: 0.85, ao: 0.96 }).color(P.hair);
-  for (let i = 0; i < 7; i++) {
-    const f = (i / 6) * 2 - 1; // -1..+1 ear-to-ear
-    const ang = f * 1.15;
-    const bx = Math.sin(ang) * (s.headRx * 0.92);
-    const bz = Math.cos(ang) * (s.headRz * 0.96);
-    const len = 0.21 * (1 - 0.28 * Math.abs(f));
-    const spread = 0.06 * Math.sin(ang);
-    tube(g.head, [
-      [bx, s.headBaseY + 0.12 - Math.abs(f) * 0.01, bz - 0.01],
-      [bx + spread * 0.6, s.headBaseY + 0.01 - len * 0.35, bz + 0.045],
-      [bx + spread, s.headBaseY - len * 0.72, bz + 0.025],
-    ], [0.056, 0.048, 0.014], { seg: 5, caps: true, c0: P.hair, c1: P.hairHi });
-  }
-  // Twin thick curled handlebar mustache tufts
-  for (const side of [-1, 1]) {
-    tube(g.head, [
-      [side * 0.025, s.headBaseY + s.headH * 0.30, s.headRz * 0.95],
-      [side * 0.11,  s.headBaseY + s.headH * 0.27, s.headRz * 0.96],
-      [side * 0.185, s.headBaseY + s.headH * 0.24, s.headRz * 0.85],
-      [side * 0.22,  s.headBaseY + s.headH * 0.29, s.headRz * 0.76],
-    ], [0.026, 0.030, 0.024, 0.010], { seg: 5, caps: true, c0: P.hair, c1: P.hairHi });
-  }
-
-  // Crimson headband (赤红抹额) + back knot + twin fluttering back tie-ribbons
-  const hbY = s.headBaseY + s.headH * 0.72;
-  const hbPts = [];
-  for (let i = 0; i <= 14; i++) {
-    const a = (i / 14) * TAU;
-    hbPts.push([Math.cos(a) * (s.headRx + 0.032), hbY + Math.sin(a) * 0.022, Math.sin(a) * (s.headRz + 0.032) - 0.008]);
-  }
-  g.head.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.red);
-  tube(g.head, hbPts, 0.024, { seg: 5, caps: false, c0: P.red, c1: P.redDark });
-  // Headband back knot + twin trailing red ribbons
-  g.head.color(P.red).sphere(0.042, 0.038, 0.034, 0, hbY + 0.015, -(s.headRz + 0.048), 7, 5);
-  for (const [sx, dx, dy, dz] of [[1, 0.08, -0.22, -0.10], [-1, -0.10, -0.18, -0.12]]) {
-    const tie = [
-      [sx * 0.03, hbY + 0.005, -(s.headRz + 0.052)],
-      [sx * 0.065, hbY + dy * 0.5, -(s.headRz + 0.09)],
-      [dx, hbY + dy, -(s.headRz + 0.05 + Math.abs(dz))],
-    ];
-    const tieStart = g.head.count;
-    tube(g.head, tie, [0.024, 0.026, 0.010], { seg: 4, caps: true, c0: P.red, c1: P.redDark });
-    markCloth(g.head, tieStart, attachment('head', tie, 12,.84,5,35,.8));
-  }
-
-  // 6 upward-bristling mane spikes (6 束上冲戟张怒发, orig zU k array @1178290) + hair bun base
-  const topY = s.headBaseY + s.headH - 0.02;
-  g.head.style({ mat: MAT.fur, team: 0, line: 1, ao: 0.98 }).color(P.hair);
-  lathe(g.head, [[0.145, 0.135, topY - 0.05], [0.115, 0.105, topY + 0.03], [0.03, 0.03, topY + 0.08]], { seg: 8, z: -0.05, caps: true });
-  const maneRig = attachment('head', [[0,topY,-.08],[0,topY+.18,-.23],[0,topY+.30,-.48]], 16,.8,3,26,.8);
-  const maneSpecs = [
-    [0,   0.75, 0.44, 0.105],
-    [24,  0.30, 0.38, 0.092],
-    [-24, 0.30, 0.38, 0.092],
-    [52,  0.60, 0.30, 0.082],
-    [-52, 0.60, 0.30, 0.082],
-    [0,   1.60, 0.32, 0.090],
-  ];
-  for (const [deg, back, len, rad] of maneSpecs) {
-    const sn = Math.sin(deg * DEG), cs = Math.cos(deg * DEG);
-    const dLen = Math.hypot(sn, cs, back) || 1;
-    const dx = sn / dLen, dy = cs / dLen, dz = -back / dLen;
-    const p0 = [sn * 0.09, topY + 0.01 - Math.abs(sn) * 0.04, -0.05 - back * 0.025];
-    const p1 = [p0[0] + dx * len * 0.5 + sn * 0.05, p0[1] + dy * len * 0.5, p0[2] + dz * len * 0.5 - 0.06];
-    const p2 = [p0[0] + dx * len + sn * 0.12, p0[1] + dy * len - 0.04, p0[2] + dz * len - 0.22];
-    const maneStart = g.head.count;
-    tube(g.head, [p0, p1, p2], [rad, rad * 0.65, rad * 0.14], { seg: 5, scaleZ: 0.65, caps: true, c0: P.hair, c1: P.hairHi });
-    markCloth(g.head, maneStart, maneRig);
-  }
-
-  // ---- 3. Left Arm: Black-Lacquer Gold-Trimmed Double-Curved Great Shield (1.45 x 0.90, curvature -0.11) ----
-  const invForeL = M.invert(foreArmFK(s, TANK_STANCE_ARM_L.armL, TANK_STANCE_ARM_L.foreL));
-  const shieldWorldInStance = M.chain(M.translate(-0.54, 0.98, 0.56), M.rotY(-24 * DEG), M.rotX(-6 * DEG));
-  buildTankShield(g.weaponL, M.mul(invForeL, shieldWorldInStance), P);
-
-  // ---- 4. Right Hand: Han Straight Sword (汉剑, total length 1.185: -0.165 pommel to +1.02 blade tip) ----
-  const swM = M.translate(s.shoulderX, s.handY, 0.04);
-  g.weaponR.at(swM);
-  // Leather/crimson wrapped grip (-0.15..+0.07)
-  g.weaponR.style({ mat: MAT.leather, team: 0, line: 1, ao: 1.0 }).color(P.leatherDark);
-  tube(g.weaponR, [[0, 0, -0.15], [0, 0, 0.07]], [0.028, 0.032], { seg: 6, caps: true, c0: P.leatherDark, c1: P.redDark });
-  // Bronze pommel disc (-0.165)
-  g.weaponR.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze)
-    .at(M.chain(swM, M.translate(0, 0, -0.165), M.rotX(Math.PI / 2)))
-    .cyl(0.052, 0.032, 0.032, 6, 0, -0.016, 0);
-  // Bronze Han diamond crossguard (青铜格首 at z = +0.085)
-  g.weaponR.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.bronze);
-  extrude(g.weaponR, [[0, 0.115], [0.038, 0.016], [0.038, -0.016], [0, -0.115], [-0.038, -0.016], [-0.038, 0.016]], 0.046, {
-    bevel: 0.012, m: M.chain(swM, M.translate(0, 0, 0.085)),
-  });
-  // The flared bronze throat bridges the crossguard and the first blade facet.
-  g.weaponR.at(swM).color(P.bronzeDark);
-  tube(g.weaponR, [[0,0,.098],[0,0,.17],[0,0,.205]], [.057,.051,.032],
-    {seg:4,scaleX:.37,c0:P.bronze,c1:P.bronzeDark});
-
-  // Straight diamond-section Han steel blade (+0.10..+1.02 -> length 0.92, total sword 1.185)
-  g.weaponR.at(swM).style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.steel);
-  tube(g.weaponR, [
-    [0, 0, 0.10],
-    [0, 0, 0.26],
-    [0, 0, 0.75],
-    [0, 0, 0.92],
-    [0, 0, 1.02],
-  ], [0.050, 0.069, 0.054, 0.032, 0.002], { seg: 4, scaleX: 0.28, scaleY: 1.0, caps: true, c0: P.steelDark, c1: P.steel });
-  g.weaponR.at(null);
-
-  for(const side of [-1,1])
-    shoulderMantle(side<0?g.armL:g.armR,side*.51,1.57,.213,.105,P.bronze,6);
-  gripFingers(g.weaponR,s.shoulderX,s.handY,1,P.skin,1.76);
-  return finalizeHero('tank', g, s, {
-    attack: 'swing', armBase: -0.18, armLBase: TANK_STANCE_ARM_L.armL[0], elbowBase: 0.46, shield: true,
-    weapon: 'han_sword', offhand: 'double_curved_shield',
-  }, team);
+  shield.at(null);
+  const baton = g.weaponR.at(M.translate(s.shoulderX,s.handY,.04));
+  plush(baton,teal,MAT.leather);
+  tube(baton,[[0,0,-.16],[0,0,.82]],.05);
+  plush(baton,'#ffc247',MAT.metal).sphere(.115,.115,.15,0,0,.89);
+  baton.at(null);
+  return finalizeHero('tank',g,s,{
+    attack:'swing',armBase:-.18,armLBase:TANK_STANCE_ARM_L.armL[0],elbowBase:.46,shield:true,
+    weapon:'baton',offhand:'paw_shield',
+  },team);
 }
 
 function mage(team) { // 王昭君（原版 xingli）: 出塞绛红斗篷 + 雪白毛领毛帽箍 + 月白曲裾深衣 + 花钿金步摇 + 胸前斜抱四弦琵琶
