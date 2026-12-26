@@ -149,7 +149,7 @@ async function installFrame() {
   if (frame) return;
   frame = document.createElement('iframe');
   frame.id = 'game';
-  frame.title = mode === 'pk' ? '星陨战纪 PK 对局' : '星陨战纪正式对局';
+  frame.title = mode === 'pk' ? '星陨萌宠战纪 · 双人 PK' : '星陨萌宠战纪 · 双人同队';
   frame.allow = 'fullscreen; autoplay';
   frame.src = './index.html?coop=1';
   $('lobby').hidden = true;
@@ -195,7 +195,7 @@ async function sendLatestSnapshot() {
       metrics.refused++;
       record('snapshot-size-refused', { tick:tickAtSend, bytes:outbound?.wireBytes, reason:outbound?.reason });
       if (outbound?.codec === 'json' && outbound.reason === 'wire-limit')
-        void close('当前对端版本不支持联机画面，请双方刷新后重试。', {retry:true, farewell:true});
+        void close('小伙伴的游戏版本不支持联机画面，请双方刷新页面后重试。', {retry:true, farewell:true});
       return;
     }
     metrics.wireBytes.add(outbound.wireBytes);
@@ -248,7 +248,7 @@ function acceptPick(hero, seat, autoBuy = false) {
 }
 function rejectPick(reason) {
   const error = new Error(reason === 'taken-pick' ? '这名英雄已被' + peerLabel() + '选中，请换一位。' :
-    reason === 'disconnected' ? peerLabel() + '已断开。' : '选人未能确认。');
+    reason === 'disconnected' ? peerLabel() + '已断开。' : '未能确认出战萌宠。');
   if (pickWait) { pickWait.reject(error); pickWait = null; }
   requested = null;
 }
@@ -343,7 +343,7 @@ window.__starfallCoopBridge = {
     return true;
   },
   start({ heroId, autoBuy }) {
-    if (disconnected || !peer || !heroIds.includes(heroId) || pickWait || started) return Promise.reject(Error('无法锁定英雄。'));
+    if (disconnected || !peer || !heroIds.includes(heroId) || pickWait || started) return Promise.reject(Error('暂时无法锁定萌宠。'));
     return new Promise((resolve, reject) => {
       pickWait = { resolve, reject };
       requested = heroId;
@@ -356,7 +356,7 @@ window.__starfallCoopBridge = {
         const run = generation, waiting = pickWait;
         void safeSend(control, { kind:'pick', heroId, autoBuy:autoBuy === true }).then(ok => {
           if (!ok && generation === run && pickWait === waiting)
-            void close('英雄确认未送达，请重新加入房间。', {retry:true, farewell:true});
+            void close('萌宠选择未能发送，请重新加入房间。', {retry:true, farewell:true});
         });
       }
     });
@@ -426,7 +426,7 @@ function chooseSide(side) {
   if (role || submitting || closing) return;
   lobbySide = side;
   updateLobby();
-  status(side === 'host' ? '选择对局模式，为本局设置口令。' : '输入房主给出的口令即可加入。');
+  status(side === 'host' ? '一起守家还是来场 PK？选好模式，定个口令吧！' : '输入房主分享的口令，和小伙伴会合吧！');
   $('key').focus();
 }
 function enterDraft() {
@@ -436,7 +436,7 @@ function enterDraft() {
 }
 function showHostWaiting() {
   updateLobby();
-  status('房间已创建，等' + peerLabel() + '输入相同口令加入。');
+  status('房间已创建！等' + peerLabel() + '输入相同口令就能会合啦。');
 }
 async function open(side, spec, chosenMode) {
   if (role || closing || !spec || (side === 'host' && !modeOk(chosenMode))) return;
@@ -448,7 +448,7 @@ async function open(side, spec, chosenMode) {
   if (side === 'host') showHostWaiting();
   else {
     updateLobby();
-    status('正在按口令查找房间……');
+    status('正在按口令找小伙伴的房间……');
   }
   const run = ++generation;
   if (side === 'host') { match = newRoomKey(); draft = createDraft(heroIds, mode); }
@@ -456,7 +456,7 @@ async function open(side, spec, chosenMode) {
   // Bound unresolved joins, including the case where there is no real host.
   if (side === 'guest') connectTimeout = setTimeout(() => {
     if (generation === run && stage === 'connecting')
-      void close('未能加入。请确认房间已创建、口令一致且有空位；若口令相同请换一个。', {retry:true});
+      void close('加入超时。请和房主核对口令，确认房间已创建且有空位后再试。', {retry:true});
   }, 20000);
   try {
     const { joinRoom } = await import(signalUrl ? SDK.local : SDK.public);
@@ -488,7 +488,7 @@ function resetHostDraft() {
   stage = 'connecting';
   connectionStatus('ready');
   $('lobby').hidden = false; roomDisplay?.phase('lobby'); updateLobby();
-  status(peerLabel() + '已离开，仍可用原口令重新加入；双方重新选英雄。');
+  status(peerLabel() + '已离开，还能用原口令回来。会合后请双方重新选萌宠。');
 }
 function losePeer(explicit) {
   if (!started && !guest) {
@@ -707,7 +707,7 @@ function wireRoom(current, side, run, joinCurrentRoom) {
         pending = null;
       }
       updateLobby();
-      status('检测到相同口令的另一个房主。请退出并换一个口令。');
+      status('另一个房主也用了相同口令。请退出房间，换个口令重新建房。');
       return;
     }
     if (side === 'host' && msg.kind === 'hello' && !started && (!peer || peer === from)) {
@@ -724,7 +724,7 @@ function wireRoom(current, side, run, joinCurrentRoom) {
     }
     if (side === 'guest' && stage === 'connecting' && msg.kind === 'room-conflict' &&
         msg.nonce === helloNonce && modeOk(msg.mode) && (!peer || (from === peer && msg.match === match))) {
-      void close('发现多个房主使用同一口令。请与房主换一个口令后再加入。', {retry:true});
+      void close('多个房主用了同一口令。请等房主换口令重新建房，再用新口令加入。', {retry:true});
       return;
     }
     if (side === 'guest' && stage === 'connecting' && msg.kind === 'welcome' && !match &&
@@ -797,7 +797,7 @@ function wireRoom(current, side, run, joinCurrentRoom) {
     if (!fresh()) return;
     record('transport-error', {code:error.code || 'unknown'});
     if (error.code === 'peer-connect-failed' && error.peerId === peer) void redial();
-    if (!peer && !conflictedHosts.size) status('正在尝试连接信令；若一直未连接，请检查网络后重试。');
+    if (!peer && !conflictedHosts.size) status('正在连接联机服务……如果一直连不上，请检查网络后重试。');
   });
   clearInterval(poll);
   poll = setInterval(() => { attemptResume(); watchSnapshots(); void inspectPair().catch(() => {}); }, 350);
