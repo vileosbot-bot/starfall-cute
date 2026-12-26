@@ -179,26 +179,36 @@ export const VFX_PALETTES = {
 export const PET_PALETTES = {
   common: VFX_PALETTES.common,
   tank: {
-    ...VFX_PALETTES.tank, glow: '#89d6ff', hot: '#fffdf3', deep: '#398bd9',
-    accent: '#bceaff', dark: '#233e66', bronze: '#ffbcd4',
+    charm: { shape: 'bubble', color: '#bde4ff' },
+    ...VFX_PALETTES.tank, glow: '#83baff', hot: '#fffdf3', deep: '#398bd9',
+    accent: '#bceaff', dark: '#233e66', bronze: '#f9eaff',
   },
   fighter: {
-    ...VFX_PALETTES.fighter, glow: '#ffda69', hot: '#fff6cd', deep: '#ec963d',
+    charm: { shape: 'star', color: '#ffbd31' },
+    ...VFX_PALETTES.fighter, glow: '#ffcb42', hot: '#fff6cd', deep: '#ec963d',
     accent: '#ffba62', dark: '#693d28', spark: '#fff3a3', spinOrange: '#ffcf81',
   },
   mage: {
-    ...VFX_PALETTES.mage, glow: '#ff86bd', hot: '#fff0f8', deep: '#bf4288',
+    charm: { shape: 'heart', color: '#ff559e' },
+    ...VFX_PALETTES.mage, glow: '#ff69ac', hot: '#fff0f8', deep: '#bf4288',
     accent: '#ffc3dc', dark: '#622655', stringGold: '#ffe3a1', plume: '#ffe1ef',
   },
   marksman: {
-    ...VFX_PALETTES.marksman, glow: '#29caff', hot: '#a6f5ff', deep: '#147cc7',
-    accent: '#ffdb44', dark: '#113c68', grass: '#fff18c',
+    charm: { shape: 'bubble', color: '#36e4ec' },
+    ...VFX_PALETTES.marksman, glow: '#14d8ed', hot: '#a6f5ff', deep: '#147cc7',
+    accent: '#ffdb44', dark: '#113c68', grass: '#ffdf52',
   },
   assassin: {
-    ...VFX_PALETTES.assassin, glow: '#b77aff', hot: '#ffd2f0', deep: '#54248a',
+    charm: { shape: 'star', color: '#cc86ff' },
+    ...VFX_PALETTES.assassin, glow: '#ac5aff', hot: '#ffd2f0', deep: '#54248a',
     steel: '#e0bcff', ink: '#190f29', splashTint: '#ff539f', silk: '#ffe0f3', scrollTint: '#c190e9',
   },
 };
+
+// Reuse the burst index so decoration never consumes a random sample or a particle slot.
+function petCharm(palette, index) {
+  return index % 3 === 0 ? palette.charm : null;
+}
 
 /** Compute normalized aiming indicator geometry for all 5 cast types (ref: orig-ref MP @817553). */
 export function aimGeometry(aim, player, entities = []) {
@@ -2499,7 +2509,7 @@ export class VfxController {
       const tAng = ang - Math.PI * .42;
       const spd = 13 + r() * 6;
       this._addParticle({
-        kind: 'streak', tag: 'fighter_s1_spark',
+        kind: 'streak', charm: petCharm(P, i), tag: 'fighter_s1_spark',
         x: fx.x + Math.cos(ang) * rad, y: 1.05 + (r() - .5) * .25, z: fx.y + Math.sin(ang) * rad,
         vx: Math.cos(tAng) * spd, vy: .6 + r() * 1.4, vz: Math.sin(tAng) * spd,
         life: .22 + r() * .08, size0: .34, size1: .08, rot: tAng,
@@ -2600,7 +2610,7 @@ export class VfxController {
       for (let i = 0; i < 5; i++) {
         const sp = yaw + (r() - .5) * .9, spd = 6.5 + r() * 5.0;
         this._addParticle({
-          kind: 'ember', tag: 'fighter_s2_end_spark',
+          kind: 'ember', charm: petCharm(P, i), tag: 'fighter_s2_end_spark',
           x: endX, y: 1.0 + (r() - .5) * .3, z: endY,
           vx: Math.cos(sp) * spd, vy: 1.6 + r() * 2.2, vz: Math.sin(sp) * spd,
           gravity: 9.5, life: .28 + r() * .12, size0: .24, size1: .06,
@@ -2645,7 +2655,7 @@ export class VfxController {
     for (let i = 0; i < scaleN(4); i++) {
       const sp = yaw + (r() - .5) * 1.2, spd = 5 + r() * 4.5;
       this._addParticle({
-        kind: 'ember', x, y: 1.05, z: y,
+        kind: 'ember', charm: petCharm(P, i), x, y: 1.05, z: y,
         vx: Math.cos(sp) * spd, vy: 1.5 + r() * 2.2, vz: Math.sin(sp) * spd,
         gravity: 10, life: .24 + r() * .1, size0: .22, size1: .05,
         color: P.spark, color2: P.deep,
@@ -2711,7 +2721,7 @@ export class VfxController {
     for (let i = 0; i < 10; i++) {
       const a = i * TAU / 10 + (r() - .5) * .3, spd = 6 + r() * 5.5;
       this._addParticle({
-        kind: 'ember', x: fx.x, y: 1.05, z: fx.y,
+        kind: 'ember', charm: petCharm(P, i), x: fx.x, y: 1.05, z: fx.y,
         vx: Math.cos(a) * spd, vy: 2.0 + r() * 2.6, vz: Math.sin(a) * spd,
         gravity: 9.5, life: .34 + r() * .16, size0: .26, size1: .06,
         color: P.spark, color2: P.deep,
@@ -2755,7 +2765,7 @@ export class VfxController {
       const px = fx.x + Math.cos(ang) * rad * .88, pz = fx.y + Math.sin(ang) * rad * .88;
       const tAng = ang - Math.PI * .45, spd = 6 + r() * 4.5;
       this._addParticle({
-        kind: 'ember', x: px, y: .75 + r() * .6, z: pz,
+        kind: 'ember', charm: petCharm(P, i), x: px, y: .75 + r() * .6, z: pz,
         vx: Math.cos(tAng) * spd, vy: 1.2 + r() * 1.6, vz: Math.sin(tAng) * spd,
         gravity: 8, life: .24 + r() * .1, size0: .22, size1: .05,
         color: P.spark, color2: P.deep,
@@ -2806,7 +2816,7 @@ export class VfxController {
     }
     for (let i = 0; i < scaleN(4); i++) {
       this._addParticle({
-        kind: 'debris', x: sx + (r() - .5) * .6, y: .25, z: sy + (r() - .5) * .6,
+        kind: 'debris', charm: petCharm(P, i), x: sx + (r() - .5) * .6, y: .25, z: sy + (r() - .5) * .6,
         vx: -dx * (2 + r() * 3) + (r() - .5) * 3, vy: 2.8 + r() * 2.2, vz: -dy * (2 + r() * 3) + (r() - .5) * 3,
         gravity: 11, life: .45, size0: .26, size1: .18, color: P.earth, color2: P.earthDark,
       }, quality);
@@ -2890,7 +2900,7 @@ export class VfxController {
     }
     for (let i = 0; i < scaleN(6); i++) {
       const a = yaw + (r() - .5) * 1.8, spd = 5 + r() * 5;
-      this._addParticle({ kind: 'bronze', x: x + dx * .6, y: .9, z: y + dy * .6, vx: Math.cos(a) * spd, vy: 2.2 + r() * 3.2, vz: Math.sin(a) * spd, gravity: 10, life: .35 + r() * .16, size0: .2, size1: .06, color: P.bronze, color2: P.deep }, quality);
+      this._addParticle({ kind: 'bronze', charm: petCharm(P, i), x: x + dx * .6, y: .9, z: y + dy * .6, vx: Math.cos(a) * spd, vy: 2.2 + r() * 3.2, vz: Math.sin(a) * spd, gravity: 10, life: .35 + r() * .16, size0: .2, size1: .06, color: P.bronze, color2: P.deep }, quality);
     }
   }
 
@@ -2936,7 +2946,7 @@ export class VfxController {
     }
     for (let i = 0; i < scaleN(5); i++) {
       const a = r() * TAU, spd = 2.8 + r() * 2.5;
-      this._addParticle({ kind: 'debris', x: fx.x, y: .25, z: fx.y, vx: Math.cos(a) * spd, vy: 3.0 + r() * 2.2, vz: Math.sin(a) * spd, gravity: 11, life: .48, size0: .24, size1: .14, color: P.earth, color2: P.earthDark }, quality);
+      this._addParticle({ kind: 'debris', charm: petCharm(P, i), x: fx.x, y: .25, z: fx.y, vx: Math.cos(a) * spd, vy: 3.0 + r() * 2.2, vz: Math.sin(a) * spd, gravity: 11, life: .48, size0: .24, size1: .14, color: P.earth, color2: P.earthDark }, quality);
     }
   }
 
@@ -2949,7 +2959,7 @@ export class VfxController {
     for (let i = 0; i < scaleN(12); i++) {
       const a = i / 12 * TAU + (r() - .5) * .3, spd = 4.2 + r() * 4.5;
       this._addParticle({
-        kind: 'bronze', x: x + Math.cos(a) * .8, y: 1.0 + r() * .6, z: y + Math.sin(a) * .8,
+        kind: 'bronze', charm: petCharm(P, i), x: x + Math.cos(a) * .8, y: 1.0 + r() * .6, z: y + Math.sin(a) * .8,
         vx: Math.cos(a) * spd, vy: 2.0 + r() * 3.6, vz: Math.sin(a) * spd, gravity: 11,
         life: .4 + r() * .2, size0: .32, size1: .1, color: P.hot, color2: P.bronze,
       }, quality);
@@ -3037,7 +3047,7 @@ export class VfxController {
     }
     for (let i = 0; i < scaleN(8); i++) {
       const a = r() * TAU, spd = 4.5 + r() * 4.5;
-      this._addParticle({ kind: 'bronze', x, y: .6, z: y, vx: Math.cos(a) * spd, vy: 3.0 + r() * 4.0, vz: Math.sin(a) * spd, gravity: 11, life: .42 + r() * .18, size0: .22, size1: .07, color: P.bronze, color2: P.deep }, quality);
+      this._addParticle({ kind: 'bronze', charm: petCharm(P, i), x, y: .6, z: y, vx: Math.cos(a) * spd, vy: 3.0 + r() * 4.0, vz: Math.sin(a) * spd, gravity: 11, life: .42 + r() * .18, size0: .22, size1: .07, color: P.bronze, color2: P.deep }, quality);
     }
   }
 
@@ -3068,7 +3078,7 @@ export class VfxController {
     for (let i = 0; i < 4; i++) {
       const off = (i - 1.5) * .22;
       this._addParticle({
-        kind: 'string', x: ox - dy * off - dx * .25, y: 1.45 + (i - 1.5) * .06, z: oz + dx * off - dy * .25,
+        kind: 'string', charm: petCharm(P, i), x: ox - dy * off - dx * .25, y: 1.45 + (i - 1.5) * .06, z: oz + dx * off - dy * .25,
         vx: dx * 17, vy: 0, vz: dy * 17,
         life: .16, delay: i * .012, size0: .22, size1: .06, color: P.stringGold, color2: P.accent,
       }, quality);
@@ -3104,7 +3114,7 @@ export class VfxController {
       const r = makeRng((fx.id * 271) >>> 0);
       for (let i = 0; i < (quality === 'low' ? 3 : 6); i++) {
         const a = r() * TAU, spd = 1.8 + r() * 2.4;
-        this._addParticle({ kind: 'mote', x: ex, y: 1.1, z: ey, vx: Math.cos(a) * spd, vy: .8 + r() * 1.5, vz: Math.sin(a) * spd, life: .36, size0: .22, size1: .05, color: P.hot, color2: P.glow }, quality);
+        this._addParticle({ kind: 'mote', charm: petCharm(P, i), x: ex, y: 1.1, z: ey, vx: Math.cos(a) * spd, vy: .8 + r() * 1.5, vz: Math.sin(a) * spd, life: .36, size0: .22, size1: .05, color: P.hot, color2: P.glow }, quality);
       }
     });
   }
@@ -3118,7 +3128,7 @@ export class VfxController {
     this._addDecal({ kind: 'ripple', x, y, radius0: .25, radius: 1.35, life: .38, color: P.glow });
     for (let i = 0; i < scaleN(4); i++) {
       const a = r() * TAU, spd = 2.0 + r() * 2.5;
-      this._addParticle({ kind: 'mote', x, y: 1.0, z: y, vx: Math.cos(a) * spd, vy: .8 + r() * 2.0, vz: Math.sin(a) * spd, life: .38, size0: .22, size1: .05, color: P.hot, color2: P.glow }, quality);
+      this._addParticle({ kind: 'mote', charm: petCharm(P, i), x, y: 1.0, z: y, vx: Math.cos(a) * spd, vy: .8 + r() * 2.0, vz: Math.sin(a) * spd, life: .38, size0: .22, size1: .05, color: P.hot, color2: P.glow }, quality);
     }
   }
 
@@ -3135,7 +3145,7 @@ export class VfxController {
     this._addDecal({ kind: 'ripple', x: fx.x, y: fx.y, radius0: .4, radius: 2.3, life: .55, color: P.glow });
     for (let i = 0; i < scaleN(10); i++) {
       const a = i / 10 * TAU + r() * .3, spd = 2.6 + r() * 3.0;
-      this._addParticle({ kind: 'mote', x: fx.x, y: 1.1, z: fx.y, vx: Math.cos(a) * spd, vy: 1.0 + r() * 2.8, vz: Math.sin(a) * spd, life: .45 + r() * .18, size0: .26, size1: .06, color: P.stringGold, color2: P.glow }, quality);
+      this._addParticle({ kind: 'mote', charm: petCharm(P, i), x: fx.x, y: 1.1, z: fx.y, vx: Math.cos(a) * spd, vy: 1.0 + r() * 2.8, vz: Math.sin(a) * spd, life: .45 + r() * .18, size0: .26, size1: .06, color: P.stringGold, color2: P.glow }, quality);
     }
   }
 
@@ -3188,7 +3198,7 @@ export class VfxController {
       }
       for (let i = 0; i < scaleN(10); i++) {
         const a = r() * TAU, spd = 2.6 + r() * 3.5;
-        this._addParticle({ kind: 'mote', x: fx.x, y: 1.0, z: fx.y, vx: Math.cos(a) * spd, vy: 1.2 + r() * 2.8, vz: Math.sin(a) * spd, life: .48 + r() * .18, size0: .25, size1: .05, color: P.hot, color2: P.glow }, quality);
+        this._addParticle({ kind: 'mote', charm: petCharm(P, i), x: fx.x, y: 1.0, z: fx.y, vx: Math.cos(a) * spd, vy: 1.2 + r() * 2.8, vz: Math.sin(a) * spd, life: .48 + r() * .18, size0: .25, size1: .05, color: P.hot, color2: P.glow }, quality);
       }
     });
   }
@@ -3225,7 +3235,7 @@ export class VfxController {
     this._addParticle({ kind: 'flash', x: fx.x, y: 1.5, z: fx.y, life: .18, size0: 1.0, size1: 1.9, color: '#ffffff', color2: P.glow }, quality);
     for (let i = 0; i < scaleN(8); i++) {
       const a = r() * TAU, spd = 1.6 + r() * 2.2;
-      this._addParticle({ kind: 'mote', x: fx.x, y: 1.3, z: fx.y, vx: Math.cos(a) * spd, vy: 1.2 + r() * 2.2, vz: Math.sin(a) * spd, life: .55, size0: .24, size1: .05, color: P.hot, color2: P.glow }, quality);
+      this._addParticle({ kind: 'mote', charm: petCharm(P, i), x: fx.x, y: 1.3, z: fx.y, vx: Math.cos(a) * spd, vy: 1.2 + r() * 2.2, vz: Math.sin(a) * spd, life: .55, size0: .24, size1: .05, color: P.hot, color2: P.glow }, quality);
     }
   }
 
@@ -3334,7 +3344,7 @@ export class VfxController {
       const side = i % 2 === 0 ? 1 : -1;
       const spd = 2.4 + r() * 2.8;
       this._addParticle({
-        kind: 'inkDot', x: px, y: .55 + r() * .4, z: pz,
+        kind: 'inkDot', charm: petCharm(P, i), x: px, y: .55 + r() * .4, z: pz,
         vx: -dy * side * spd - dx * 1.2, vy: 1.5 + r() * 2.0, vz: dx * side * spd - dy * 1.2,
         gravity: 9.5, life: .45 + r() * .18, delay: frac * dur * .65,
         size0: .24, size1: .1, color: P.ink, color2: P.deep,
@@ -3355,7 +3365,7 @@ export class VfxController {
       for (let i = 0; i < 5; i++) {
         const sp = yaw + (r() - .5) * .9, spd = 4.2 + r() * 3.8;
         this._addParticle({
-          kind: 'inkDot', x: endX, y: .7 + r() * .4, z: endY,
+          kind: 'inkDot', charm: petCharm(P, i), x: endX, y: .7 + r() * .4, z: endY,
           vx: Math.cos(sp) * spd, vy: 1.6 + r() * 2.0, vz: Math.sin(sp) * spd,
           gravity: 9.5, life: .42 + r() * .16, size0: .24, size1: .1, color: P.ink, color2: P.deep,
         }, quality);
@@ -3410,7 +3420,7 @@ export class VfxController {
     for (let i = 0; i < 7; i++) {
       const a = yaw + (i - 3) * (spread * .45) + (r() - .5) * .12, spd = 4.2 + r() * 4.5;
       this._addParticle({
-        kind: 'inkDot', x: fx.x + Math.cos(a) * .4, y: .9 + r() * .3, z: fx.y + Math.sin(a) * .4,
+        kind: 'inkDot', charm: petCharm(P, i), x: fx.x + Math.cos(a) * .4, y: .9 + r() * .3, z: fx.y + Math.sin(a) * .4,
         vx: Math.cos(a) * spd, vy: 1.2 + r() * 1.8, vz: Math.sin(a) * spd,
         gravity: 9.5, life: .42 + r() * .16, size0: .22, size1: .09, color: P.ink, color2: P.deep,
       }, quality);
@@ -3483,7 +3493,7 @@ export class VfxController {
     for (let i = 0; i < 5; i++) {
       const sp = yaw + (r() - .5) * 1.8, spd = 3.6 + r() * 4.2;
       this._addParticle({
-        kind: 'inkDot', x, y: 1.0, z: y,
+        kind: 'inkDot', charm: petCharm(P, i), x, y: 1.0, z: y,
         vx: Math.cos(sp) * spd, vy: 1.4 + r() * 2.4, vz: Math.sin(sp) * spd,
         gravity: 10, life: .4 + r() * .16, size0: .22, size1: .09, color: P.ink, color2: P.deep,
       }, quality);
@@ -3530,7 +3540,7 @@ export class VfxController {
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * TAU + r() * .3, spd = 2.8 + r() * 3.4;
       this._addParticle({
-        kind: 'inkDot', x: sx, y: .8 + r() * .5, z: sy,
+        kind: 'inkDot', charm: petCharm(P, i), x: sx, y: .8 + r() * .5, z: sy,
         vx: Math.cos(a) * spd, vy: 2.0 + r() * 2.4, vz: Math.sin(a) * spd,
         gravity: 9.5, life: .48 + r() * .2, size0: .24, size1: .1, color: P.ink, color2: P.deep,
       }, quality);
@@ -3604,7 +3614,7 @@ export class VfxController {
     for (let i = 0; i < 10; i++) {
       const a = i / 10 * TAU + r() * .3, spd = 3.5 + r() * 4.5;
       this._addParticle({
-        kind: 'inkDot', x: tx, y: 1.05, z: ty,
+        kind: 'inkDot', charm: petCharm(P, i), x: tx, y: 1.05, z: ty,
         vx: Math.cos(a) * spd, vy: 2.2 + r() * 3.0, vz: Math.sin(a) * spd,
         gravity: 10, life: .52 + r() * .2, size0: .26, size1: .11, color: P.ink, color2: P.deep,
       }, quality);
@@ -3673,7 +3683,7 @@ export class VfxController {
       for (let i = 0; i < scaleN(4); i++) {
         const spd = 2.6 + r() * 3.2;
         this._addParticle({
-          kind: 'grass', x: fx.x - dy * side * (.35 + r() * .4), y: .22, z: fx.y + dx * side * (.35 + r() * .4),
+          kind: 'grass', charm: petCharm(P, i), x: fx.x - dy * side * (.35 + r() * .4), y: .22, z: fx.y + dx * side * (.35 + r() * .4),
           vx: -dy * side * spd + dx * (1.2 + r() * 1.8), vy: 1.8 + r() * 1.8, vz: dx * side * spd + dy * (1.2 + r() * 1.8),
           gravity: 7.5, life: .52 + r() * .2, size0: .34, size1: .24, rot: r() * TAU,
           color: P.grass, color2: P.glow,
@@ -3729,7 +3739,7 @@ export class VfxController {
     for (let i = 0; i < scaleN(4); i++) {
       const a = r() * TAU, spd = 2.0 + r() * 2.4;
       this._addParticle({
-        kind: 'grass', x, y: .22, z: y,
+        kind: 'grass', charm: petCharm(P, i), x, y: .22, z: y,
         vx: Math.cos(a) * spd, vy: 2.0 + r() * 1.8, vz: Math.sin(a) * spd,
         gravity: 8, life: .52, size0: .32, size1: .22, rot: r() * TAU, color: P.grass, color2: P.glow,
       }, quality);
@@ -3806,7 +3816,7 @@ export class VfxController {
     for (let i = 0; i < 5; i++) {
       const spd = 2.8 + r() * 3.0;
       this._addParticle({
-        kind: 'grass', x: sx + (r() - .5) * .5, y: .22, z: sy + (r() - .5) * .5,
+        kind: 'grass', charm: petCharm(P, i), x: sx + (r() - .5) * .5, y: .22, z: sy + (r() - .5) * .5,
         vx: -dx * spd + (r() - .5) * 2.2, vy: 1.8 + r() * 1.8, vz: -dy * spd + (r() - .5) * 2.2,
         gravity: 7.5, life: .5 + r() * .18, size0: .32, size1: .22, rot: r() * TAU, color: P.grass, color2: P.glow,
       }, quality);
@@ -3892,7 +3902,7 @@ export class VfxController {
     for (let i = 0; i < scaleN(5); i++) {
       const a = r() * TAU, spd = 2.2 + r() * 2.5;
       this._addParticle({
-        kind: 'grass', x: fx.x, y: .25, z: fx.y,
+        kind: 'grass', charm: petCharm(P, i), x: fx.x, y: .25, z: fx.y,
         vx: Math.cos(a) * spd, vy: 2.2 + r() * 1.8, vz: Math.sin(a) * spd,
         gravity: 8, life: .55, size0: .34, size1: .22, rot: r() * TAU, color: P.grass, color2: P.glow,
       }, quality);

@@ -472,8 +472,8 @@ export function shouldResumeAudio(state,hidden){
 export const ANNOUNCE_VOICE_TEXT=Object.freeze({first_blood:'First blood!',double_kill:'Double kill!',triple_kill:'Triple kill!',quadra_kill:'Quadra kill!',penta_kill:'Penta kill!',killing_spree:'Killing spree!',unstoppable:'Unstoppable!',legendary:'Legendary!',shutdown:'Shut down!',ace:'Ace!',victory:'Victory!',defeat:'Defeat.'});
 const PET_VOICE_TEXT=Object.freeze({
   first_blood:'First boop!',double_kill:'Double boop!',triple_kill:'Triple boop!',
-  quadra_kill:'Quadra boop!',penta_kill:'Five boops!',
-  killing_spree:'Boop streak!',unstoppable:'On a roll!',legendary:'Paw-some!',
+  quadra_kill:'Quadra boop!',penta_kill:'High five!',
+  killing_spree:'Boop streak!',unstoppable:'Paws on fire!',legendary:'Super paws!',
   shutdown:'Streak popped!',ace:'Team nap!',victory:'Paws up! We won!',defeat:'Aw, next time!'
 });
 export const ANNOUNCE_VOICE_NAMES=Object.freeze(['google uk english male','daniel','microsoft guy','microsoft david','microsoft ryan','microsoft george','alex','aaron','arthur','fred','male']);

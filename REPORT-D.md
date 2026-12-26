@@ -31,3 +31,18 @@ export PLAYWRIGHT_MODULE="$HOME/tools/gate-r17/node_modules"
 export CHROMIUM_PATH="$HOME/tools/gate-r17/chrome-linux64/chrome"
 node --test --test-concurrency=1 tests/skill-vfx-{chengyaojin,fanwang,jingke-liguang}.test.mjs tests/hud-feedback-r138.test.mjs tests/minimap-system.test.mjs tests/audio-announce-tts.test.mjs
 ```
+
+## 二轮 · 萌宠技能与击杀播报
+
+基于 `b22acd2`，修改 `dist/vfx.js`、`dist/render3d.js`、`dist/hud.js`、`dist/audio.js`。小地图沿用首轮图标。
+
+- WebGL 技能在选定的粒子组中每三个取一个换成角色图案。坦克用奶蓝泡泡，射手用青碧泡泡配柠檬黄，战士用蜜金星，刺客用紫星配深色墨迹，法师用莓粉心。保留阵营色、危险预警和瞄准提示。
+- 图集第 22 格拆为四个子格，草叶和三个新图案共用原纹理。草叶单图分辨率从 204 × 204 变为 102 × 102。图集仍为 1024 × 1024，复用已有粒子的轨迹和寿命，无新增粒子或随机采样。未改性能参数。Canvas2D 沿用原绘制。
+- 击杀横幅采用分色圆角徽章，首杀和拍爪配星星，助攻配爱心。英语语音更新五杀、势不可挡和超神短句。保留击杀事件、正文数据、语音调度和音量。
+
+### 二轮验证
+
+- Node 22 语法检查、`git diff --check` 通过。HUD 反馈与语音测试 24 项全通过。
+- 用相同种子分别施放五名角色的 Q、E、R，每次按每秒 30 帧比较 90 帧。15 个技能均出现专属粒子，粒子、形状、贴花和拖尾数量逐帧与首轮一致。
+- Chromium 按实际纹理坐标抽取四个子格，人工核对草叶、爱心、星星和泡泡均完整，未串图。
+- 按首轮脚本范围重跑 1060 项，1038 通过、0 失败、22 跳过。修复前启动的完整浏览器套件已中止。另用 Chromium 在 640 × 360 WebGL2 场景逐个施放五名角色的一技能，记录到三种新图案的绘制调用，GL 错误码为 0，无页面错误。未测帧率变化。

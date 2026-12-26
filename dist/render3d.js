@@ -3516,10 +3516,32 @@ function atlasCanvas() { // 5x5 procedural VFX atlas (25 cells of 204px on a 102
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * .48, 0, TAU); g.fill();
   });
-  // 22: GRASS (slender curved grass blade)
+  // Four small particle sprites share slot 22. Keep the existing atlas and batches.
   cell(22, R => {
+    g.scale(.5, .5);
+    g.translate(-S / 2, -S / 2);
     g.fillStyle = '#fff';
     g.beginPath(); g.moveTo(-R * .86, R * .26); g.quadraticCurveTo(-R * .05, -R * .44, R * .88, -R * .14); g.quadraticCurveTo(R * .02, R * .12, -R * .86, R * .26); g.closePath(); g.fill();
+
+    g.translate(S, 0);
+    g.beginPath(); g.moveTo(0, 82);
+    g.bezierCurveTo(-150, -12, -69, -122, 0, -53);
+    g.bezierCurveTo(69, -122, 150, -12, 0, 82);
+    g.fill();
+
+    g.translate(-S, S);
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const angle = i * Math.PI / 5, radius = i % 2 ? 44 : 82;
+      g.lineTo(Math.sin(angle) * radius, -Math.cos(angle) * radius);
+    }
+    g.closePath(); g.lineWidth = 12; g.stroke(); g.fill();
+
+    g.translate(S, 0);
+    g.beginPath(); g.arc(0, 0, 77, 0, TAU);
+    g.globalAlpha = .26; g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 15; g.stroke();
+    g.beginPath(); g.arc(0, 0, 48, 3.6, 4.35); g.lineWidth = 20; g.stroke();
   });
   // 23: SILK (wavy fluttering pale silk scrap)
   cell(23, R => {
@@ -3546,6 +3568,14 @@ const ATLAS_STEP = 204 / 1024;
 const CELL = i => { const u = (i % 5) * ATLAS_STEP, v = Math.floor(i / 5) * ATLAS_STEP, e = .0025; return [u + e, v + e, u + ATLAS_STEP - e, v + ATLAS_STEP - e]; };
 const UV = Array.from({ length: 25 }, (_, i) => CELL(i));
 const BLOB = 0, RING = 1, CRACKS = 2, SPARK = 3, CRESCENT = 4, SHIELD_MARK = 5, SHIELD_PLATE = 6, MOON = 7, SWIRL = 8, GOOSE = 9, PLUME = 10, DUST = 11, STREAK = 12, DEBRIS = 13, RECT_GUIDE = 14, LOCK_RING = 15, INK_STROKE = 16, INK_BLOT = 17, SCROLL = 18, DAGGER = 19, ARROW = 20, GLINT = 21, GRASS = 22, SILK = 23, BOW_ARC = 24;
+
+const CHARM_SPRITES = { heart: 25, star: 26, bubble: 27 };
+[GRASS, CHARM_SPRITES.heart, CHARM_SPRITES.star, CHARM_SPRITES.bubble].forEach((id, i) => {
+  const half = ATLAS_STEP / 2, inset = .0025;
+  const u = (GRASS % 5) * ATLAS_STEP + (i % 2) * half;
+  const v = Math.floor(GRASS / 5) * ATLAS_STEP + Math.floor(i / 2) * half;
+  UV[id] = [u + inset, v + inset, u + half - inset, v + half - inset];
+});
 
 function* maskCanvases(trees) {
   const S = 1024, k = S / (EXTENT * 2), X = v => (v + EXTENT) * k, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; return [c, g]; };
@@ -6025,7 +6055,9 @@ export class Renderer3D extends GLBase {
             || (decorationTier !== 'high' && (slash || ptc.tag === 'fighter_s2_end_spark')
                 && this._optionalSparkOffscreen(ptc.x, py, ptc.z, sz))) continue;
       }
-      if (ptc.kind === 'dust' || ptc.kind === 'sand') {
+      if (ptc.charm) {
+        this._bill(fg, ptc.x, py, ptc.z, sz * 1.45, CHARM_SPRITES[ptc.charm.shape], col(ptc.charm.color, a));
+      } else if (ptc.kind === 'dust' || ptc.kind === 'sand') {
         this._bill(fg, ptc.x, py, ptc.z, sz, DUST, col(ptc.color, a * .72));
       } else if (ptc.kind === 'inkSmoke') {
         this._bill(fg, ptc.x, py, ptc.z, sz, DUST, col(ptc.color || '#0e0a16', a * .85));

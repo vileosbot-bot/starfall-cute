@@ -934,7 +934,12 @@ function installCombatFeedback(document, readGame, portraitURL) {
       banner.dataset.killEventId = String(active.eventId ?? '');
       text.textContent = active.assist || active.kind === 'first'
         ? active.text.replace(' 击杀了 ', ' 拍倒了 ') : active.text;
-      first.textContent = active.first ? '首杀啦' : active.sticky ? '歇歇爪' : active.assist ? '好搭档' : '击个爪';
+      first.textContent = active.first ? '★ 首杀' : active.sticky ? '歇歇爪' : active.assist ? '♥ 助攻' : '★ 拍爪';
+      if (first.style) {
+        first.style.backgroundColor = active.first ? '#ffe37d' : active.sticky ? '#ffd4de' : active.assist ? '#ffbddc' : '#bcf4ff';
+        first.style.color = '#492653';
+        first.style.borderRadius = '1em';
+      }
       first.hidden = false;
       face(killer, active.killerHeroId);
       face(victim, active.victimHeroId);
