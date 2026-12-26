@@ -2168,3 +2168,43 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   border-color:#ffcced4d;
   background:linear-gradient(#453259,#2e2248);
 }
+
+/* 手机触屏 HUD，保留技能状态色与阵营色 */
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px),
+       (pointer:coarse) and (orientation:landscape) and (max-height:530px){
+  .mini-wrap .shopbar kbd,.camera-cycle::after{display:none}
+  .minimap{border-color:#ffc4e5b8}
+  .camera-cycle{background:#3220468f;color:#fff0fa;box-shadow:0 2px 6px #0004,inset 0 0 0 3px #ffc1e524}
+  .objective{background:#2a183e66;border-color:#ffc5e661}
+  .objective span{background:linear-gradient(#ffe9f6c2,#ff9bccc2);color:#34122f}
+  .objective b{text-wrap:balance}
+  .sf-hud__tips{
+    background:linear-gradient(105deg,#442b5980,#21152f75);
+    border-color:#ffcae85c;
+  }
+  .sf-hud__tips strong,.sf-hud__tips li span,.sf-hud__tips button{color:#ffdaef}
+  .skill-cluster .sk small{background:#23132f99;color:#fff4fa}
+
+  .vstick{
+    background:radial-gradient(circle,#38204e38 56%,#24133361);
+    border-color:#ffc7e780;
+  }
+  .vstick.active{border-color:#ffe2f5;box-shadow:inset 0 0 22px #23123088,0 0 18px #ff99ce55}
+  .vstick .jt{background:#ffdeefaa}
+  /* 四个刻度共用相对位移，避免横向刻度按旧盘径定位 */
+  .vstick .jt.e{transform:rotate(90deg) translateY(-360%)}
+  .vstick .jt.w{transform:rotate(-90deg) translateY(-360%)}
+  .vstick-knob{
+    background:radial-gradient(circle at 34% 28%,#ffaed6a3,#b35a9994 42%,#42295899);
+    border-color:#ffd0ebab;
+  }
+  .vstick-knob::after{inset:17%;border:0;color:#fff3fa;background:var(--pet-paw)}
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:360px){
+  .scorebar .sb-icon{display:none}
+  .scorebar .sb-team{padding-inline:3px}
+}
+/* 短竖屏的开局提示放在引导标记与出生点之间 */
+@media (pointer:coarse) and (orientation:portrait) and (max-height:660px) and (min-height:560px){
+  .sf-hud__tips{bottom:58dvh}
+}

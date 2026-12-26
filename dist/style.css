@@ -1456,7 +1456,7 @@ kbd{border-radius:7px}
 #selection .detail-skills .detail-skill.selected{border-color:var(--cyan);box-shadow:0 0 12px #9ff6ee80}
 
 /* 萌宠选人 · 爪印只作装饰，不占用卡片或标题的文字空间 */
-#selection,#modal.result-modal{
+#selection,#modal.result-modal,.vstick-knob{
   --pet-paw:
     radial-gradient(ellipse 28% 25% at 50% 69%,currentColor 88%,transparent),
     radial-gradient(ellipse 12% 16% at 15% 42%,currentColor 85%,transparent),

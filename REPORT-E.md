@@ -38,3 +38,11 @@ node --test --test-name-pattern='^1 ·|^announce banner:' tests/r305-gaps.test.m
 - 使用 Chromium、临时 Fontconfig 配置和本机 Noto CJK，按 1280×720、390×844、844×390 逐张检查选人、胜利、失败共 9 张截图。截图保存在 `~/reports/cute-E2/`，文件名由 pick、blue、red 加视口宽度组成。使用 `?renderer=2d` 和冻结对局，开局直接指定胜负，未覆盖长局大数值。
 - 三个视口的选人容器、结算正文无横向溢出，MVP 战绩与其他行对齐。开战、返回标题、再来一局均可见。竖屏选人、窄横屏技能详情和超高战绩列表保留纵向滚动。
 - Node 22.24.0 下 `npm run check`、`git diff --check` 通过。`node --test tests/select-result-settings-style.test.mjs tests/r305-gaps.test.mjs` 通过 13/13，无跳过。二轮未重跑旧版截图基准。
+
+## 三轮 · 手机横竖屏战斗 HUD
+
+- 沿用前两轮路径。仅在 `dist/style.css` 扩大已有爪印变量的作用范围，`dist/hud.css` 负责手机触屏样式。未改 JS、资源、测试或桌面布局。
+- 摇杆中心改用粉紫爪印，左右刻度随圆盘缩放，修正竖屏刻度越界。小地图、镜头、目标、开局提示和技能标签统一为粉紫配色。隐藏触屏商店与镜头的 P、V 角标，保留技能状态与阵营色。
+- 360px 及以下竖屏收紧比分栏并隐藏装饰剑，避免压住地图。高度 560–660px 的短竖屏上移开局提示，避开出生角色。
+- Chromium 开启触摸模拟，使用 Noto CJK、`?renderer=2d` 与冻结开局，逐张对照 390×844、844×390、320×568、568×320。截图在 `~/reports/cute-E3/{390,844,320,568}.png`，文件名为视口宽度。四组可见 HUD 按钮、摇杆和角色面板的 offsetWidth、offsetHeight 均与改前一致。568×320 开局自动购买提示仍会短暂覆盖部分角色名。未做真机或 3D 长局验证。
+- Node 22 下 `npm run check`、`git diff --check` 通过。`node --test --test-concurrency=3 tests/hud*.test.mjs` 首轮 112/113 通过，无跳过。唯一失败为 r113 六步引导点击首页开始按钮超时。复跑日志确认该项通过，随后复跑进程以 143 退出。两轮合计 113 项均有通过记录，非单轮全绿。最后短竖屏提示位置调整以 320×568 截图复核。
