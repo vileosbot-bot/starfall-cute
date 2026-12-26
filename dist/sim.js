@@ -46,7 +46,7 @@ export const HEROES = [
       {
         "name": "长耳冲撞",
         "key": "Q",
-        "description": "长耳往后一甩，举盾前冲，击飞落点附近的敌人。",
+        "description": "长耳一甩，举盾前冲，停下时击飞身边的敌人。",
         "cooldown": 9,
         "mana": 50,
         "range": 7.5,
@@ -240,7 +240,7 @@ export const HEROES = [
       {
         "name": "奶瓶横扫",
         "key": "Q",
-        "description": "抡圆奶瓶锤，横扫前方扇形区域，打伤敌人并使其减速。",
+        "description": "抡起奶瓶锤横扫前方，对扇形范围内的敌人造成伤害并减速。",
         "cooldown": 6.5,
         "mana": 40,
         "range": 5.5,
@@ -332,7 +332,7 @@ export const HEROES = [
       {
         "name": "双锤转圈圈",
         "key": "R",
-        "description": "双锤转成小风车，持续打击周围敌人，旋转时自身受到的伤害降低。",
+        "description": "双锤转成小风车，持续打击周围敌人。旋转时受到的伤害降低。",
         "cooldown": 42,
         "mana": 100,
         "range": 4.2,
@@ -431,7 +431,7 @@ export const HEROES = [
       {
         "name": "穿透花浪",
         "key": "Q",
-        "description": "轻点花杖，卷起一道花浪，穿透并伤害沿途敌人。",
+        "description": "花杖轻轻一点，花浪穿过沿途的敌人，造成伤害。",
         "cooldown": 6.3,
         "mana": 50,
         "range": 12,
@@ -516,7 +516,7 @@ export const HEROES = [
       {
         "name": "缤纷花瓣雨",
         "key": "R",
-        "description": "指定区域接连下起五波花瓣雨，每波都能伤害敌人并使其减速。",
+        "description": "在指定区域洒下五波花瓣雨，每波都对敌人造成伤害并减速。",
         "cooldown": 48,
         "mana": 120,
         "range": 11,
@@ -618,7 +618,7 @@ export const HEROES = [
       {
         "name": "高压呲水枪",
         "key": "Q",
-        "description": "水柱嗖地穿过兵线，减速沿途敌人，撞上敌方英雄就停下。",
+        "description": "水柱穿过小兵，对沿途敌人造成伤害并减速，击中敌方英雄后停止。",
         "cooldown": 8,
         "mana": 50,
         "range": 14,
@@ -662,7 +662,7 @@ export const HEROES = [
       {
         "name": "扑通翻跃",
         "key": "E",
-        "description": "扑腾双翅朝指定方向翻跃，落地加速，紧接着的下一次普攻必定暴击。",
+        "description": "拍翅翻跃，落地加速。落地后 4 秒内，下一次普攻必定暴击（建筑除外）。",
         "cooldown": 9,
         "mana": 40,
         "range": 5,
@@ -800,7 +800,7 @@ export const HEROES = [
       {
         "name": "小鬼突刺",
         "key": "Q",
-        "description": "化作鬼影向前突刺，刺中敌方英雄可返还本技能的部分冷却时间。",
+        "description": "化作鬼影向前突刺。刺中敌方英雄时，缩短本技能的冷却时间。",
         "cooldown": 7,
         "mana": 40,
         "range": 6.5,
@@ -842,7 +842,7 @@ export const HEROES = [
       {
         "name": "三叶飞刃",
         "key": "E",
-        "description": "手腕一抖，三把飞刃向前呈扇形飞出，命中后使目标减速。",
+        "description": "甩出三把飞刃，呈扇形飞向前方。每把只击中首个敌人并使其减速。",
         "cooldown": 8,
         "mana": 50,
         "range": 9,

@@ -453,7 +453,7 @@ const SELECTION_GUIDANCE = {
   },
   marksman: {
     roleBrief:'用水枪从远距离提供持续火力，翻跃躲开追击。',
-    tip:'连续普攻叠加攻速。敌人靠近时用 E 翻走，下一次普攻必暴。用 R 封住追兵的路。'
+    tip:'连续普攻叠加攻速。用 E 拉开距离，落地后 4 秒内反击追兵，首发普攻必暴。再用 R 封路。'
   },
   assassin: {
     roleBrief:'从野区绕到侧面，瞄准落单的对手打出爆发。',
@@ -567,7 +567,7 @@ function beginSoloSelection(trusted){
 $('#start').addEventListener('click',event=>beginSoloSelection(event.isTrusted));
 $('#back-home').addEventListener('click',()=>{clickSound();changeScreen('home');});
 const difficultyNames={easy:'简单',normal:'普通',hard:'困难'};
-const difficultyDescriptions={easy:'对手更宽容，适合第一次来到星陨高原',normal:'均衡的对抗，适合熟悉 MOBA 的玩家',hard:'更果断的对手，需要更好的走位与配合'};
+const difficultyDescriptions={easy:'初到星陨高原？先练练移动和放技能吧',normal:'对抗适中，适合练习对线和推塔',hard:'对手出击更果断，注意走位，跟紧队友'};
 function showDifficulty(value,{locked=false}={}){
   if(!Object.hasOwn(difficultyNames,value))return;
   difficulty=value;
