@@ -16,6 +16,26 @@ test('live scoreboard: five seconds of income keep both teams mounted and only c
     // Let the one-off comparison bar entrance finish; recurring pulses must never follow.
     await page.waitForFunction(() => document.querySelector('#board-content')
       .getAnimations({ subtree: true }).every(a => a.playState === 'finished'));
+    // Both compact layouts fit ten rows at once and reserve the killfeed lane.
+    for (const [width, height] of [[844, 390], [1280, 599]]) {
+      await page.setViewportSize({ width, height });
+      const fit = await page.evaluate(() => {
+        const board = document.querySelector('#board-content'), body = board.parentElement;
+        const box = body.getBoundingClientRect(), modal = document.querySelector('#modal').getBoundingClientRect();
+        body.scrollTop = 40;
+        const visible = [...board.querySelectorAll('tbody tr')].filter(row => {
+          const r = row.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 &&
+            r.left >= Math.max(0, box.left) && r.right <= Math.min(innerWidth, box.right) &&
+            r.top >= Math.max(0, box.top) && r.bottom <= Math.min(innerHeight, box.bottom);
+        }).length;
+        return { visible, overflow: body.scrollHeight - body.clientHeight, scroll: body.scrollTop, gutter: innerWidth - modal.right };
+      });
+      assert.deepEqual([fit.visible, fit.overflow, fit.scroll], [10, 0, 0], `${width}x${height}: all ten rows fit without scrolling`);
+      assert.ok(fit.gutter >= Math.min(width * .24, 300), `${width}x${height}: room for the killfeed`);
+    }
+    // Keep the original nonzero scroll-retention check where the rows really overflow.
+    await page.setViewportSize({ width: 844, height: 250 });
     const trace = await page.evaluate(async () => {
       const game = window.__starfall, board = document.querySelector('#board-content');
       const body = board.parentElement;
@@ -61,7 +81,7 @@ test('live scoreboard: five seconds of income keep both teams mounted and only c
         unexpected: events.filter(e => e.type !== 'characterData' ||
           !e.target.parentElement?.matches('time,.team-heading span,.sb-gold-cell,.sb-compare-meta b')).length };
     });
-    assert.ok(trace.scroll > 0, 'scrollable on a short screen');
+    assert.ok(trace.scroll > 0, 'the overflow fixture must start at a nonzero scroll offset');
     for (const [i, s] of trace.samples.entries()) {
       assert.ok(s.stable, 'all ten hero rows retain node identity');
       assert.equal(s.scroll, trace.scroll);

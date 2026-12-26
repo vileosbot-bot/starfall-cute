@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { HEROES } from '../dist/sim.js';
+import { objectiveDisplayText } from '../dist/hud.js';
 import { PORTRAIT_CAST, RADAR_AXES, heroRadarValues, portraitSVG, portraitURL, observePortraitStatus, observeRadarMotion, observeRadarComparison } from '../dist/portraits.js';
 import { radarVertices, heroRadarSVG, observeHeroRadar } from '../dist/render.js';
 
@@ -375,6 +376,7 @@ test('only hero-kill rows supply a killer portrait and assisted kills supply an 
     iconSVG: () => '',
     escape: value => value,
     feedObjectiveModel: () => null,
+    objectiveDisplayText,
   });
   const kill = { type:'kill', team:'blue', text:'击败', killerId:1, victimId:2 };
   const solo = build(kill).innerHTML;

@@ -2309,3 +2309,31 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   #modal.scoreboard-modal .score-table td.sb-damage::before{content:none}
   #modal.scoreboard-modal .sb-compare{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Leave a clear aiming lane above the bottom HUD on short desktop landscapes. */
+@media (orientation:landscape) and (min-width:901px) and (max-height:700px){
+  #battle:has(.sk.aiming):not([hidden]) ~ #toast{
+    bottom:max(33dvh,calc(154px + max(8px,env(safe-area-inset-bottom))));
+    transition-property:opacity,transform;
+  }
+
+  /* Compact catalogue: keep names, effects and prices, including the last row. */
+  #modal.shop-modal .modal-header{padding:7px 16px}
+  #modal.shop-modal .modal-body{padding:8px 14px}
+  #modal.shop-modal .shop-layout{align-items:start}
+  #modal.shop-modal .shop-grid{
+    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+    gap:5px;max-height:54dvh;scrollbar-gutter:stable;scrollbar-color:#ffbddb #48375e;
+  }
+  #modal.shop-modal .item-card{
+    display:grid;grid-template-columns:28px minmax(0,1fr);
+    grid-template-areas:"meta meta" "art name" "art use" "art price";
+    gap:1px 3px;align-content:center;min-height:0;padding:4px;line-height:1.25;
+  }
+  #modal.shop-modal .item-card .item-meta{grid-area:meta}
+  #modal.shop-modal .item-card .item-art{grid-area:art;width:28px;height:28px}
+  #modal.shop-modal .item-card strong{grid-area:name}
+  #modal.shop-modal .item-card .item-use{grid-area:use}
+  #modal.shop-modal .item-card small{grid-area:price}
+  #modal.shop-modal .shop-inventory{margin-top:8px;padding-top:6px}
+}
