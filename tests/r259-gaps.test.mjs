@@ -306,13 +306,13 @@ test('r259 GAP-504: HeroStage play(action) supports cB skill mapping, tank leap 
 });
 
 // ---- GAP-506: Portrait camera params (fB), channel/attack poses & head attach with headZ ----
-test('r259 GAP-506: portrait cameras match orig fB (fov 24, per-hero params, channel/attack poses, posed head attach with headZ)', () => {
+test('r259 GAP-506: portrait cameras frame pet faces (fov 24, per-hero params, channel/attack poses, posed head attach with headZ)', () => {
   const expected = {
-    tank:     { drop: 0.30, dist: 3.80, yawDeg: -14, x:  0.06, fov: 24, action: 'channel' },
-    fighter:  { drop: 0.26, dist: 3.00, yawDeg: -12, x: -0.08, fov: 24, action: undefined },
-    mage:     { drop: 0.26, dist: 2.75, yawDeg: -18, x:  0.04, fov: 24, action: undefined },
-    marksman: { drop: 0.24, dist: 2.75, yawDeg:  26, x:  0.06, fov: 24, action: 'channel' },
-    assassin: { drop: 0.24, dist: 2.70, yawDeg: -22, x:  0.00, fov: 24, action: 'attack', atk: 0.17 },
+    tank:     { drop: 0.05, dist: 6.90, yawDeg: -14, x: -0.12, fov: 24, action: 'channel' },
+    fighter:  { drop: 0.05, dist: 6.20, yawDeg: -12, x: -0.05, fov: 24, action: undefined },
+    mage:     { drop: -0.12, dist: 6.60, yawDeg: -18, x: -0.12, fov: 24, action: undefined },
+    marksman: { drop: 0.00, dist: 6.20, yawDeg:  26, x:  0.10, fov: 24, action: 'channel' },
+    assassin: { drop: -0.05, dist: 6.40, yawDeg: -22, x:  0.08, fov: 24, action: 'attack', atk: 0.17 },
   };
 
   for (const id of HERO_IDS) {

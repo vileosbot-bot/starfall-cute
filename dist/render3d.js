@@ -6574,13 +6574,13 @@ export const HERO_STAGE_PRESETS = {
   },
 };
 
-// Per-hero offscreen 3D bust portrait cameras (GAP-506, aligned with orig fB @1348101: fov 24, channel/attack poses, head attach).
+// Pet portrait framing accounts for larger heads and the narrow hero cards (GAP-506).
 export const HERO_PORTRAIT_CAMERA = {
-  tank:     { drop: 0.30, dist: 3.80, yaw: -14 * DEG, x:  0.06, fov: 24, bgTop: '#5386b5', bgBot: '#1c365d', rim: HERO_COLOR.tank, pose: { action: 'channel', guard: true, t: 1.3 } },
-  fighter:  { drop: 0.26, dist: 3.00, yaw: -12 * DEG, x: -0.08, fov: 24, bgTop: '#b07146', bgBot: '#522c2b', rim: HERO_COLOR.fighter, pose: { t: 1.3 } },
-  mage:     { drop: 0.26, dist: 2.75, yaw: -18 * DEG, x:  0.04, fov: 24, bgTop: '#b25787', bgBot: '#502044', rim: HERO_COLOR.mage, pose: { t: 1.3 } },
-  marksman: { drop: 0.24, dist: 2.75, yaw:  26 * DEG, x:  0.06, fov: 24, bgTop: '#288bb1', bgBot: '#124563', rim: HERO_COLOR.marksman, pose: { action: 'channel', t: 1.3 } },
-  assassin: { drop: 0.24, dist: 2.70, yaw: -22 * DEG, x:  0.00, fov: 24, bgTop: '#8954aa', bgBot: '#321c50', rim: HERO_COLOR.assassin, pose: { action: 'attack', atk: 0.17, atkVariant: 0, t: 1.3 } },
+  tank:     { drop: 0.05, dist: 6.90, yaw: -14 * DEG, x: -0.12, fov: 24, bgTop: '#5386b5', bgBot: '#1c365d', rim: HERO_COLOR.tank, pose: { action: 'channel', guard: true, t: 1.3 } },
+  fighter:  { drop: 0.05, dist: 6.20, yaw: -12 * DEG, x: -0.05, fov: 24, bgTop: '#b07146', bgBot: '#522c2b', rim: HERO_COLOR.fighter, pose: { t: 1.3 } },
+  mage:     { drop: -0.12, dist: 6.60, yaw: -18 * DEG, x: -0.12, fov: 24, bgTop: '#b25787', bgBot: '#502044', rim: HERO_COLOR.mage, pose: { t: 1.3 } },
+  marksman: { drop: 0.00, dist: 6.20, yaw:  26 * DEG, x:  0.10, fov: 24, bgTop: '#288bb1', bgBot: '#124563', rim: HERO_COLOR.marksman, pose: { action: 'channel', t: 1.3 } },
+  assassin: { drop: -0.05, dist: 6.40, yaw: -22 * DEG, x:  0.08, fov: 24, bgTop: '#8954aa', bgBot: '#321c50', rim: HERO_COLOR.assassin, pose: { action: 'attack', atk: 0.17, atkVariant: 0, t: 1.3 } },
 };
 
 // GAP-507 (orig N8 @1355722): 1.5x offscreen supersampling (192 -> 288) & composite layer parameters.
