@@ -1,7 +1,7 @@
 # 星陨萌宠版 · 视觉二审与萌化设计细化方案（VISUAL-REVIEW）
 
-> **审阅角色**：反重力视觉二审工人（分支 `cute-J`）
-> **审阅对象**：`dist/portraits.js`、`dist/style.css`、`dist/hud.css`、`dist/index.html`（基于当前基线）
+> **审阅角色**：反重力视觉二审工人（分支 `cute-J` · 二审二轮精修版）
+> **审阅对象**：`dist/portraits.js`、`dist/style.css`、`dist/hud.css`、`dist/index.html`、`dist/app.js`、`dist/render.js`、`dist/render3d.js`（基于当前基线）
 > **主题目标**：**星陨萌宠版** —— 5 位英雄替换为 **大耳狗 / 小元宝 / 美乐蒂 / 小黄鸭 / 库洛米**
 > **约束红线**：不改动任何游戏数值、不改动布局尺寸与触控热区（`>=44px`）、不破坏现有样式与布局自动化测试契约。
 
@@ -35,8 +35,9 @@
 | 奶霜主文字 | `--text` | `#fff7fc` | 略带草莓奶霜暖意的白，对比度 `>14:1` |
 | 薰衣草辅字 | `--muted` | `#b8aed6` | 说明文案与副标题，对比度 `>=6.8:1` |
 | 奶油布丁金 | `--gold` | `#ffe09e` | 标题、MVP、金币、星级强调 |
-| 草莓蜜桃粉 | `--gold2` / `--line` | `#f09bb8` / `#ffb8d966` | 面板描边、次级高光、选中呼吸光晕 |
-| 云朵天空蓝 | `--cyan` | `#9ee8ff` | 焦距外框 `:focus-visible`、技能冷却/消耗元信息 |
+| 草莓蜜桃粉 | `--gold2` / `--pink` / `--line` | `#f09bb8` / `#ffb8d9` / `#ffb8d966` | 面板描边、次级高光、选中呼吸光晕 |
+| 蜜桃 / 香芋 / 抹茶辅色 | `--peach` / `--lavender` / `--mint` | `#ffd2a6` / `#c7b2f5` / `#9ef2c8` | 技能标签、被动球体、已装备徽章等粉彩点缀 |
+| 云朵天空蓝 | `--cyan` | `#9ee8ff` | 焦距外框 `:focus-visible`、技能冷却/消耗元信息、雷达对比我方色 |
 | 主按钮渐变 | `.primary` | `linear-gradient(#fff3c9 0%, #ffc794 46%, #ff8fb8 100%)`；字色 `#472133` | 蜜桃奶油渐变，深梅紫文字保证按钮强可读性 |
 | 次按钮渐变 | `.secondary` | `linear-gradient(165deg, #3e2f6b, #1f173d 72%)`；边 `#f7b7d2aa`；字 `#ffe8f3` | 轻奢软萌甜点紫 |
 | 柔光阴影 | `--r117-shadow` | `0 16px 42px rgba(18, 8, 38, .52)` | 禁用死黑 `#000`，用深莓紫阴影保持通透感 |
@@ -72,34 +73,108 @@
 
 ---
 
-## 四、选人界面（`#selection`）萌系细化方案
+## 四、选人界面（`#selection`）完整萌系视觉方案（二轮深化）
 
-> 遵循现有三栏网格（`roster | stage / go | detail`）与竖屏四段流布局，**所有交互控件严格保持 `>=44×44px` 触控热区**（符合 `tests/select-result-settings-style.test.mjs` 契约）。
+> 遵循现有三栏网格（`roster | stage / go | detail`）与竖屏四段流布局，**所有交互控件严格保持 `>=44×44px` 触控热区**（符合 `tests/select-result-settings-style.test.mjs`、`tests/r302-gaps.test.mjs` 与 `tests/visual.test.mjs` 契约）。
 
-### 4.1 左侧英雄卡槽（`#roster`）
-- **卡片外观**：`border-radius: 16px`（竖屏 `12px`），未选中态为轻透薰衣草毛玻璃 + `1px solid rgba(255,198,226,.34)`；选中态以当前萌宠主题色 `--hero` 混合莓紫背景（`color-mix(in srgb, var(--hero) 28%, rgba(54,36,92,.82))`），左缘 `inset 4px 0 var(--hero)` 糖果色条 + 柔和外发光。
-- **头像窗（`.card-portrait`）**：`border-radius: 12px`，`box-shadow: 0 0 0 1.5px #ffd0e555`，底部渐变遮罩改为 `rgba(20, 10, 42, .52)`，避免把浅色萌宠（大耳狗、美乐蒂）底部染黑。
-- **定位徽章（`.card-role` / `.role-tag`）**：改用胶囊圆角 `border-radius: 999px`（不改变 padding 尺寸），强化贴纸徽章质感。
+### 4.1 样式层叠架构与零冲突覆盖策略
 
-### 4.2 中央展示舞台（`.hero-stage`）
-- **背景光晕**：由两层径向光构成 —— 底部脚环光斑取 `color-mix(in srgb, var(--hero) 30%, transparent)`，顶部辅以极淡草莓星雾 `rgba(255, 184, 217, .12)`。
-- **顶部名牌（`.stage-plate`）**：
-  - 角色名 `h3` 建议在 `hud.css` 合入时改圆体字栈，渐变改为 `linear-gradient(#fffdf5, #ffe3a8 58%, #ffadd2)`。
-  - 定位胶囊 `.stage-role` 圆角升至 `999px`，文字使用 `contrastInk(h.color)` 自动黑白反差（浅粉/鹅黄/天蓝角色自动配深莓紫字 `#3a1c34`，保证对比度）。
-- **左右切换箭头（`.stage-arrow`）**：保持 `44×56px`，圆角 `14px`，hover 时亮起草莓奶油光圈 `0 0 18px rgba(255, 184, 217, .55)`。
+选人界面实际由三层样式共同作用（按加载/注入顺序）：
+1. **`dist/style.css`**：基础布局、全域 Token 与 `r117` ID 作用域毛玻璃规则（`#selection ...`，权重 `1,x,x`）；
+2. **`dist/hud.css`**（在 `index.html` 中位于 `style.css` 之后）：以类选择器（权重 `0,1,0`–`0,3,0`）定义了古风冷硬默认样式，包含**暗血红技能球**（`.detail-skills .detail-skill`：`#8a2a22 → #3a1210`）、**棕褐悬停箭头**（`.stage-arrow:hover`：`#352c16dd`）、**宋体金铜名牌**（`.stage-plate h3`）、**直角定位标签**（`.stage-role` `4px` / `.card-role` `3px`）；
+3. **`dist/portraits.js` 运行时注入 `<style>`**（配合 `dist/render.js` 的 `observeHeroRadar`）：接管五维雷达图动画（`[data-radar-enter]`）与敌我对比面板（`#hero-detail .radar-compare`，权重 `1,1,0`）。
 
-### 4.3 右侧详情与五维雷达图（`#hero-detail`）
-- **容器与说明卡**：主面板 `border-radius: 18px`，技能说明卡 `.skill-description` `border-radius: 14px`。
-- **关键测试契约提醒**：`#selection .selection-hero-tip` 在 `tests/r302-gaps.test.mjs` 中显式断言 `background: rgba(8,16,30,.30)` 与 `padding: 7px 9px`，因此仅柔化其圆角为 `8px` 与左边框色为 `rgba(255,184,217,.65)`，**不得修改其 `background` 色值**。
-- **技能圆球（`.detail-skills`）**：保持圆形 `44×44px`，选中态改用奶白金外环 + 对应技能粉彩微光。
-- **五维能力雷达图（`portraits.js` 注入样式）**：
-  - 网格多边形描边由冷蓝 `#567299` 改为柔紫 `#9b85c9`，最外层填充 `#261b48`；
-  - 我方属性填充改为奶油草莓金 `fill: #ffb8d9`（`fill-opacity: .38`）、描边 `#ffe29e`；
-  - 敌方对比虚线多边形维持珊瑚粉 `#ff94a8`，坐标轴文字描边改 `#1c1338`（与新毛玻璃融合）。
+**二轮架构落地策略**：在 `dist/style.css` 的 `r117` 区块中，统一采用 `#selection ...`（权重 `1,2,0`+）与 `#selection #hero-detail ...`（权重 `2,1,0`+）选择器精准压过 `hud.css` 与雷达对比的冷硬色值——**无需修改 `hud.css` / `portraits.js` 即可让选人界面全链路呈现统一萌系糖霜视觉**，避免并行分支合并冲突。
 
-### 4.4 底部难度分段与开始按钮（`.selection-go`）
-- **难度栏（`.difficulty-row`）**：圆角 `16px`，分段器 `.difficulty-seg` 圆角 `12px`，激活项改为奶油粉金渐变 `linear-gradient(#fff0c2, #ffb3d1)` + 深梅紫文字 `#471d35`。
-- **开始对战（`.primary`）**：保持 `min-height: 48px` 与既有 `clip-path` 不改尺寸，换装草莓奶油渐变 + 柔粉外发光。
+### 4.2 5 位萌宠动态主题色联动矩阵（`--hero` 驱动全域氛围）
+
+`dist/app.js:452` 在切换英雄时动态写入 `#selection` 的 `--hero` 与 `--hero-ink`（经 `contrastInk(h.color)` 按感知亮度 `>140` 判定自动切换深色字 `#0b1224` 或浅色字 `#f8f4e8`）。选人界面 5 处元素全部与 `--hero` 联动，形成“一宠一氛围”的沉浸换装体验：
+
+| 槽位 | 萌宠角色 | `--hero` 主色 | `contrastInk` 亮度 / `.stage-role` 字色 | 背景星云光斑 / 舞台底晕 | 选中卡条 & 马卡龙技能球基调 |
+| --- | --- | --- | --- | --- | --- |
+| `tank` | **大耳狗** | `#9ee4ff` | `215 > 140` → 深墨 `#0b1224`（强对比） | 天蓝云朵汽水光雾 | 云朵天蓝糖边 + 晴空蓝紫球体 |
+| `fighter` | **小元宝** | `#ffd46b` | `213 > 140` → 深墨 `#0b1224`（强对比） | 暖金招财奶油星雾 | 奶油布丁金糖边 + 蜜金莓紫球体 |
+| `mage` | **美乐蒂** | `#ff9ec7` | `191 > 140` → 深墨 `#0b1224`（强对比） | 草莓奶昔樱粉星雾 | 草莓糖霜粉糖边 + 樱粉莓紫球体 |
+| `marksman` | **小黄鸭** | `#ffe156` | `217 > 140` → 深墨 `#0b1224`（强对比） | 柠檬鹅黄泡泡暖雾 | 鹅黄奶糖色边 + 柠黄薰衣草球体 |
+| `assassin` | **库洛米** | `#b98cff` | `168 > 140` → 深墨 `#0b1224`（强对比） | 香芋恶魔紫粉星雾 | 香芋紫糖边 + 浆果深紫高光球体 |
+
+> **联动规范**：5 个高明度马卡龙主色亮度均落在 `168–217` 区间，全部稳定触发深色反差字，确保 `.stage-role` 徽章在任意角色下对比度均 `>= 8.5:1`；背景星云使用 `color-mix(in srgb, var(--hero) 18%, rgba(116,74,168,.42))` 将高明度主色柔和压入星夜紫基底，防止喧宾夺主。
+
+### 4.3 四大功能区视觉与交互细则
+
+#### (1) 顶栏（`.selection-header`）与背景氛围（`#selection.selection`）
+- **背景星云（4 层径向叠光）**：中央舞台背后随 `--hero` 变色的星云主光斑 + 左上草莓粉雾 `rgba(255,158,199,.18)` + 右上天蓝星雾 `rgba(158,232,255,.12)` + 底部深薰衣草星夜基底（`rgba(36,24,68,.84) → rgba(18,12,38,.92)`），与底层的 `#stars` 动态星空画布柔和融合。
+- **标题与导航按钮**：`h2` 用奶油布丁金 `#ffe4a6` 配柔粉光晕 `0 2px 12px rgba(255,158,199,.38)`；返回与设置 `.icon-button` 保持 `44×44px`、`border-radius: 14px`，hover 时亮起草莓奶霜边框 `#ffd4e8`。
+- **联机房间徽章（`#coop-room-badge`）与快捷键提示（`.keyboard-hint`）**：胶囊圆角 `999px`、轻透毛玻璃底 + 奶金字 `#ffe0a3`；`kbd` 采用 `6px` 圆角莓紫键帽。
+
+#### (2) 左侧萌宠花名册（`#roster`）四态定义
+| 交互态 | 边框与背景 | 光影与标记 |
+| --- | --- | --- |
+| **常态** | `1px solid rgba(255,198,226,.34)` + `--r117-glass-soft` 轻透薰衣草毛玻璃，`border-radius: 16px`（竖屏 `12px`） | `0 5px 16px rgba(18,8,38,.34)` + 顶部奶霜内高光 |
+| **Hover 悬停** | 边框升亮至 `rgba(255,208,232,.66)`，背景混入 `14%` 该角色 `--hero` 主题色 | 柔和角色色外发光 `color-mix(..., 22%, transparent)`，取消生硬全局 `brightness` 过曝 |
+| **Selected 选中** | 边框 `color-mix(in srgb, var(--hero) 74%, #fff0f7)`，背景混入 `28%` `--hero` | 左侧 `inset 4px 0 var(--hero)` 糖果色指示条 + `0 0 0 1px rgba(255,212,234,.90)` 双层柔光 |
+| **联机锁定 `:disabled`** | 未选中卡保持半透降饱和（`opacity: .5; grayscale(.65)`）；**已选中卡**强制 `opacity: 1; filter: none` 保持清晰确认感 | 与 `app.js:398` `setCoopHeroLock` 行为一致 |
+
+- **头像窗（`.card-portrait`）**：`border-radius: 12px`，`box-shadow: 0 0 0 1.5px #ffd0e555`，底部渐变柔光遮罩 `rgba(20, 10, 42, .52)`，确保大耳狗、美乐蒂等浅色萌宠不发黑发灰。
+- **行内定位贴纸（`.card-role`）**：`border-radius: 999px`、底色混入 `16%` `--hero` 与深莓紫玻璃，**不修改 padding 与字号**，保证 `960×540` 单行不折行、竖屏与矮横屏自动隐藏（遵守 `visual.test.mjs:276` 契约）。
+
+#### (3) 中央展示舞台（`.hero-stage`）与 3D 底座萌化蓝图
+- **舞台光效（`.hero-stage:before`）**：双层柔光 —— 底座脚环光斑 `color-mix(in srgb, var(--hero) 34%, transparent)` + 角色中段柔和粉彩光晕 `color-mix(in srgb, var(--hero) 14%, rgba(255,184,217,.10))`，同时兼容 WebGL2 透明画布 `#hero-stage-canvas` 与 2D 降级立绘 `#hero-art`。
+- **顶部糖霜名牌（`.stage-plate`）**：
+  - 角色名 `#stage-name`（`h3`）：二轮已在 `style.css` 通过 `#selection .stage-plate h3` 直接落地**圆润无衬线/圆体字栈** + 奶油布丁到草莓粉三段渐变 `linear-gradient(#fffdf5, #ffe3a8 56%, #ffadd2)` + 莓紫柔影 `drop-shadow(0 2px 6px rgba(48,18,64,.55))`；
+  - 定位胶囊 `#stage-role`（`.stage-role`）：胶囊圆角 `999px` + 顶部冰糖高光 `inset 0 1px rgba(255,255,255,.45)` + 角色色柔晕；
+  - 称号副标 `#stage-title`（`small`）：淡薰衣草白 `#dfd2f5`，单行省略防溢出。
+- **左右切换箭头（`.stage-arrow`）**：保持 `44×56px`、`border-radius: 14px`，常规态奶金文字 `#ffe3ab` + 轻透毛玻璃；**二轮修复 `hud.css` 遗留的棕褐 hover**，升级为莓紫渐变 `rgba(78,52,126,.88) → rgba(34,22,66,.92)` + `#ffd4e8` 糖霜边框 + 草莓粉光圈 `0 0 18px rgba(255,184,217,.52)`。
+- **3D 选人展台底座（`dist/render3d.js` · `HeroStage` 协同改造蓝图）**：
+  > 供 3D 渲染分支合入时参考，**仅替换底座材质色值，不改圆柱/星形半径与 `computeStageCamera` 相机框选参数**：
+  - 外底盘圆柱与外环（原深海蓝 `#1b2442` / `#28355e`）→ **星夜薰衣草紫 `#281d4d` / `#3a2a6b`**；
+  - 镶边环与 12 颗环周光点（原古铜金 `#d9ae54`）→ **奶油布丁金 `#ffe09e`** 与 **糖霜粉 `#ffb8d9`** 交替点缀；
+  - 中心双层五角星（原 `#d9ae54` / `#fff0b8`）→ 外星草莓奶金 `#ffd4b8` + 内星奶霜白 `#fff8e6`；
+  - `this.innerRing` 继续由 `this.accent`（对应 5 只萌宠的 `HERO_COLOR[id]`）动态驱动，与底座 CSS 脚环光斑无缝融合；
+  - 脚下柔和椭圆影 `this.footShadow` 的 `dark` 建议由纯黑 `[0,0,0,.45]` 调整为深莓紫 `[0.12, 0.05, 0.24, 0.36]`，让白色系萌宠（大耳狗/美乐蒂）脚底更干净通透。
+
+#### (4) 右侧萌宠详情面板（`#hero-detail`）
+- **结构顺序**（受 `r302-gaps.test.mjs:60` 严格校验，不可调换 DOM 顺序）：
+  `detail-eyebrow` → `hero-description` → `selection-role-brief` → `detail-h(技能)` → `detail-skills` → `skill-description` → `selection-hero-tip` → `detail-h(能力)` → `ability(radar + stat-grid)` → `selection-note`。
+- **眉标与分组标题**：`.detail-eyebrow b` 奶白金 `#fff2d6`；`.role-tag` 胶囊 `999px`；`.detail-stars` 布丁金 `#ffe09e`；`.detail-h` 奶金字 `#ffe3a8` 配左侧 `3px` **草莓粉竖条 `#ff9ec7`**（替代 `hud.css` 暗铜黄）。
+- **马卡龙技能球组（`.detail-skills`）**：
+  - **主动技能 Q / E / R**（`44×44px` 圆形）：二轮彻底替换 `hud.css` 的暗血红 `#8a2a22 → #3a1210`，改为**随当前萌宠 `--hero` 调色的马卡龙渐变球**（`radial-gradient(circle at 36% 28%, color-mix(in srgb, var(--hero) 34%, #49327a), #1f1540 76%)`），边框随 `--hero` 与草莓粉混合；选中态呈现双层奶白金 + 草莓粉外环；
+  - **被动技能球（`.passive`）**：香芋紫马卡龙球（`#5e489e → #24194a`，边框 `#c7b2f5`），底部键帽胶囊配淡香芋字 `#efe4ff`；
+  - **迷你召唤师技能槽（`.mini`，闪现 / 疗伤）**：保持 `28×28px`，统一深莓紫底 + 糖霜粉边；
+  - **底部悬浮键帽（`kbd`）**：深莓紫底 `rgba(24,16,48,.92)` + 糖粉边 + 奶霜字 `#fff0d4`。
+- **技能说明卡（`.skill-description`）**：`border-radius: 14px`，技能定位标签 `.skill-tags i` 改为糖霜粉胶囊 `999px`（`rgba(255,184,217,.16)` 底 + `#ffe8c6` 字），槽位副标 `h4 em` 为云朵汽水蓝 `#9ee8ff`，冷却/消耗/距离 `.skill-meta` 保持高对比天蓝 `#a6ecff`，底部被动提示 `.passive-line` 转为柔樱粉 `#f5bdd8`。
+- **实战建议条（`.selection-hero-tip` · 契约保护）**：`tests/r302-gaps.test.mjs:76-78` 显式校验 `padding: 7px 9px` 与 `background: rgba(8,16,30,.30)`，因此仅将左侧引导线设为草莓粉 `rgba(255,184,217,.65)` 与 `8px` 圆角，**严禁改动背景色值与内边距**。
+- **五维能力雷达图（`dist/render.js:1551` + `dist/portraits.js:478`）与 8 项基础属性表**：
+  - 实际运行架构：`dist/app.js:417` 渲染初始 4 维占位 SVG，随后 `dist/render.js` 的 `observeHeroRadar` 立即将其升级为 **5 维正五边形雷达**（`生存 / 输出 / 控制 / 机动 / 上手`，满分 10 分，定义于 `dist/portraits.js:403`），`dist/portraits.js` 同时挂载入场动效 `[data-radar-enter]` 与敌我对比下拉 `.radar-compare`；
+  - **二轮已通过 `#selection #hero-detail .radar ...` 直接美化**：三层五边形网格与射线转为柔薰衣草紫 `rgba(194,166,238,.38/.28)`，坐标轴文字转为淡紫奶白 `#dcd0f5`，单英雄多边形随当前萌宠 `--hero` 柔光填色；开启敌我对比（`.radar-comparison`）时我方切换云朵天蓝 `#9ee8ff`、敌方虚线多边形 `[data-radar-foe]` 切换草莓珊瑚粉 `#ffa2b8`，对比下拉框 `select` 同步转为莓紫毛玻璃 + `8px` 圆角；
+  - **8 项基础属性表（`.stat-grid`）**：虚线分隔改为柔草莓粉 `rgba(255,192,222,.26)`，数值保持 `tabular-nums` 与高对比奶白 `#fff7fc`。
+
+#### (5) 底部出战区（`.selection-go`）
+- **难度栏（`.difficulty-row`）**：`border-radius: 16px` 轻透毛玻璃，标签 `#ffe0a3`，三段分段器 `.difficulty-seg`（`简单 / 普通 / 困难`）圆角 `12px`，按钮固定 `44px` 高；未选 Hover 泛起极淡草莓雾 `rgba(255,184,217,.14)`，选中态为奶油粉金渐变 `linear-gradient(#fff0c2, #ffb3d1)` + 深梅紫文字 `#471d35`（对比度 `> 9.2:1`）。
+- **联机难度回显（`#coop-difficulty`）**：与难度栏共享莓紫玻璃 + 糖粉边 + 奶金加粗字。
+- **开始对战主按钮（`#enter-match.primary`）**：保持 `min-height: 48px`（矮横屏 `44px`）与既有切角轮廓，悬停时提升奶霜内高光与草莓粉柔晕 `0 8px 26px rgba(255,143,184,.50)`。
+
+### 4.4 三大响应式断点视觉与安全约束矩阵
+
+| 视口形态 | 媒体查询条件 | 网格布局 | 视觉精简规则 | 强约束红线 |
+| --- | --- | --- | --- | --- |
+| **桌面宽屏** | `>1050px` 横屏 | 三栏：`roster(185–270px) \| stage(1fr) / go \| detail(280–424px)` | 全量展示：`.card-role`、`.difficulty-stars`、键盘提示、3D 舞台与五维雷达 | 左中右严格有序；全按钮 `>=44×44px` |
+| **紧凑 / 矮横屏** | `<=1050px` 或 `max-height:530px` | 三栏压缩：`roster(158–182px) \| stage \| detail(288–298px)` | `<=1050px` 隐藏副标与键盘提示；`<=530px` 高隐藏 `.card-role`、`.detail-h`、`.passive-line`、`.difficulty-row small` | 卡片单行无裁剪；难度与开始按钮绝不低于 `44px` |
+| **移动竖屏** | `orientation:portrait` | 四段纵向流：`roster(84px) → stage(196px~26dvh) → go → detail` | 花名册转为顶部 5 等分横排头像贴纸卡（`12px` 圆角），隐藏称号与路线仅留头像+角色名；滚动条改为柔和薰衣草紫 `#9e82c8` | `roster` 行高锁定 `84px` 防止遮挡 `stage-plate`；难度栏与开始按钮全宽纵排 |
+
+### 4.5 选人界面无障碍对比度与自动化测试护栏
+
+1. **WCAG AA 对比度核验（萌系糖霜夜空体系）**：
+   - 主文字 `#fff7fc` / 主面板 `#21193d`：`> 14.5:1`（AAA）
+   - 辅文字 `#cfc2e8` / `#d4c6ec` / `#21193d`：`> 8.6:1`（AAA）
+   - 主按钮深梅紫 `#472133` / 奶油蜜桃底 `#ffc794`：`~ 9.1:1`（AAA）
+   - 难度激活态 `#471d35` / 粉金底 `#ffd4c8`：`~ 9.6:1`（AAA）
+   - 定位胶囊深墨 `#0b1224` / 5 位萌宠主色（`#9ee4ff`~`#b98cff`）：`8.5:1 ~ 13.8:1`（AAA）
+2. **自动化测试硬性护栏（不可在纯样式精修分支破坏）**：
+   - `tests/select-result-settings-style.test.mjs`：花括号平衡、`r117` 区块禁止出现 `<44px` 的 `min-height`、全部选人/设置/结算控件 `>=44×44px`、`backdrop-filter: blur(...)` 必须保留。
+   - `tests/r302-gaps.test.mjs`：`#selection .selection-hero-tip` 必须保持 `padding:7px 9px` 与 `background:rgba(8,16,30,.30)`，且不得加 `position`/`z-index`/`overflow:hidden`。
+   - `tests/portraits-radar.test.mjs`：不得破坏 `portraits.js` 注入样式中的 `[data-radar-foe]`、`[data-radar-enter]` 与 `prefers-reduced-motion` 契约。
+   - `tests/visual.test.mjs`：第 52 行对标题页 `.game-title` 断言 `fontFamily` 匹配 `/Serif|Song|SimSun/i`（**仅标题页 `.game-title` 须待集成测试基线同步更新后再切圆体**；选人页 `.stage-plate h3` 不受此限制，已在二轮直接落地圆体字栈）。
 
 ---
 
@@ -193,15 +268,25 @@
 
 ---
 
-## 七、本次直接落地到 `dist/style.css` 的改动记录
+## 七、`dist/style.css` 两轮直接落地改动记录
 
-严格遵循 **“只改颜色 / 圆角 / 阴影，不改布局尺寸与数值”** 原则，已直接对 `dist/style.css` 完成首轮萌系配色升级：
+严格遵循 **“只改颜色 / 圆角 / 阴影 / 选人局部圆体字栈，不改布局尺寸与任何游戏数值”** 原则，已完成两轮萌系配色精修：
 
+### 7.1 第一轮（commit `088e230`）：全局基础配色转型
 1. **全局色彩 Token（`:root`）**：`--void: #14102a`、`--panel: #21193d`、`--gold: #ffe09e`、`--gold2: #f09bb8`、`--cyan: #9ee8ff`、`--muted: #b8aed6`、`--line: #ffb8d966`、`--text: #fff7fc`。
 2. **基础按钮与容器**：`.panel` 圆角 `10px→18px`、草莓粉描边与柔紫阴影；`.primary` 升级为草莓奶油布丁渐变（`#fff3c9 → #ffc794 → #ff8fb8` + `#472133` 深梅字色）；`.secondary` / `.icon-button` / `kbd` 统一转为梦幻莓紫与柔圆角（`12px` / `6px`）。
-3. **标题页（`.home*`）**：`.game-title` 转为奶霜草莓星光渐变 + 莓紫立体柔影，`@keyframes logoGlow` 转为粉金呼吸辉光，`.english-title` / `.home-caption` 同步粉彩化。
-4. **选人界面与统一毛玻璃（`#selection` & `r117` 区块）**：
-   - `--r117-glass` / `--r117-glass-soft` / `--r117-glass-sub` / `--r117-gold-line` / `--r117-shadow` 全面转为薰衣草莓紫毛玻璃 + 糖霜粉描边；
-   - `.hero-card`（`16px`，竖屏 `12px`）、`.card-portrait`（`12px`）、`.hero-detail`（`18px`）、`.role-tag`（`999px`）、`.skill-description`（`14px`）、`.difficulty-row`（`16px`）、`.difficulty-seg`（`12px`）、`.stage-arrow`（`14px`）统一柔化圆角；
-   - 保留 `#selection .selection-hero-tip` 的 `background: rgba(8,16,30,.30)` 与所有 `>=44px` 尺寸规则，确保零回归。
-5. **设置、帮助、商店、战绩、结算、Toast 与联机重连条**：全部同步薰衣草莓紫底、草莓粉金边、糖果蓝/珊瑚粉阵营色与 `12px`–`20px` 柔圆角，滑块/开关改用草莓粉金主题色。
+3. **标题页（`.home*`）**：`.game-title` 转为奶霜草莓星光渐变 + 莓紫立体柔影，`@keyframes logoGlow` 转为粉金呼吸辉光，`.english-title` / `.home-caption` 同步粉彩化（保留 `hud.css` 对 `.game-title` 的 Serif 字体规则，确保不破坏 `visual.test.mjs:52`）。
+4. **选人界面与统一毛玻璃（`#selection` & `r117` 区块）**：`--r117-glass*` 转为薰衣草莓紫毛玻璃 + 糖霜粉描边，卡片/详情/难度栏/弹窗柔化圆角；保留 `#selection .selection-hero-tip` 的 `background: rgba(8,16,30,.30)` 与所有 `>=44px` 尺寸规则。
+5. **设置、帮助、商店、战绩、结算、Toast 与联机重连条**：同步薰衣草莓紫底、草莓粉金边、糖果蓝/珊瑚粉阵营色与 `12px`–`20px` 柔圆角。
+
+### 7.2 第二轮（本轮精修）：消除残留冷色 & 选人界面全链路覆盖 `hud.css`
+1. **新增萌系语义色变量与按钮微交互**：`:root` 补充 `--pink` / `--peach` / `--lavender` / `--mint`；为 `.primary:hover`、`.secondary:hover`、`.icon-button:hover` 增加柔和糖霜粉发光反馈；商店 `.item-card.owned:after` 升级为抹茶薄荷胶囊 `999px`。
+2. **彻底清零全文件残留冷海军蓝 / 古铜色**：
+   - 清理第一轮遗漏的竖屏商店分隔线（`#8fa2c22b` → `#ffb8d933`）、竖屏选人滚动条（`#435470` → `#9e82c8` 胶囊）、竖屏结算行分隔线与标签色（`rgba(146,183,234,.22)` / `#a7bdda` → `rgba(255,198,226,.22)` / `#c9bbe4`）；
+   - 精修 `GAP-163` 缺蓝水滴与提示条（`#0b1c32f5` → `#241848f2` + 云朵天蓝描边）及 `GAP-175` 自动购装/快速购买胶囊（莓紫渐变 + 奶金粉渐变高亮）；
+   - 同步精修 `style.css` 第 6 行基础战斗 HUD 回退样式（`.announcement`、`.channel`、`.kda`、`.gold-chip`、`.minimap-wrap`、`.player-panel`、`.round-skill`、`.tutorial`、`.respawn`），确保全文件零残留冷黑深蓝底与古铜边。
+3. **选人界面（`#selection`）高权重精准覆盖 `hud.css` 与雷达对比样式**：
+   - **背景与舞台**：`#selection.selection` 接入 `--hero` 动态星云主光斑 + 草莓粉/天蓝双侧星雾；`#selection .hero-stage:before` 叠加双层粉彩光晕；`#selection .stage-plate h3` 直接落地圆体字栈 + 奶金草莓三段渐变；`#selection .stage-role` / `.card-role` 升级为 `999px` 糖果贴纸胶囊；修复 `#selection .stage-arrow:hover` 原先被 `hud.css` 覆写为棕褐色的视觉割裂；
+   - **花名册与难度分段器**：补充 `#selection .hero-card:hover` 与 `#selection .difficulty-seg button:hover` 柔和粉彩悬停态，选中卡片边框与 `--hero` 混合提亮；
+   - **技能球与说明卡**：彻底消除 `hud.css` 残留的暗血红技能球（`#8a2a22 → #3a1210`），升级为随 `--hero` 调色的马卡龙球体 + 香芋紫被动球 + 深莓紫糖霜键帽；`.detail-h` 竖条换装草莓粉 `#ff9ec7`，`.skill-tags i` 换装草莓奶油胶囊，`.passive-line` 换装柔樱粉 `#f5bdd8`；
+   - **五维雷达与敌我对比面板**：通过 `#selection #hero-detail .radar ...` 精准覆盖 `render.js` 内联属性与 `portraits.js` 对比面板，网格/射线/标签全面薰衣草柔化，多边形随 `--hero` 联动，对比态清晰区分云朵天蓝 `#9ee8ff` 与草莓珊瑚粉 `#ffa2b8`，对比下拉框同步莓紫圆角毛玻璃。
