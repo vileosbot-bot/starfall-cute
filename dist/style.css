@@ -1654,6 +1654,14 @@ kbd{border-radius:7px}
   background:linear-gradient(115deg,#604570,#39335f);
 }
 #selection .stage-plate small,#selection .selection-header p{color:#ecdaf9}
+#selection:has(.hero-card[data-hero="assassin"][aria-selected="true"]) #stage-title{
+ width:fit-content;
+ max-width:100%;
+ margin-inline:auto;
+ padding-inline:.6em;
+ border-radius:999px;
+ background:#352447;
+}
 #selection .detail-skills button.detail-skill.selected{
   border-color:var(--cyan);
   box-shadow:0 0 0 2px #382a58,0 0 0 3px var(--cyan),0 0 14px #9ff6ee77;

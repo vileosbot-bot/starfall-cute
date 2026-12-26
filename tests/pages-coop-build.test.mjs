@@ -52,9 +52,9 @@ test('coop Pages artifacts contain the complete local static and lazy module clo
   ]);
   assert.equal(readFileSync(path.join(staging, 'index.html'), 'utf8'), standalone);
   const html = readFileSync(path.join(staging, 'coop.html'), 'utf8');
-  assert.match(html, /<title>星陨战纪｜同队联机 MVP<\/title>/);
+  assert.match(html, /<title>星陨萌宠战纪｜同队联机 MVP<\/title>/);
   const gameHtml = readFileSync(path.join(staging, 'coop-game.html'), 'utf8');
-  assert.match(gameHtml, /<title>星陨战纪｜正式双人联机<\/title>/);
+  assert.match(gameHtml, /<title>星陨萌宠战纪｜正式双人联机<\/title>/);
   assert.match(gameHtml, /<button\b(?=[^>]*\sid="host")[^>]*>\s*新建房间\s*<\/button>/);
   assert.match(html, /href="\.\/coop-game\.html"/);
   const pending = [...(html + gameHtml).matchAll(/<script\b[^>]+src=["']\.\/([^"']+)["']/g)].map(m => m[1]);

@@ -13,7 +13,7 @@ const lanes = [
   [[-42,52],[45,52],[49,51],[51,49],[52,45],[52,-42]],
 ];
 const river = [[-52,-52],[0,0],[52,52]];
-const names = { tank:'樊哙', fighter:'程咬金', mage:'星璃', marksman:'风翎', assassin:'影刃' };
+const names = { tank:'大耳狗', fighter:'小元宝', mage:'美乐蒂', marksman:'小黄鸭', assassin:'库洛米' };
 const keyOk = value => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value);
 const randomKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const version = COOP_VERSION, byte = new TextEncoder();
