@@ -80,7 +80,7 @@ test('ordinary camps draw an empty track initially and use a smaller countdown n
   world.time = 15;
   const soon = draw({ time: world.time, camps: world.camps.filter(camp => camp.id === normal.id || camp.id === epic.id) });
   const [ordinaryLabel, epicLabel] = soon('fillText');
-  assert.equal(ordinaryLabel.args[0], '野10');
+  assert.equal(ordinaryLabel.args[0], '野0:10');
   assert.equal(ordinaryLabel.font, '700 7px system-ui,sans-serif');
   assert.equal(epicLabel.args[0], '龙1:45');
   assert.equal(epicLabel.font, '700 9px system-ui,sans-serif');

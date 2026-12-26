@@ -2357,3 +2357,10 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   bottom:0;padding-inline:1px;font-size:clamp(8px,calc(var(--sk) / 5.25),11px);
   line-height:1.45;letter-spacing:0;
 }
+/* Keep transient HUD messages clear of the objective and ally portraits. */
+@media (height > 530px) and (min-aspect-ratio:4/5){
+  .announce-banner-wrap,.kill-banner,.tutorial-pill{margin-top:10px}
+  .killfeed{right:calc(max(10px,env(safe-area-inset-right)) + 64px)}
+}
+#toast{z-index:70;pointer-events:none}
+.skill-cluster .sk-attack small{bottom:2px}

@@ -170,7 +170,7 @@ test('r244 browser: real HUD publication, scorebar visibility, loading layout an
             box: rect('#scorebar'), mini: rect('#minimap'), actions: rect('.hud-top-right') };
         });
         assert.equal(score.red, '1', tag);
-        assert.equal(score.wave, '3秒', tag);
+        assert.equal(score.wave, '小兵3秒', tag);
         assert.equal(score.show, !(width <= 700 && width > height), tag);
         assert.equal(score.objective, `当前目标：${score.objectiveText}`, tag);
         assert.equal(score.buttonTag, 'BUTTON'); assert.notEqual(score.buttonRole, 'status');
@@ -179,7 +179,7 @@ test('r244 browser: real HUD publication, scorebar visibility, loading layout an
         await page.evaluate(() => { const s = window.__starfall; s.world.nextWaveIn = 0; s.hud(); });
         await page.waitForFunction(() => document.querySelector('#wave-time').textContent === '出兵');
         await page.evaluate(() => { const s = window.__starfall; s.world.nextWaveIn = 30; s.hud(); });
-        await page.waitForFunction(() => document.querySelector('#wave-time').textContent === '30秒' && !document.querySelector('#wave-time').classList.contains('is-soon'));
+        await page.waitForFunction(() => document.querySelector('#wave-time').textContent === '小兵30秒' && !document.querySelector('#wave-time').classList.contains('is-soon'));
         // The real load has completed; reopen its already populated DOM only to measure layout.
         const loading = await page.evaluate(() => {
           const panel = document.querySelector('#match-loading'); panel.hidden = false;
