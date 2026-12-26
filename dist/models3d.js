@@ -784,6 +784,14 @@ function fighter(team) {
     plush(hammer,coral,MAT.leather);
     torusBand(hammer,.196,.196,.054,{m:M.chain(hammer.m,M.translate(0,-.284,0)),seg:16});
     plush(hammer,'#16bdb8',MAT.leather).sphere(.25,.096,.25,0,.177,0,12,6);
+    // Scalloped collar and a paw stamp on the striking face.
+    plush(hammer,'#fff5cd',MAT.leather,0);
+    for (let i=0;i<10;i++) {
+      const a = i*TAU/10;
+      hammer.sphere(.063,.04,.063,.191*Math.cos(a),.145,.191*Math.sin(a),6,4);
+    }
+    hammer.color(coral).sphere(.078,.023,.059,0,-.348,-.04,8,4);
+    for (const toe of [-1,0,1]) hammer.sphere(.032,.02,.038,toe*.073,-.348,.076-.035*Math.abs(toe),6,4);
     plush(hammer,'#ffa06b',MAT.skin);
     lathe(hammer,[[.158,.218],[.127,.294],[.072,.338],[.065,.434],[.028,.457]],{seg:12,caps:true});
     for (let i=0;i<4;i++) hammer.color(coral).box(i%2?.085:.148,.029,.018,0,-.212+i*.083,.207);
@@ -927,7 +935,7 @@ function ribbonStrip(geo, pts, widths, {
   return geo;
 }
 
-// Rescue spaniel with a caramel eye patch and a paw-print shield.
+// Rescue spaniel with a caramel eye patch and a cinnamon roll shield.
 // Bind the whole ear, including its lining, in the tilted face frame.
 function softEar(head, start, root, tip) {
   const points = [root,tip].map(y => head._p(0,y,0));
@@ -964,15 +972,21 @@ function tank(team, animateEars = false) {
   streamer(g.head,attachment('head',[[0,top,-.08],[0,top+.18,-.23],[0,top+.30,-.48]],16,.8,3,26,.8),'#ffba38',.077);
 
   const inv = M.invert(foreArmFK(s,TANK_STANCE_ARM_L.armL,TANK_STANCE_ARM_L.foreL));
-  const shield = g.weaponL.at(M.chain(inv,M.translate(-.58,.92,.61),M.rotY(-24*DEG),M.rotX(-6*DEG)));
+  const shield = g.weaponL.at(M.chain(inv,M.translate(-.58,.92,.61),M.rotY(-24*DEG),M.rotX(-23*DEG)));
   plush(shield,'#ffc247',MAT.metal).sphere(.494,.648,.126,0,0,0,16,10);
   plush(shield,'#ffffff',MAT.cloth,1,1).sphere(.447,.59,.12,0,0,.039,16,10);
   plush(shield,teal,MAT.leather).sphere(.395,.532,.13,0,0,.069,16,10);
-  plush(shield,cream,MAT.fur,0).sphere(.205,.15,.055,0,-.116,.193,8,5);
-  for (const side of [-1,1]) {
-    shield.sphere(.071,.108,.05,side*.087,.168,.183,8,5);
-    shield.sphere(.061,.089,.047,side*.24,.059,.148,8,5);
+  // Follow the rise of the bun so the cinnamon stripe stays proud of the surface.
+  plush(shield,'#ffca78',MAT.fur).sphere(.353,.445,.133,0,0,.147,20,10);
+  const swirl = [];
+  for (let i=0;i<=40;i++) {
+    const r = .045+.84*i/40, a = i*TAU/20;
+    swirl.push([.353*r*Math.cos(a),.445*r*Math.sin(a),.147+.133*Math.sqrt(1-r*r)]);
   }
+  plush(shield,'#a54421',MAT.leather,0);
+  tube(shield,swirl,.036,{seg:6});
+  shield.sphere(.039,.039,.039,...swirl[0],6,4);
+  shield.sphere(.039,.039,.039,...swirl[40],6,4);
   shield.at(null);
   const baton = g.weaponR.at(M.translate(s.shoulderX,s.handY,.04));
   plush(baton,teal,MAT.leather);
@@ -1039,11 +1053,20 @@ function mage(team, animateEars = false) {
   plush(wand,mint,MAT.leather);
   tube(wand,[[0,-.8,0],[0,.66,0]],.033);
   plush(wand,'#ffcc43',MAT.metal).sphere(.064,.08,.064,0,-.8,0,8,5);
+  for (const side of [-1,1]) {
+    plush(wand,'#19c998',MAT.leather);
+    tube(wand,[[0,.286,0],[side*.112,.341,0],[side*.205,.429,0]],[.033,.067,.006],{seg:6});
+  }
+  wand.at(M.chain(wand.m,M.translate(0,.66,0),M.rotX(-.46),M.translate(0,-.66,0)));
   for (let i=0;i<6;i++) {
     const a = i*TAU/6;
-    plush(wand,i%2?pink:'#ffbccc').sphere(.101,.101,.07,.146*Math.cos(a),.66+.146*Math.sin(a),0,8,5);
+    plush(wand,i%2?pink:'#fff1ee').sphere(.124,.124,.095,.179*Math.cos(a),.66+.179*Math.sin(a),0,8,5);
   }
-  plush(wand,'#ffda44',MAT.crystal).color('#ffda44',.32).sphere(.113,.113,.105,0,.66,.032,8,5);
+  plush(wand,'#ffda44',MAT.crystal).color('#ffda44',.32).sphere(.134,.134,.127,0,.66,0,10,6);
+  for (const face of [-1,1]) {
+    for (const side of [-1,1]) plush(wand,'#763647',MAT.leather,0).sphere(.018,.029,.018,side*.049,.674,face*.115,6,4);
+    wand.color('#ec5675').sphere(.026,.016,.013,0,.621,face*.12,6,4);
+  }
   wand.at(null);
   return finalizeHero('mage',g,s,{
     attack:'pipa',armBase:MAGE_CRADLE_POSE.armR[0],armLBase:MAGE_CRADLE_POSE.armL[0],elbowBase:.62,
@@ -1116,7 +1139,10 @@ function marksman(team) {
   lathe(gun,[[.099,-.69],[.107,-.43],[.17,-.37],[.17,.09],[.084,.192]],{seg:14,caps:true});
   plush(gun,orange,MAT.leather);
   lathe(gun,[[.149,-.7],[.154,-.56],[.101,-.535]],{seg:12,caps:true});
-  gun.color('#14558e').sphere(.098,.022,.098,0,-.70,0,8,5);
+  plush(gun,'#ffe564',MAT.leather);
+  torusBand(gun,.136,.136,.041,{m:M.chain(mount,M.translate(0,-.696,0)),seg:12});
+  gun.color('#14558e').sphere(.102,.026,.102,0,-.70,0,10,5);
+  plush(gun,'#47eeff',MAT.crystal,0).sphere(.055,.033,.055,0,-.724,0,8,5);
   for (let i=0;i<3;i++) gun.color('#fff6dc').sphere(.177,.023,.177,0,-.31+i*.08,0,8,5);
   gun.at(null);
   const extras = { arrow:new Geo() };
@@ -1125,6 +1151,8 @@ function marksman(team) {
     const tank = extras['bow'+suffix] = new Geo();
     plush(tank.at(mount),'#88faff',MAT.crystal).sphere(.158,.286,.152,0,-.104,side*.218,8,5);
     tank.color(orange).sphere(.163,.083,.155,0,.113,side*.218,8,5);
+    tank.color('#1db4ef').sphere(.17,.055,.163,0,-.094,side*.218,10,5);
+    tank.color('#ffffff',.4).sphere(.039,.069,.027,0,-.213,side*.353,6,4);
     tank.at(null);
     const bubble = extras['bowStr'+suffix] = new Geo();
     plush(bubble,'#bffbff',MAT.crystal,0).sphere(.041,.043,.041,0,.92,0,8,5);
@@ -1179,12 +1207,16 @@ function assassin(team, animateEars = false) {
     plush(blade,violet,MAT.leather);
     tube(blade,[[0,0,-.173],[0,0,.14]],.042);
     plush(blade,'#ffcc65',MAT.metal).sphere(.153,.052,.052,0,0,.135,8,5);
+    for (const wing of [-1,1]) {
+      tube(blade,[[wing*.091,0,.135],[wing*.159,0,.167],[wing*.192,0,.235]],[.042,.054,.009],{seg:6});
+    }
+    plush(blade,rose,MAT.crystal).sphere(.078,.085,.071,0,0,.141,8,5);
     blade.color(rose).sphere(.063,.063,.069,0,0,-.166,8,5);
     const tip = side>0 ? .633 : .468;
     plush(blade,'#75e4ff',MAT.crystal);
-    tube(blade,[[0,0,.154],[0,0,.248],[.064,0,tip]],[.071,.099,.003],{seg:4,scaleY:.39});
+    tube(blade,[[0,0,.154],[0,0,.248],[.064,0,tip]],[.08,.118,.003],{seg:4,scaleY:.56});
     blade.color('#fff7ff',.35);
-    tube(blade,[[-.07,0,.154],[-.099,0,.248],[.064,0,tip]],[.01,.015,.002],{seg:5});
+    tube(blade,[[-.08,0,.154],[-.118,0,.248],[.064,0,tip]],[.01,.015,.002],{seg:5});
     blade.at(null);
   }
   // ---- 8. Dynamic Unrolling Dukang Map Scroll (extras: furlTop + 5 progressive silk furlRow0..4 + furlBot, orig VU @1209654) ----
