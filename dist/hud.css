@@ -2384,3 +2384,15 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   flex:none;padding-inline:3px;border-radius:6px;background:#392949;color:#ffe5a3;
   font-size:11px;line-height:14px;letter-spacing:.04em;
 }
+/* Keep the centre lane 8px clear of the feed; retain the foldable layout. */
+@media (height > 530px) and (min-aspect-ratio:4/5){
+  @media (aspect-ratio > 122/100){
+    .tutorial-pill{max-width:min(84vw,640px,calc(100vw - 2 * (max(10px,env(safe-area-inset-right)) + 64px + min(300px,24vw)) - 16px))}
+    .announce-banner{max-width:min(460px,calc(100vw - 2 * (max(10px,env(safe-area-inset-right)) + 64px + min(300px,24vw)) - 16px))}
+    @media (min-height:531px) and (max-width:900px){
+      .tutorial-pill,.announce-banner{max-width:min(316px,calc(100vw - 2 * (max(10px,env(safe-area-inset-right)) + 64px + min(200px,21.5vw)) - 16px))}
+    }
+  }
+}
+#hud.has-kill-banner .tutorial-pill,#hud:has(#kill-banner:not([hidden])) .tutorial-pill,
+#hud.has-announce-banner .tutorial-pill,#hud:has(#announce-banner-wrap:not([hidden])) .tutorial-pill{visibility:hidden}

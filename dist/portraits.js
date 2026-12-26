@@ -288,14 +288,14 @@ const ITEM_ICONS={
  boots_fury:'<path d="M6 15Q2 4 5 3Q9 2 12 13C12 7 15 2 18 3Q21 5 15 15"/><path d="M5 15H16L19 20L25 20Q29 20 29 25Q28 28 23 28H5Z M8 23H13M9 19H14"/>',
  starfall_blade:'<path d="M5 27L18 11L21 13L8 29Z"/><path d="M4 10C10 3 22 2 27 10C30 15 30 21 26 26C27 17 24 12 17 10C12 8 8 8 4 10Z"/>',
  sunchaser_bow:'<path d="M3 11H22V18H15L11 21L9 28H4L7 18H3Z M6 8H13Q15 8 15 11M19 11V18 M21 13H25V16H22"/><circle cx="27" cy="6" r="2.5"/><circle cx="29" cy="20" r="1.5"/>',
- blood_scythe:'<path d="M14 18Q18 10 16 2Q24 7 19 18 M14 23V29H18V23"/><path d="M3 14Q10 15 16 20Q22 15 29 14L26 23Q23 19 20 24Q16 20 12 24Q9 19 6 23Z"/>',
- piercing_spear:'<path d="M5 25Q10 11 28 3Q25 18 13 27Q9 30 5 25Z M10 16Q14 16 18 22M15 11Q19 11 23 16M21 7L25 10"/>',
+ blood_scythe:'<path d="M16 5C19 2 22 3 23 6L27 3Q27 9 24 11L29 10Q28 16 23 18L25 22Q20 21 18 17L16 24L14 17Q12 21 7 22L9 18Q4 16 3 10L8 11Q5 9 5 3L9 6Q10 3 13 5Q14 7 16 5Z"/><path d="M12 11L14 19L16 12L18 19L20 11 M16 24V29"/>',
+ piercing_spear:'<path d="M7 25Q5 15 12 9Q19 3 30 2Q26 6 21 9Q15 12 13 18Q11 24 7 25Z"/><path d="M10 20Q14 19 16 15M13 15Q17 14 20 10M18 10Q22 9 25 6M7 25L3 29M7 25L11 29M7 25L3 21"/>',
  phantom_edge:'<path d="M9 6C8 3 12 2 14 4C16 1 21 2 21 6C26 4 29 8 26 11L22 14"/><path d="M7 8L22 14L18 23L3 17Z M8 10L5 16M20 15L17 21 M10 20L7 28Q8 30 11 29L14 22"/>',
  astral_staff:'<circle cx="16" cy="11" r="8"/><path d="M16 5v2M22 11h-2M16 17v-2M10 11h2M16 11V7M16 11l3 2M16 19v9"/>',
  void_crown:'<path d="M3 11L11 16L16 9L21 16L29 11L25 25H7Z M7 21H25"/><path d="M22 2L23.5 5.5L27 7L23.5 8.5L22 12L20.5 8.5L17 7L20.5 5.5Z"/>',
  winter_scepter:'<path d="M10 29L16 17"/><circle cx="19" cy="11" r="6"/><path d="M13 10L7 7L8 14L14 13 M24 8L29 6L28 13L25 12 M16 11Q18 7 20 11Q21 14 23 11"/>',
  sage_codex:'<path d="M3 7Q10 5 16 11Q23 5 29 7V25Q21 23 16 28Q10 23 3 25Z M16 11V28"/><path d="M9.5 11.5Q11 14 9.5 16Q8 14 9.5 11.5Z M6.5 13.5Q9 14 10 16.5Q7.5 16.5 6.5 13.5Z M12.5 13.5Q11.5 16.5 9 16.5Q10 14 12.5 13.5Z M7 18.5Q9.5 17.5 10.5 19.5Q8 20.5 7 18.5Z M12 18.5Q11 20.5 8.5 19.5Q9.5 17.5 12 18.5Z"/><circle cx="9.5" cy="17" r="1.2"/><path d="M20 14L25 12M20 18L25 16"/>',
- guardian_plate:'<path d="M11 8C11 2 21 2 21 8 M10 8H22Q21 14 26 17L27 28H5L6 17Q11 14 10 8Z"/><path d="M20 18C19 14 12 14 11 19C10 24 17 26 20 22C22 19 17 17 15 19Q14 22 17 21"/>',
+ guardian_plate:'<path d="M11 9V4Q16 1 21 4V9M10 9H22L24 14L27 16V29H5V16L8 14Z"/><path d="M9 16H23M11 29V22H21V29M16 18C14 18 13 20 14 21Q16 22 18 20"/>',
  starweave_cloak:'<path d="M10 11C5 5 8 1 11 4L15 8M17 8L21 3Q25 2 23 10"/><path d="M9 12Q16 5 23 12L29 27Q25 25 22 28Q18 26 15 29Q11 26 5 28Z M10 12L16 17L22 12M16 17L12 25"/>',
  undying_heart:'<path d="M12 8V7Q12 5 14 5V4Q14 2 16 2Q18 2 18 4V5Q20 5 20 7V8 M9 8H23V12H9Z"/><path d="M11 12Q8 17 8 20V25Q8 29 12 29H20Q24 29 24 25V20Q24 17 21 12Z M18 17H23M20 21H24M18 25H23"/>',
  thorn_mail:'<path d="M16 5L20 3L21 7L27 5L26 10L30 10L27 19Q24 25 16 29Q7 25 5 19L2 10L7 11L6 5L12 8L13 3Z"/><path d="M8 18Q9 12 16 13L19 11V15L25 17L22 20Q13 25 8 18Z M19.5 17H19.6"/>',
@@ -393,7 +393,8 @@ const portraitPresentation = `
 }
 
 #hero-detail .radar [data-radar-scores] {
-  font-size: 11px;
+  font-size: 16px;
+  paint-order: stroke;
   font-weight: 700;
   fill: #ffe098;
 }
@@ -564,15 +565,19 @@ export function observeRadarComparison(root) {
       if (ownScores) {
         // Reserve room above the grid and below the two lower labels.
         const box = chart.viewBox.baseVal;
-        box.y -= 4;
+        box.x -= 6;
+        box.width += 12;
+        box.y -= 6;
         box.height += 12;
       }
       scoreLabels = ownScores ? Array.from(chart.querySelectorAll('text'), (axis, i) => {
-        if (i === 0) axis.setAttribute('y', Number(axis.getAttribute('y'))-10);
+        if (i === 0) axis.setAttribute('y', Number(axis.getAttribute('y'))-14);
         const label = root.createElementNS(svgNS, 'tspan');
         label.setAttribute('data-radar-scores', '');
         label.setAttribute('x', axis.getAttribute('x'));
-        label.setAttribute('dy', '24');
+        const side = i === 1 || i === 4;
+        if (side) label.setAttribute('dx', i === 1 ? '4' : '-4');
+        label.setAttribute('dy', side ? '34' : '28');
         label.textContent = String(ownScores[i]);
         axis.append(label);
         return label;
