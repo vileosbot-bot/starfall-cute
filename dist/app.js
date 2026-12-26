@@ -1154,25 +1154,25 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
   switch(e.key){
     case 'match_start':
       title='对战开始';
-      subParts=['<span>摧毁敌方水晶就赢</span>'];
+      subParts=['<span>萌宠集合，拆掉敌方水晶！</span>'];
       break;
     case 'minions_spawn':
       title='小兵出发';
-      subParts=['<span>跟着小兵去打架更安全</span>'];
+      subParts=['<span>小兵打头阵，跟上啦！</span>'];
       break;
     case 'super_minions':
       title=isAlly?'我方超级兵出击':isFoe?'敌方超级兵出击':'超级兵出击';
-      subParts=[isAlly?'<span>敌方高地塔已破，这一路的兵更强了</span>':isFoe?'<span>我方高地塔被破，注意回防</span>':`<span class="is-dim">${escape(e.text||'超级兵已加入兵线')}</span>`];
+      subParts=[isAlly?'<span>敌方高地塔已破，跟上大块头！</span>':isFoe?'<span>我方高地塔被破，快回防！</span>':`<span class="is-dim">${escape(e.text||'超级兵已加入兵线')}</span>`];
       break;
     case 'epic_spawn':{
       const monsterName=epicBannerName(e),variant=epicVariantKey(e);
       title=`${monsterName}已刷新`;
       if(variant==='abyss_drake'){
-        subParts=['<span>打掉它：全队每人 +90 金币、+160 经验</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它：全队每人 +90 金币、+160 经验</span>','<span class="is-dim">· 喊上队友！</span>'];
       }else if(variant==='star_colossus'){
-        subParts=['<span>打掉它：全队 80 秒内伤害 +15%、</span>','<span>持续回血、小兵更强</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它：全队 80 秒内伤害 +15%、</span>','<span>持续回血、小兵更强</span>','<span class="is-dim">· 喊上队友！</span>'];
       }else{
-        subParts=['<span>打掉它，全队都有奖励</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它，全队都有奖励</span>','<span class="is-dim">· 喊上队友！</span>'];
       }
       break;
     }
@@ -1192,23 +1192,23 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
     }
     case 'ace':
       title='团灭';
-      subParts=[isAlly?'<span>敌方全员阵亡，趁现在推塔！</span>':isFoe?'<span>我方全员阵亡，守住水晶！</span>':'<span class="is-dim">全员阵亡</span>'];
+      subParts=[isAlly?'<span>敌方全回泉水啦，快推塔！</span>':isFoe?'<span>我方全员阵亡，复活后一起守！</span>':'<span class="is-dim">全员阵亡</span>'];
       break;
     case 'victory':
       title='敌方水晶已摧毁';
-      subParts=['<span>我方获胜</span>'];
+      subParts=['<span>我方获胜，伸爪击掌！</span>'];
       break;
     case 'defeat':
       title='我方水晶被摧毁';
-      subParts=['<span>敌方获胜</span>'];
+      subParts=['<span>敌方获胜，抱抱队友吧！</span>'];
       break;
     case 'tower_destroyed':{
       const label=towerBannerLabel(e);
       title=isAlly?`敌方${label}告破`:isFoe?`我方${label}失守`:`${label}已摧毁`;
       if(isAlly){
-        subParts=killer?.type==='hero'?[announceHeroSpan(killer),'<span class="is-dim">拆掉了这座塔</span>']:['<span class="is-dim">我方小兵拆掉了这座塔</span>'];
+        subParts=killer?.type==='hero'?[announceHeroSpan(killer),'<span class="is-dim">敲掉了这座塔！</span>']:['<span class="is-dim">我方小兵拆塔立功啦！</span>'];
       }else if(isFoe){
-        subParts=['<span class="is-dim">被敌方拆掉了，注意防守</span>'];
+        subParts=['<span class="is-dim">这路有缺口，快来补防！</span>'];
       }else{
         subParts=[`<span class="is-dim">${escape(e.text||'防御塔已被摧毁')}</span>`];
       }

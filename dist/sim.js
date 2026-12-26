@@ -44,7 +44,7 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "垂耳守护撞",
+        "name": "长耳冲撞",
         "key": "Q",
         "description": "长耳往后一甩，举盾前冲，击飞落点附近的敌人。",
         "cooldown": 9,
@@ -280,7 +280,7 @@ export const HEROES = [
         "castTime": 0.25
       },
       {
-        "name": "滚滚冲锋",
+        "name": "团子冲锋",
         "key": "E",
         "description": "蜷成小团子向前翻滚，撞伤沿途敌人并提高自身攻速。",
         "cooldown": 10,
@@ -429,7 +429,7 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "花瓣穿心波",
+        "name": "穿透花浪",
         "key": "Q",
         "description": "轻点花杖，卷起一道花浪，穿透并伤害沿途敌人。",
         "cooldown": 6.3,
@@ -470,7 +470,7 @@ export const HEROES = [
         "castTime": 0.2
       },
       {
-        "name": "花环聚拢",
+        "name": "花环抱抱",
         "key": "E",
         "description": "花环稍后收紧，把圈内敌人拉向花心并使其减速。",
         "cooldown": 11,
@@ -616,7 +616,7 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "高压水柱",
+        "name": "高压呲水枪",
         "key": "Q",
         "description": "水柱嗖地穿过兵线，减速沿途敌人，撞上敌方英雄就停下。",
         "cooldown": 8,
@@ -660,7 +660,7 @@ export const HEROES = [
         "castTime": 0.3
       },
       {
-        "name": "扑腾翻跃",
+        "name": "扑通翻跃",
         "key": "E",
         "description": "扑腾双翅朝指定方向翻跃，落地加速，紧接着的下一次普攻必定暴击。",
         "cooldown": 9,
@@ -798,7 +798,7 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "鬼影突刺",
+        "name": "小鬼突刺",
         "key": "Q",
         "description": "化作鬼影向前突刺，刺中敌方英雄可返还本技能的部分冷却时间。",
         "cooldown": 7,
@@ -886,7 +886,7 @@ export const HEROES = [
         "castTime": 0.15
       },
       {
-        "name": "恶魔追击",
+        "name": "小恶魔追击",
         "key": "R",
         "description": "锁定敌方英雄，闪到身边送上一刀。目标已损失的生命越多，追加伤害越高。",
         "cooldown": 40,
