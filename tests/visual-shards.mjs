@@ -5,6 +5,7 @@ import { registerHooks } from 'node:module';
 const groups = {
   'visual-scenes': ['visual regression:', 'announce banner:'],
   'visual-ui': [
+    'battle skill labels',
     'selection layout:', 'title layout:', 'kill banner and killfeed layout:',
     'killfeed portraits,', 'settings:', 'settings r11:',
   ],

@@ -169,7 +169,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.deepEqual(await page.evaluate(() => ['#flash', '#heal', '#recall', '.sk-skill[data-skill="1"]', '.sk-skill[data-skill="2"]', '.sk-skill[data-skill="0"]'].map(s => document.querySelector(s + ' small').textContent)), ['闪现', '疗伤', '回城', '团子冲锋', '双锤转圈圈', '奶瓶横扫']);
     const hud = await page.evaluate(() => ({ time: document.querySelector('#match-time').textContent, wave: document.querySelector('#wave-time').textContent, objective: document.querySelector('#objective').textContent, gold: document.querySelector('#gold').textContent, stats: document.querySelector('.hc-stats').textContent, hp: document.querySelector('#health-text').textContent,
       locked: [...document.querySelectorAll('.sk-skill')].map(b => [b.dataset.skill, b.classList.contains('locked'), getComputedStyle(b.querySelector('.sk-lock')).display]), border: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopColor, round: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopLeftRadius }));
-    assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一阶团子塔等着');
+    assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '小兵8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一阶团子塔等着');
     assert.equal(hud.gold, '50', '300 starting gold minus 250 for auto-bought boots');
     assert.match(hud.stats, /小元宝.*物攻 172.*护甲 104.*魔抗 55.*移速 6\.8/);
     assert.equal(hud.hp, '3450/3450');

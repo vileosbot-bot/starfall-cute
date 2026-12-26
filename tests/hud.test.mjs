@@ -42,7 +42,7 @@ test('audit: hero base stats and per-level growth match the original table', () 
 
 test('objective banner follows the match state', () => {
   const w = quiet(); advance(w, 4);
-  assert.equal(waveCountdown(w), '6秒');
+  assert.equal(waveCountdown(w), '小兵6秒');
   assert.equal(objectiveText(w), '小兵 6 秒后出发，先去上路一阶团子塔等着');
   w.wave = 1; w.player.x = 30; w.player.y = 30; // far from the top lane
   assert.equal(objectiveText(w), '回到上路，跟着小兵打');

@@ -125,9 +125,9 @@ test('waiting camps need a finite positive total for progress and ordinary label
   }
   const normal = { ...camp, variant: 'mossback' };
   assert.equal(campMarker({ ...normal, respawnIn: 10.01 }, 344).timerText, null);
-  assert.equal(campMarker({ ...normal, respawnIn: 10 }, 344).timerText, '野10');
-  assert.equal(campMarker({ ...normal, respawnIn: .01 }, 344).timerText, '野1');
-  for (const [variant, expected] of [['abyss_drake', '龙10'], ['star_colossus', '星10'], ['frost_golem', '蓝10'], ['ember_golem', '红10'], ['glimwing', '野10'], ['unknown', '野10']]) {
+  assert.equal(campMarker({ ...normal, respawnIn: 10 }, 344).timerText, '野0:10');
+  assert.equal(campMarker({ ...normal, respawnIn: .01 }, 344).timerText, '野0:01');
+  for (const [variant, expected] of [['abyss_drake', '龙0:10'], ['star_colossus', '星0:10'], ['frost_golem', '蓝0:10'], ['ember_golem', '红0:10'], ['glimwing', '野0:10'], ['unknown', '野0:10']]) {
     assert.equal(campMarker({ ...normal, variant, respawnIn: 10 }, 344).timerText, expected);
   }
   assert.equal(campMarker({ ...normal, respawnIn: 0 }, 344).timerText, null);
@@ -146,7 +146,7 @@ test('missing and unknown camps degrade without mutating inputs', () => {
 
 test('countdown rounds up before choosing the minute format', () => {
   assert.equal(campTimerText(59.2), '1:00');
-  assert.equal(campTimerText(45), '45');
+  assert.equal(campTimerText(45), '0:45');
   assert.equal(campTimerText(60), '1:00');
   assert.equal(campTimerText(125), '2:05');
 });

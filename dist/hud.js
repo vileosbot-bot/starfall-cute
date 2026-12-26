@@ -87,8 +87,8 @@ function laneDistance(p, lane) {
   }
   return best;
 }
-/** "6秒" style countdown to the next minion wave, shown under the score bar. */
-export function waveCountdown(world) { return `${Math.max(0, Math.ceil((world.nextWaveIn ?? 0) - 1e-6))}秒`; }
+/** "小兵6秒" style countdown to the next minion wave, shown under the score bar. */
+export function waveCountdown(world) { return `小兵${Math.max(0, Math.ceil((world.nextWaveIn ?? 0) - 1e-6))}秒`; }
 
 /** Text for the "当前目标" banner. */
 export function objectiveText(world) {

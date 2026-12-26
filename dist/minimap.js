@@ -127,7 +127,7 @@ export function campMarker(camp, size, now) {
 
 export function campTimerText(respawnIn) {
   const s = Math.ceil(respawnIn);
-  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
 export const PING_RGB = '255, 214, 130';
