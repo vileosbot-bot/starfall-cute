@@ -1454,3 +1454,53 @@ kbd{border-radius:7px}
 #selection .skill-tags i{color:#ffe1ef;background:#ff99ca22;border-color:#ffbadf66}
 #selection .detail-skills .detail-skill{border-color:var(--pet-edge)}
 #selection .detail-skills .detail-skill.selected{border-color:var(--cyan);box-shadow:0 0 12px #9ff6ee80}
+
+/* 萌宠选人 · 爪印只作装饰，不占用卡片或标题的文字空间 */
+#selection,#modal.result-modal{
+  --pet-paw:
+    radial-gradient(ellipse 28% 25% at 50% 69%,currentColor 88%,transparent),
+    radial-gradient(ellipse 12% 16% at 15% 42%,currentColor 85%,transparent),
+    radial-gradient(ellipse 12% 17% at 38% 23%,currentColor 85%,transparent),
+    radial-gradient(ellipse 12% 17% at 65% 23%,currentColor 85%,transparent),
+    radial-gradient(ellipse 12% 16% at 87% 42%,currentColor 85%,transparent);
+}
+#selection .hero-card[aria-selected="true"]{
+  position:relative;
+  border-color:#ffe5f4;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--hero,#ffadcf) 28%,#763f78),#513569 82%);
+  box-shadow:inset 0 0 0 2px #ffafd7,0 3px 14px #ff94d744;
+}
+#selection .hero-card[aria-selected="true"]::after{
+  content:"";
+  position:absolute;
+  top:3px;
+  right:3px;
+  width:20px;
+  height:20px;
+  color:#91396b;
+  background:var(--pet-paw),#ffdeef;
+  border-radius:50%;
+  transform:rotate(18deg);
+  pointer-events:none;
+}
+#selection .stage-plate h3{
+  font-family:inherit;
+  color:#fff4fc;
+  text-shadow:0 2px #ae588e,0 4px 8px #231434;
+}
+#selection .stage-role{
+  background:color-mix(in srgb,var(--hero,#ffadd5) 48%,white);
+  color:#341c43;
+  box-shadow:inset 0 1px #ffffffaa,0 2px 6px #1d0a3466;
+  text-shadow:none;
+}
+#selection .difficulty-seg button[aria-checked="true"]{
+  border-radius:999px;
+  box-shadow:inset 0 2px #fff9,inset 0 -3px #bf589536,0 0 10px #ffb8df44;
+}
+#selection .skill-description,#selection .difficulty-row{
+  border-color:#f6bfea55;
+  background:linear-gradient(120deg,#57386e88,#2a2049aa);
+}
+#selection .skill-tags i{border-radius:999px}
+#selection .stage-arrow{box-shadow:inset 0 2px #ffffff38,0 4px 12px #17092755}
