@@ -20,7 +20,7 @@ const sparkle = (x,y,r) => `<path transform="translate(${x} ${y}) scale(${r})" d
 
 function face(iris, wink=false) {
   return pair(right =>
-    oval(88,229,20,11,'#ff99ab') + oval(81,226,5,3,'white') +
+    oval(88,234,20,11,'#ff99ab') + oval(right?95:81,231,6,3.5,'white') +
     (wink && right ? path('M92 205Q108 179 126 201','none',12) :
       oval(109,196,19,23,iris,4) + oval(109,208,11,6,'#ffffff40') +
       oval(right?115:103,187,8,8,'white'))
