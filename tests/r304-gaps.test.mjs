@@ -103,7 +103,9 @@ test('12 fighter deceleration keeps diagonal idle without changing run, attack o
     const st={t:2,walk:1,move:.1,atk:-1,...overrides};
     assert.deepEqual(sample(st),evaluateHeroPose(fighter,st));
   }
-  assert.match(portraitSVG('fighter'),/data-part="fighter-axe-carry" transform="translate\(0 155\)"[^>]*>\s*<path[^>]+>\s*<path data-part="fighter-axe-blade"/);
+  const svg = portraitSVG('fighter');
+  assert.match(svg, /aria-label="小元宝"/);
+  assert.equal(svg.match(/data-part="bottle-hammer" transform="[^"]*rotate\(-19\)/g)?.length, 2);
 });
 
 test('12 fighter carries between automatic axe actions and honors explicit attack and spin',()=>{
