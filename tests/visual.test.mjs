@@ -43,13 +43,13 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
       return shot;
     }
 
-    // ---- title page: navy starfield, gold serif title -----------------------------------------
+    // ---- title page: purple starfield, pink rounded title -----------------------------------------
     await page.evaluate(() => window.__starfall.freeze(true));
     const title = await analyse(page, await baseline('title'));
-    assert.ok(title.dark > .6, `title page is a dark night sky (${title.dark})`);
-    assert.ok(title.gold > .01, `gold title and button present (${title.gold})`);
+    assert.ok(title.purple > .4, `title page is a purple night sky (${title.purple})`);
+    assert.ok(title.pink > .01, `pink highlights present (${title.pink})`);
     const titleFont = await page.evaluate(() => getComputedStyle(document.querySelector('.game-title')).fontFamily);
-    assert.match(titleFont, /Serif|Song|SimSun/i, 'title uses a Songti/serif face');
+    assert.match(titleFont, /ui-rounded/i, 'title uses the rounded pet theme');
     assert.equal(await page.evaluate(() => document.querySelectorAll('.obelisk').length), 2);
     const titleLogo = await box('.home-logo'), titleActions = await box('.home-actions'), titleCaption = await box('.home-caption'), titleFooter = await box('.home-footer');
     assert.ok(titleLogo.y >= 10, `title logo sits cleanly inside viewport (${titleLogo.y})`);
@@ -58,7 +58,12 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
 
     // ---- hero select: five cards left, 3D hero on the pedestal, skill/stat panel right ---------
     await page.evaluate(() => { window.__starfall.select(); });
-    await page.waitForFunction(() => !!window.__starfall.stage, null, { timeout: 30000 });
+    // Stage creation precedes the five asynchronous SVG-to-WebGL portrait swaps.
+    await page.waitForFunction(() => {
+      const images = [...document.querySelectorAll('#roster .hero-card img')];
+      return !!window.__starfall.stage && images.length === 5 &&
+        images.every(img => img.complete && img.naturalWidth === 192 && img.src.startsWith('data:image/png;base64,'));
+    }, null, { timeout: 30000 });
     await page.evaluate(() => { const s = window.__starfall.stage; s.setHero('fighter'); s.clock = 1; });
     await settle();
     const stage = await box('#hero-stage-canvas'), roster = await box('#roster'), detail = await box('#hero-detail');
@@ -70,7 +75,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('[data-difficulty]')].map(b => b.textContent)), ['简单', '普通', '困难']);
     const selectShot = await baseline('select');
     const pedestal = await analyse(page, selectShot, { x: Math.round(stage.x), y: Math.round(stage.y + stage.h * .25), w: Math.round(stage.w), h: Math.round(stage.h * .75) });
-    assert.ok(pedestal.gold > .01, `hero stage shows the gold-rimmed pedestal and armour (${pedestal.gold})`);
+    assert.ok(pedestal.gold > .01, `hero stage shows the gold-rimmed pedestal (${pedestal.gold})`);
 
     // ---- battlefield at the spawn: WebGL2, 46 degrees, hero ≈ 1/8, HUD layout -------------------
     await startFrozen(page, { heroId: 'fighter', seed: 1122, seconds: 2, clock: 1.5 });
@@ -126,7 +131,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.equal(miniStyle.border, 'rgba(226, 182, 78, 0.72)', 'gold frame');
     assert.ok(bag.y >= mini.y + mini.h && bag.x < mini.x + mini.w, 'money-bag shop button hangs below the minimap');
     assert.ok(Math.abs(score.cx - VIEW.width / 2) < 4 && score.y < 20, 'score bar top-centre'); assert.ok(objective.y > score.y + score.h - 2 && Math.abs(objective.cx - VIEW.width / 2) < 4);
-    assert.ok(top.x > VIEW.width * .65 && top.y < 20, 'record/gold top-right');
+    assert.ok(top.x > score.x + score.w && top.y < 20, 'record/gold sits to the right of the score bar');
     assert.ok(Math.abs(card.cx - VIEW.width / 2) < 4 && card.y + card.h > VIEW.height - 20, 'hero card bottom-centre');
     assert.ok(stick.cx < VIEW.width * .2 && stick.cy > VIEW.height * .7 && Math.abs(stick.w - stick.h) < 1.5, 'round joystick bottom-left');
     assert.ok(cluster.x + cluster.w > VIEW.width - 30 && cluster.y + cluster.h > VIEW.height - 20, 'skill cluster bottom-right');
@@ -143,7 +148,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.match(hud.stats, /小元宝.*物攻 172.*护甲 104.*魔抗 55.*移速 6\.8/);
     assert.equal(hud.hp, '3450/3450');
     assert.deepEqual(hud.locked.sort(), [['0', false, 'none'], ['1', true, 'block'], ['2', true, 'block']], 'E and R show the padlock at level 1');
-    assert.equal(hud.border, 'rgba(226, 182, 78, 0.82)'); assert.equal(hud.round, '50%');
+    assert.equal(hud.border, 'rgba(255, 195, 226, 0.82)'); assert.equal(hud.round, '50%');
 
     // ---- minimap pixels: navy frame ground, green jungle, blue river, sand lanes, team markers ----
     const mm = await page.evaluate(() => { const c = document.querySelector('#minimap'), g = c.getContext('2d'), S = c.width, at = (x, y) => [...g.getImageData(Math.round((x + 57.5) / 115 * S), Math.round((y + 57.5) / 115 * S), 1, 1).data.slice(0, 3)];
