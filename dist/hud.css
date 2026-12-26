@@ -2062,3 +2062,53 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   #inventory button{width:15px;height:15px}
   #selection .detail-skills{column-gap:4px}
 }
+
+/* 萌宠主题 · 星光标题与选人舞台 */
+.hud{font-family:inherit}
+.game-title,.stage-plate h3{
+  font-family:inherit;
+  background-image:linear-gradient(#fff9ef 12%,#ffd4ea 50%,#ff9fcd 90%);
+}
+.game-title{
+  -webkit-text-stroke-color:#fff1fa;
+  filter:drop-shadow(0 3px #ba598e) drop-shadow(0 6px #562859) drop-shadow(0 0 24px #ff9fc944);
+}
+.home{
+  background:radial-gradient(ellipse at 50% 36%,#bf7dea52,transparent 63%),
+             linear-gradient(#583a9133,#45307666);
+}
+.home-decor:after{background:linear-gradient(to top,#322657,#32265799 38%,#3226572e 72%,transparent)}
+.obelisk i,.english-title span:after{background:var(--pet-pink);box-shadow:0 0 16px #ffb4db88}
+.english-title span{background:linear-gradient(90deg,transparent,var(--gold))}
+.home-caption{background:#382657d0;border-color:var(--pet-edge)}
+.home-caption,.home-footer,.tutorial-toggle small,.tagline{color:#e6dafa}
+.home-caption i,.home-footer i{color:var(--gold)}
+.tutorial-toggle input#tutorial-toggle:checked{background:#873d73a8;border-color:var(--gold)}
+.tutorial-toggle input#tutorial-toggle::before{background:var(--pet-pink)}
+
+/* 保留战斗面板各层透明度与技能状态优先级 */
+.hero-card-hud{
+  background:linear-gradient(rgba(67,47,98,.38),rgba(28,21,53,.46));
+  border-color:rgba(255,193,228,.42);
+  border-radius:18px;
+  box-shadow:0 4px 12px #2412354d,var(--r117-inner-hl);
+}
+.hc-portrait,.shopbar,.hud-top-right .icon-button,.camera-cycle{border-color:var(--pet-edge)}
+.hc-side .inventory button,.hud-top-right .kda,.hud-top-right .gold-chip{border-radius:10px}
+.shopbar{
+  background:linear-gradient(rgba(255,224,240,.60),rgba(255,170,210,.60) 55%,rgba(212,115,166,.64));
+}
+.hc-bar{border-radius:999px;border-color:#ffe0f05c;background:rgba(29,16,48,.44)}
+.hc-bar.hp #health-fill{background:linear-gradient(#bcffe1,#68e5b1 42%,#23aa89)}
+.hc-bar.hp.is-mid #health-fill{background:linear-gradient(#ffec9c,#f5a132)}
+.hc-bar.hp.is-low #health-fill{background:linear-gradient(#ffabae,#e83b56)}
+.hc-bar.mp i{background:linear-gradient(#b4f5ff,#71caff 42%,#5779e7)}
+.hc-bar span{text-shadow:0 1px 2px #211534,0 0 3px #211534}
+.hc-xp i{background:linear-gradient(90deg,#c59aff,#ffb0d6)}
+.sk-face{
+  border-color:rgba(255,195,226,.82);
+  background:radial-gradient(circle at 38% 28%,rgba(125,95,165,.48),rgba(38,25,69,.54));
+  box-shadow:0 3px 10px #24123566,inset 0 2px #fff5;
+}
+.sk-attack .sk-face{background:radial-gradient(circle at 38% 28%,rgba(175,86,140,.50),rgba(62,30,68,.56))}
+.sk kbd{border-color:#ffc9e585;color:#ffebf8}
