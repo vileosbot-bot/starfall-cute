@@ -1,7 +1,7 @@
-# 星陨萌宠版 · 视觉二审与萌化设计细化方案（VISUAL-REVIEW）
+# 星陨萌宠版 · 视觉三审与全链路萌化设计定稿（VISUAL-REVIEW）
 
-> **审阅角色**：反重力视觉二审工人（分支 `cute-J` · 二审二轮精修版）
-> **审阅对象**：`dist/portraits.js`、`dist/style.css`、`dist/hud.css`、`dist/index.html`、`dist/app.js`、`dist/render.js`、`dist/render3d.js`（基于当前基线）
+> **审阅角色**：反重力视觉三审工人（分支 `cute-J` · 三轮全链路精修定稿版）
+> **审阅对象**：`dist/portraits.js`、`dist/style.css`、`dist/hud.css`、`dist/index.html`、`dist/app.js`、`dist/render.js`、`dist/render3d.js`、`dist/models3d.js`、`dist/vfx.js`（基于当前基线）
 > **主题目标**：**星陨萌宠版** —— 5 位英雄替换为 **大耳狗 / 小元宝 / 美乐蒂 / 小黄鸭 / 库洛米**
 > **约束红线**：不改动任何游戏数值、不改动布局尺寸与触控热区（`>=44px`）、不破坏现有样式与布局自动化测试契约。
 
@@ -41,6 +41,7 @@
 | 主按钮渐变 | `.primary` | `linear-gradient(#fff3c9 0%, #ffc794 46%, #ff8fb8 100%)`；字色 `#472133` | 蜜桃奶油渐变，深梅紫文字保证按钮强可读性 |
 | 次按钮渐变 | `.secondary` | `linear-gradient(165deg, #3e2f6b, #1f173d 72%)`；边 `#f7b7d2aa`；字 `#ffe8f3` | 轻奢软萌甜点紫 |
 | 柔光阴影 | `--r117-shadow` | `0 16px 42px rgba(18, 8, 38, .52)` | 禁用死黑 `#000`，用深莓紫阴影保持通透感 |
+| 萌系圆体字栈 | `--cute-round-font` | `"PingFang SC","Hiragino Maru Gothic ProN","Yuanti SC","STYuanti","YouYuan","Microsoft YaHei UI","Noto Sans CJK SC",system-ui,sans-serif` | 统一驱动选人名牌、加载页标题、实时战况与结算横幅（保留标题页 `.game-title` 衬线护栏） |
 
 ### 2.2 对局阵营与功能语义色（`hud.css` / `portraits.js` 协同）
 
@@ -268,9 +269,9 @@
 
 ---
 
-## 七、`dist/style.css` 两轮直接落地改动记录
+## 七、`dist/style.css` 三轮直接落地改动记录
 
-严格遵循 **“只改颜色 / 圆角 / 阴影 / 选人局部圆体字栈，不改布局尺寸与任何游戏数值”** 原则，已完成两轮萌系配色精修：
+严格遵循 **“只改颜色 / 圆角 / 阴影 / 局部圆体字栈，不改布局尺寸与任何游戏数值”** 原则，已完成三轮全链路萌系配色精修：
 
 ### 7.1 第一轮（commit `088e230`）：全局基础配色转型
 1. **全局色彩 Token（`:root`）**：`--void: #14102a`、`--panel: #21193d`、`--gold: #ffe09e`、`--gold2: #f09bb8`、`--cyan: #9ee8ff`、`--muted: #b8aed6`、`--line: #ffb8d966`、`--text: #fff7fc`。
@@ -279,7 +280,7 @@
 4. **选人界面与统一毛玻璃（`#selection` & `r117` 区块）**：`--r117-glass*` 转为薰衣草莓紫毛玻璃 + 糖霜粉描边，卡片/详情/难度栏/弹窗柔化圆角；保留 `#selection .selection-hero-tip` 的 `background: rgba(8,16,30,.30)` 与所有 `>=44px` 尺寸规则。
 5. **设置、帮助、商店、战绩、结算、Toast 与联机重连条**：同步薰衣草莓紫底、草莓粉金边、糖果蓝/珊瑚粉阵营色与 `12px`–`20px` 柔圆角。
 
-### 7.2 第二轮（本轮精修）：消除残留冷色 & 选人界面全链路覆盖 `hud.css`
+### 7.2 第二轮（commit `c934576`）：消除残留冷色 & 选人界面全链路覆盖 `hud.css`
 1. **新增萌系语义色变量与按钮微交互**：`:root` 补充 `--pink` / `--peach` / `--lavender` / `--mint`；为 `.primary:hover`、`.secondary:hover`、`.icon-button:hover` 增加柔和糖霜粉发光反馈；商店 `.item-card.owned:after` 升级为抹茶薄荷胶囊 `999px`。
 2. **彻底清零全文件残留冷海军蓝 / 古铜色**：
    - 清理第一轮遗漏的竖屏商店分隔线（`#8fa2c22b` → `#ffb8d933`）、竖屏选人滚动条（`#435470` → `#9e82c8` 胶囊）、竖屏结算行分隔线与标签色（`rgba(146,183,234,.22)` / `#a7bdda` → `rgba(255,198,226,.22)` / `#c9bbe4`）；
@@ -290,3 +291,90 @@
    - **花名册与难度分段器**：补充 `#selection .hero-card:hover` 与 `#selection .difficulty-seg button:hover` 柔和粉彩悬停态，选中卡片边框与 `--hero` 混合提亮；
    - **技能球与说明卡**：彻底消除 `hud.css` 残留的暗血红技能球（`#8a2a22 → #3a1210`），升级为随 `--hero` 调色的马卡龙球体 + 香芋紫被动球 + 深莓紫糖霜键帽；`.detail-h` 竖条换装草莓粉 `#ff9ec7`，`.skill-tags i` 换装草莓奶油胶囊，`.passive-line` 换装柔樱粉 `#f5bdd8`；
    - **五维雷达与敌我对比面板**：通过 `#selection #hero-detail .radar ...` 精准覆盖 `render.js` 内联属性与 `portraits.js` 对比面板，网格/射线/标签全面薰衣草柔化，多边形随 `--hero` 联动，对比态清晰区分云朵天蓝 `#9ee8ff` 与草莓珊瑚粉 `#ffa2b8`，对比下拉框同步莓紫圆角毛玻璃。
+
+### 7.3 第三轮（本轮定稿）：全站层叠冲突清零（标题页装饰 / 加载页 / 6 大弹窗 / 技能槽色标）
+审计 `dist/hud.css`（全量 2064 行）与 `dist/app.js` 注入样式后，发现前两轮因 `hud.css` 后加载且使用了高权重规则（如 `#overlay #modal:is(.scoreboard-modal,.result-modal)`、`#overlay #modal.save-modal`、`#match-loading`），导致标题页山丘/方尖碑/复选框、对局加载页、结算页、实时战况、读档弹窗、帮助图示与商店进度条在实际渲染时仍回退为冷黑海军蓝与暗古铜。本轮在 `dist/style.css` 新增 `--cute-round-font` 变量与 `/* r117-cute3 */` 高权重收口区块：
+1. **标题页（`#app #home ...`）**：
+   - 将 `.home-decor:after` 底部寒夜雾色（`#0a1732`）与 `.home-mountains` 三层 SVG 山脉 `fill`（`#10203f / #0b1730 / #070f22`）直接重染为星夜薰衣草紫阶（`#2c1f52 / #201640 / #16102e`），**无需修改 `index.html`**；
+   - 将 `.home-meteor` 流星与 `.obelisk` 尖碑水晶由纯黑古铜柔化为星夜莓紫柱体 + 粉金菱晶辉光（保持 `.obelisk` 数量为 2，不触发 `visual.test.mjs` 回归）；
+   - 将 `.tutorial-toggle input#tutorial-toggle` 复选框由冷海军蓝/暗棕底升级为莓紫玻璃 + 草莓奶金渐变勾选态。
+2. **选人页技能槽语义色（`#app #selection .detail-skills button[data-detail-skill]`）**：
+   - 校准 `hud.css` 末尾 `r305` 的技能槽色标，使 Q / E / R / 被动分别保持 **薄荷汽水 `#9eeeff` / 青提冻 `#a8ffd4` / 布丁金 `#ffe09e` / 香芋奶 `#e8c6ff`** 四色语义区分（与战场技能轮盘一致），同时柔化底色渐变与选中外圈辉光。
+3. **对局加载页（`#app #match-loading ...`）**：
+   - 完整重染星空渐变、双色糖霜星点、山丘剪影、圆体粉金标题 `h2`、圆角阵容卡（`0.95em`）、5 位萌宠专属定位胶囊色（大耳狗 `#9ee4ff` / 小元宝 `#ffd46b` / 美乐蒂 `#ff9ec7` / 小黄鸭 `#ffe156` / 库洛米 `#c9a4ff`）、粉金脉动 VS 徽章与蓝→粉→金彩虹星光进度条；
+   - 同步提供 `body[data-coop-side=red]` 红方联机视角镜像规则，保证双人联机敌我色严格互换不串色。
+4. **全 6 大弹窗与轻提示收口（`#app #overlay #modal...`）**：
+   - **设置弹窗**：覆盖 `.setting-section h3` 古铜分组线、`.modal-body` 灰蓝滚动条与 `.setting-reset:hover` 冷蓝悬停；
+   - **帮助弹窗（`GAP-447`）**：全面萌化 `.help-figure` 图示底卡、键帽 `kbd`、触控摇杆与马卡龙技能示意圆、推塔路线块与序号步骤；
+   - **装备商店（`.shop-modal`）**：统一接入 `var(--r117-glass)` 毛玻璃壳体，升级出装步进点（薄荷绿已完成 / 奶金粉下一件）、粉色存钱进度条 `accent-color: #ff9ec7`、卡片悬停态与胶囊状态标签；
+   - **读档管理（`.save-modal`）**：以 `(3,1,0)` 权重压过 `hud.css` 的 `#overlay #modal.save-modal`，统一为莓紫毛玻璃与 `14px` 圆角档位卡；
+   - **结算页（`.result-modal`）与实时战况（`.scoreboard-modal`）**：以 `(3,1,0)` 权重压过 `hud.css` `r146` + `r305` 与 `app.js` 注入样式，完整美化胜负三层横幅、双翼装饰、圆体大标题、MVP 缎带、MVP/SVP 胶囊、3 指标对比条、经济对比条、伤害占比条、阵亡复活胶囊及等级角标，并完整镜像 `body[data-coop-side=red]` 联机红方视角；
+   - **轻提示（`#toast .toast-item`）与开局提示条（`#opening-tips.sf-hud__tips`）**：柔和切换为半透明莓紫糖霜胶囊。
+
+---
+
+## 八、全站样式层叠冲突审计与非战斗场景/6 大弹窗定稿规范
+
+### 8.1 四层样式层叠优先级矩阵
+
+浏览器实际解析 `dist/index.html` 时存在四层样式来源，后加载者同权重覆盖前者：
+
+| 层级 | 来源文件 / 注入点 | 典型选择器与最高权重 | 覆盖策略（`cute-J` 分支零冲突原则） |
+| --- | --- | --- | --- |
+| **L1** | `dist/style.css`（前段基础与 `r117`） | `.panel` `(0,1,0)`、`#selection ...` `(1,2,0)`、`#overlay #modal.result-modal` `(2,1,0)` | 定义全局 `:root` Pastel Starlight Token 与 `--cute-round-font` |
+| **L2** | `dist/hud.css`（后加载，含 `r101/r105/r129/r146/r290/r305`） | `#match-loading` `(1,0,0)`、`#overlay #modal:is(.scoreboard-modal,.result-modal)` `(2,1,0)`、`#overlay #modal.save-modal` `(2,1,0)` | **不改 `hud.css` 文件本体**，避免与并行分支冲突；对其覆写的非战斗场景与弹窗在 `style.css` 末尾以 `L1+` 更高权重精准收口 |
+| **L3** | `dist/portraits.js` 注入 `<style>` | `#hero-detail .radar-compare` `(1,1,0)`、`#modal.result-modal .result-mvp .score-avatar` `(1,3,0)` | 由 `#selection #hero-detail ...` `(2,1,0+)` 与 `#app #overlay #modal...` `(3,1,0+)` 无缝接管视觉色彩，保留全部动画与状态类名 |
+| **L4** | `dist/app.js` 运行时注入 `<style>` | `#overlay #modal.result-modal .result-level` `(2,2,0)`、`.result-count::before` `(2,2,1)` | 由 `#app #overlay #modal.result-modal ...` `(3,2,0+)` 接管角标底色与标签辅色 |
+
+> **关键经验**：`#app` 是 `<main id="app">` 全站根节点，在 `r117-cute3` 中以 `#app` 作为安全命名空间前缀，可将权重稳定抬升 `+1,0,0`，在不触碰 `!important`、不改动任何布局盒模型与媒体查询结构的前提下，优雅压过 `hud.css` 与运行时注入样式的冷色规则。
+
+### 8.2 全 6 大弹窗透明度与视觉层级定稿表
+
+遵循 `hud-polish-r129` 的视觉透视理念，弹窗按“是否需透视背后战场”分为两档毛玻璃：
+
+| 弹窗 / 场景 | 背景透明度档位 | 模糊与边框 | 特色视觉元素 |
+| --- | --- | --- | --- |
+| **实时战况（Tab `.scoreboard-modal`）** | 遮罩 `0.26`（无遮罩模糊，保持战场动态可窥视）；弹窗底 `0.72–0.74` | `var(--r117-blur)` + 糖霜粉边 `1.5px` | 圆体粉金标题、3 项蓝粉对比条、个人经济进度条、珊瑚粉复活胶囊、`body[data-coop-side=red]` 全镜像 |
+| **对局结算（`.result-modal`）** | 遮罩 `0.52` + `blur(7px)`；弹窗底 `0.72–0.74` | `var(--r117-blur)` + 胜利糖粉边 / 失败玫粉边 | 胜负双翼流光横幅、MVP 缎带胶囊、3 栏汇总卡、蓝/粉/紫三色峰值进度条 |
+| **设置 / 商店 / 读档 / 帮助 / 战绩** | 遮罩 `0.62` + `blur(8px)`；弹窗底 `var(--r117-glass)`（`0.82–0.88`） | `var(--r117-blur)` + `20px` 圆角 + 奶霜顶高光 | 设置粉金滑动开关、商店薄荷绿/奶金粉出装步进点、读档 `14px` 莓紫档位卡、帮助软萌键位图示 |
+| **对局加载页（`#match-loading`）** | 全屏星夜渐变 `0.94` | 粉蓝双色星点 + 莓紫远山 | 5 位萌宠专属定位胶囊色 + 彩虹糖霜进度条 + 脉动粉金 VS |
+
+---
+
+## 九、3D 战场材质、光影与技能 VFX 配色协同指南（供并行 3D/VFX 分支对齐）
+
+为确保 `dist/models3d.js`、`dist/render3d.js` 与 `dist/vfx.js` 在合入主干时与本套 **Pastel Starlight UI** 形成零割裂的整体画面，给出 5 位萌宠的 3D 材质与特效色板对齐规范：
+
+### 9.1 5 位萌宠 3D 模型主色与轮廓光校准表
+
+| 槽位 | 萌宠角色 | 3D 主体基色（Albedo） | 3D 装饰辅色 | 推荐轮廓光（Rim Light） | 脚底投射影建议（替代纯黑） |
+| --- | --- | --- | --- | --- | --- |
+| `tank` | **大耳狗** | 奶油纯白 `#fafbff`（禁冷灰） | 云朵浅蓝 `#9ee4ff` + 樱粉腮红 `#ffacc8` | 晴空冰蓝 `#bceeff` | 淡靛紫 `rgba(42,32,78,.34)` |
+| `fighter` | **小元宝** | 亮奶油金 `#ffd866` | 朱红披风 `#eb5b68` + 雪白毛边 `#fff8f0` | 暖蜜桃金 `#ffe8a8` | 暖梅紫 `rgba(56,28,58,.36)` |
+| `mage` | **美乐蒂** | 草莓粉头巾 `#ff8ec0` + 奶油脸 `#fff9f7` | 鹅黄花心 `#ffe066` + 蕾丝白 `#ffffff` | 樱花粉白 `#ffd2e8` | 柔莓紫 `rgba(54,26,64,.34)` |
+| `marksman` | **小黄鸭** | 明快鹅黄 `#ffe156` | 橙橘鸭嘴 `#ff8c3a` + 天蓝水手帽 `#7fd4ff` | 柠檬奶油 `#fff4a8` | 暖蓝紫 `rgba(40,34,72,.34)` |
+| `assassin` | **库洛米** | 炭紫黑帽 `#312346`（禁死黑 `#0a0a0a`）+ 雪白脸 | 草莓粉双球/骷髅 `#ff7eb6` + 香芋领 `#b98cff` | 霓虹香芋 `#d6b2ff` | 深莓紫 `rgba(28,16,52,.42)` |
+
+> **3D 材质明度关键提示**：大耳狗（白）与美乐蒂（浅粉）在冷暗光线下极易发灰发脏；建议 `render3d.js` 的半球环境光（Hemisphere Light）天空色由冷钢蓝微调为**柔和薰衣草奶白 `#dce6ff` / `#ebe2ff`**，地面反弹光设为**暖柔草绿/淡桃 `#6a7d6e`**，并提高角色轮廓光（Fresnel Rim）强度 `15%`，确保白色毛绒在草地与河道上始终干净通透。
+
+### 9.2 5 位萌宠技能 VFX 配色协同规范（`dist/vfx.js`）
+
+在 MOBA 战斗中，**敌我判定环**必须优先保证清晰度（我方外圈天蓝 `#89d4ff` / 敌方外圈珊瑚粉红 `#ff7b96`），核心粒子与拖尾则按 5 位萌宠主题色展开：
+- **大耳狗（`tank`）**：云朵软泡 + 淡天蓝四芒星震荡波（`#c4f0ff` / `#ffffff`），护盾采用半透彩虹泡泡膜质感；
+- **小元宝（`fighter`）**：飞舞小金元宝 + 暖橘红祥云拖尾（`#ffe07d` / `#ff7a70`），旋风斩带金粉光环；
+- **美乐蒂（`mage`）**：草莓粉爱心音符 + 奶油星屑法阵（`#ff9ec7` / `#ffe6a8`），三层印记眩晕爆发白色小花与粉星；
+- **小黄鸭（`marksman`）**：透亮彩虹肥皂泡弹道 + 柠檬黄星点溅射（`#ffe45e` / `#9ee8ff`），大招泡泡齐射带清脆水花高光；
+- **库洛米（`assassin`）**：香芋紫烟雾残影 + 粉黑小恶魔爱心/骷髅斩痕（`#c994ff` / `#ff7eb6`），斩杀刷新时触发亮粉星爆。
+
+---
+
+## 十、三轮回归验收与自动化护栏总表
+
+| 验收维度 | 校验方式 / 测试文件 | 护栏要求与状态 |
+| --- | --- | --- |
+| **CSS 语法与契约** | `tests/select-result-settings-style.test.mjs` | 花括号 100% 平衡；`r117` 及 `r117-cute3` 区块零 `<44px` `min-height`；`backdrop-filter: blur(...)` 全量保留；全控件 `>=44×44px` |
+| **选人指引流布局** | `tests/r302-gaps.test.mjs` | `#selection .selection-hero-tip` 严守 `padding:7px 9px` 与 `background:rgba(8,16,30,.30)`，零定位/裁切破坏 |
+| **五维雷达与立绘** | `tests/portraits-radar.test.mjs` | 保持 `[data-radar-enter]`、`[data-radar-foe]` 与 `prefers-reduced-motion` 契约 |
+| **HUD 透明度与极坐标** | `tests/hud-system-r99.test.mjs`、`tests/hud-autobuy-ui.test.mjs`、`tests/hud-polish-r129.test.mjs`、`tests/hud-skill-arc.test.mjs`、`tests/settle-ui-r146.test.mjs`、`tests/r290-gaps.test.mjs` | `dist/hud.css` 原样保留不冲突；`#battle.is-over #hud-autobuy` 淡出契约完好；战况与结算透明度符合分层标准 |
+| **双人联机红方视角** | `body[data-coop-side=red]` 镜像规则审查 | 加载页阵列、战况队头、对比条、经济条均已完整镜像，无蓝红反转错位 |
+| **视觉回归兼容** | `tests/visual.test.mjs` 静态审计 | 标题页 `.game-title` 保留 Serif 字体、`.obelisk` 保留双柱、小地图与技能外框不改战斗 HUD 断言色，待全分支合入后统一执行 `UPDATE_VISUAL=1` 刷新基线图 |
