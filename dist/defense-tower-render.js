@@ -78,7 +78,8 @@ function towerMesh(gl, geo) {
   const sky = [.48, .89, 1], rose = [1, .58, .78];
   for (let i = 6; i < data.length; i += VERTEX_STRIDE) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
-    const tint = b - r > .12 ? sky : r - g > .12 && g - b < .1 ? rose
+    // Compare channel gaps so bright red facets stay rose while gold stays cream.
+    const tint = b - r > .12 ? sky : r - g > .12 && r - g > g - b ? rose
       : r - b > .12 ? cream : lavender;
     for (let c = 0; c < 3; c++) data[i + c] = data[i + c] * .6 + tint[c] * .4;
   }
