@@ -16,7 +16,7 @@ function section(start, end) {
 }
 const rowBuilder = section('function killDisplayText(', 'const ANNOUNCE_BANNERS=') + section('function feedFace(', 'function showKillBanner(');
 const handling = section("if(['kill','tower','monster'].includes(e.type)){", "    if(e.type==='kill'){playKillSound");
-function scene() {
+function scene(playerTeam = 'blue') {
   let now = 0, scheduled = [];
   const feed = {
     children: [],
@@ -50,12 +50,12 @@ function scene() {
     { id: 3, heroId: 'tank', team: 'blue', name: '大耳狗', type: 'hero' },
   ];
   const make = runInNewContext(rowBuilder + '\n(e) => {\n' + handling + '\n}', {
-    world: { player: heroes[0], getEntity: id => heroes.find(h => h.id === id) },
+    world: { player: heroes[playerTeam === 'red' ? 1 : 0], getEntity: id => heroes.find(h => h.id === id) },
     document: { createElement: () => { const row = element(); created.push(row); return row; } },
     $: selector => { assert.equal(selector, '#killfeed'); return feed; },
     portrait: id => `<img alt="${id}">`,
     iconSVG: key => `<svg data-ico="${key}"></svg>`,
-    escape: text => String(text ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+    escape: runInNewContext(section('const escape =', '\n') + '\nescape'),
     feedObjectiveModel,
     matchMedia: () => ({ matches: false }),
     setTimeout: (fn, delay) => scheduled.push({ fn, at: now + delay }),
@@ -72,7 +72,7 @@ function scene() {
     }
     now = end;
   }
-  return { feed, add, advance };
+  return { feed, add, advance, heroes };
 }
 
 test('GAP-547: append bottom in mixed event order and evict only the oldest beyond four', () => {
@@ -144,15 +144,32 @@ test('GAP-550: assisted hero row keeps one assist group before killer, a single 
   assert.equal(row.classList.contains('has-faces'), true);
   assert.equal(row.attributes.role, 'img');
   assert.equal(row.attributes['aria-label'], text);
-  assert.match(row.innerHTML, /class="feed-text">小元宝 &lt;击败&gt; 美乐蒂（大耳狗助攻）<\/span>/);
+  assert.ok(row.innerHTML.includes('<span class="feed-name me">小元宝</span> &lt;击败&gt; <span class="feed-name enemy">美乐蒂</span>（大耳狗助攻）'));
   assert.match(row.innerHTML, /feed-assists"><span class="feed-face ally assist"/);
   assert.match(row.innerHTML, /data-ico="sword".*feed-face enemy victim dead/);
   assert.match(css, /\.killfeed \.feed-assists\{[^}]*\border:-1\}/);
-  assert.match(css, /\.killfeed \.feed-row\.has-faces>\.feed-text\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)\}/);
+  assert.doesNotMatch(css, /\.has-faces>\.feed-text\{[^}]*(?:clip-path|width:1px)/);
   assert.match(portraits, /#killfeed \.feed-assists::after \{[^}]*content: "\+" \/ "助攻"/);
   const solo = add({ killerId: 1, victimId: 2, text: '单杀' });
   assert.doesNotMatch(solo.innerHTML, /feed-assists|\+/);
   assert.equal(solo.attributes['aria-label'], '单杀');
+});
+
+test('mirrored hero names are escaped and coloured per entity from either seat; the label stays plain', () => {
+  for (const team of ['blue', 'red']) {
+    const { add, heroes } = scene(team);
+    const name = `大耳狗<&"'>`;
+    heroes[1].name = heroes[2].name = name;
+    for (const [killerId, victimId, first, last] of [
+      [3, 2, team === 'blue' ? 'ally' : 'enemy', team === 'blue' ? 'enemy' : 'me'],
+      [2, 3, team === 'blue' ? 'enemy' : 'me', team === 'blue' ? 'ally' : 'enemy'],
+    ]) {
+      const row = add({ killerId, victimId, text: `首杀 · ${name} 击败 ${name}` });
+      const safe = '大耳狗&lt;&amp;&quot;&#39;&gt;';
+      assert.ok(row.innerHTML.includes(`首杀 · <span class="feed-name ${first}">${safe}</span> 拍倒了 <span class="feed-name ${last}">${safe}</span>`));
+      assert.equal(row.attributes['aria-label'], `首杀 · ${name} 拍倒了 ${name}`);
+    }
+  }
 });
 
 test('GAP-550: tower and epic objective text and icons do not become anonymous portraits', () => {

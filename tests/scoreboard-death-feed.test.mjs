@@ -99,10 +99,9 @@ test('GAP-291 史诗名称与击败方，其他事件和非法队伍走纯文本
 test('GAP-291 结构化目标播报保留原击杀头像分支', () => {
   assert.ok(app.includes('feedObjectiveModel(e,world.player.team)'));
   assert.match(app, /class="feed-tower is-dead"[^>]*>.*iconSVG\('tower'/);
-  assert.ok(app.includes(`  if(killer?.heroId&&victim?.heroId){
-    const assistHTML=assists.length?\`<span class="feed-assists">\${assists.map(h=>feedFace(h,'assist')).join('')}</span>\`:'';
-    row.innerHTML=\`\${feedFace(killer,'killer')}\${assistHTML}<span class="feed-ico" aria-hidden="true">\${iconSVG('sword',{size:15,color:'currentColor'})}</span><span class="feed-text">\${escape(e.text)}</span>\${feedFace(victim,'victim dead')}\`;
-  }else{`));
+  const faces=app.slice(app.indexOf('  if(killer?.heroId&&victim?.heroId){'),app.indexOf('    const obj=feedObjectiveModel'));
+  for(const part of ["feedFace(killer,'killer')","feedFace(h,'assist')","iconSVG('sword'","feedFace(victim,'victim dead')"])
+    assert.ok(faces.includes(part),part);
 });
 
 test('GAP-292 装备逐位补空或截断，只统计六格', () => {

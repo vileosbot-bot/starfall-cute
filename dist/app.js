@@ -362,7 +362,7 @@ function showModal(type,body,{title='',wide='',footer='',pause=false}={}){
   if(wasPausing||pauseForModal){renderTime=0;syncMatchPause();}
   const modal=$('#modal'),overlay=$('#overlay');
   modal.className=`modal ${wide}`;modal.setAttribute('aria-label',title||'游戏对话框');modal.tabIndex=-1;
-  modal.innerHTML=`${title?`<header class="modal-header"><h2>${escape(title)}</h2>${type==='shop'?'<span class="shop-balance" id="shop-balance"></span>':''}<button class="modal-close" aria-label="关闭" data-close>×</button></header>`:''}<div class="modal-body">${body}</div>${footer?`<footer class="modal-footer">${footer}</footer>`:''}`;
+  modal.innerHTML=`${title?`<header class="modal-header"><h2>${escape(title)}</h2>${type==='shop'?`<span id="shop-clock" role="timer" aria-label="对局时间">${publishMatchTime()}</span><span class="shop-balance" id="shop-balance"></span>`:''}<button class="modal-close" aria-label="关闭" data-close>×</button></header>`:''}<div class="modal-body">${body}</div>${footer?`<footer class="modal-footer">${footer}</footer>`:''}`;
   overlay.hidden=false;overlay.inert=false;$('#modal [data-close]')?.addEventListener('click',closeModal);
   pressed.clear();modal.focus({preventScroll:true});
 }
@@ -1034,7 +1034,17 @@ function buildFeedRow(e){
   row.className=`feed-row${tone?' '+tone:''}${involvesMe?' is-me':''}${killer?.heroId&&victim?.heroId?' has-faces':''}`;
   if(killer?.heroId&&victim?.heroId){
     const assistHTML=assists.length?`<span class="feed-assists">${assists.map(h=>feedFace(h,'assist')).join('')}</span>`:'';
-    row.innerHTML=`${feedFace(killer,'killer')}${assistHTML}<span class="feed-ico" aria-hidden="true">${iconSVG('sword',{size:15,color:'currentColor'})}</span><span class="feed-text">${escape(e.text)}</span>${feedFace(victim,'victim dead')}`;
+    const text=String(e.text??''), marker=text.indexOf(' · ');
+    const from=marker>=0&&text.startsWith(killer.name,marker+3)?marker+3:0;
+    const target=victim.name??'';
+    const to=text.endsWith(target)?text.length-target.length:text.endsWith('助攻）')?text.lastIndexOf(target+'（'):-1;
+    let label=escape(text);
+    // Match each slot, not every occurrence of a name (mirror picks are common).
+    if(killer.name&&target&&text.startsWith(killer.name,from)&&to>=from+killer.name.length){
+      const name=h=>`<span class="feed-name ${h.id===world.player.id?'me':h.team===world.player.team?'ally':'enemy'}">${escape(h.name)}</span>`;
+      label=escape(text.slice(0,from))+name(killer)+escape(text.slice(from+killer.name.length,to))+name(victim)+escape(text.slice(to+target.length));
+    }
+    row.innerHTML=`${feedFace(killer,'killer')}${assistHTML}<span class="feed-ico" aria-hidden="true">${iconSVG('sword',{size:15,color:'currentColor'})}</span><span class="feed-text">${label}</span>${feedFace(victim,'victim dead')}`;
   }else{
     const obj=feedObjectiveModel(e,world.player.team);
     if(obj){
@@ -1743,11 +1753,16 @@ function updateHudCounters(match,gold){
   }
   updateHudCounters.previous={match,values:new Map(entries.map(([node,value])=>[node,String(value)]))};
 }
+function publishMatchTime(){
+  const text=fmt(world.time);
+  $('#match-time').textContent=text;
+  return text;
+}
 function updateHUD(){
   syncBattleState();
   if(!world)return;const p=world.player;
   if(!openingTips.hidden&&(world.wave>0||world.winner))dismissOpeningTips();
-  $('#match-time').textContent=fmt(world.time);
+  const matchTime=publishMatchTime();
   $('#wave-time').textContent=waveCountdown(world);$('#objective-text').textContent=objectiveText(world);syncObjectiveHints();
   updateGuideArrow();syncAimCancel();updateBuffs();
   const gold=Math.floor(p.gold).toLocaleString('en-US');
@@ -1826,6 +1841,8 @@ function updateHUD(){
   battle.dataset.playerX=p.x.toFixed(2);battle.dataset.playerY=p.y.toFixed(2);battle.dataset.playerAlive=String(p.alive);battle.dataset.matchTime=world.time.toFixed(2);battle.dataset.matchState=world.winner?'finished':world.paused?'paused':'running';battle.dataset.entityCount=String(world.entities.length);
   if(!world.winner)updateQuickBuy(); // Let the visible offer fade with the shop buttons.
   if(modalType==='shop'){
+    const clock=$('#shop-clock');
+    if(clock.textContent!==matchTime)clock.textContent=matchTime;
     if(p.items.join()!==shopInventoryKey)renderShop();
     else if(Math.floor(p.gold)!==lastShopBalance)updateShopMoney();
   }

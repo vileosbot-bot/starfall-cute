@@ -240,7 +240,11 @@
 .killfeed .feed-tower.is-dead{filter:grayscale(1) brightness(.6);opacity:.75}
 .killfeed .feed-obj-name{font-weight:800}
 .killfeed .feed-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.killfeed .feed-row.has-faces>.feed-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;clip-path:inset(50%)}
+.killfeed .feed-row.has-faces>.feed-text{white-space:normal;overflow-wrap:anywhere}
+.killfeed .feed-name{background:#281e3d;border-radius:2px}
+.killfeed .feed-name.ally{color:#89d4ff}
+.killfeed .feed-name.enemy{color:#ffa2b8}
+.killfeed .feed-name.me{color:#b9f68a}
 .killfeed .feed-row.is-out{animation:kf-out .4s ease-in forwards}
 @keyframes kf-out{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(12px)}}
 @media(prefers-reduced-motion:reduce){.killfeed .feed-row.is-out{animation:none;opacity:0}}

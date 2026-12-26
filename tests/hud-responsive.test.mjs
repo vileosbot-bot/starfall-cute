@@ -92,3 +92,35 @@ test('responsive HUD keeps key digits and controls visible without overlapping p
     }
   } finally { await browser.close(); await server.close(); }
 });
+
+test('shop clock opens at match time, follows the HUD with unchanged gold, and stops on close', async t => {
+  const { browser, skip } = await launch();
+  if (skip) { t.skip(skip); return; }
+  const server = await serveDist();
+  try {
+    const { page } = await openGame(browser, server.url, { width: 320, height: 740, query: '?renderer=2d' });
+    await startFrozen(page);
+    const result = await page.evaluate(() => {
+      const game = window.__starfall, w = game.world, get = id => document.getElementById(id);
+      const read = () => [get('match-time').textContent, get('shop-clock')?.textContent ?? null];
+      w.time = 58.999; game.hud();
+      w.time = 59.001; get('shop-bag').click(); // Open just after the second changes, before the next HUD tick.
+      const opened = read(), paused = w.paused, node = get('shop-clock'), visible = !!node?.getClientRects().length;
+      w.time = 60.125; game.hud(); // No purchase or balance change at rollover.
+      const advanced = read();
+      document.querySelector('#modal [data-close]').click();
+      w.time = 65.25; game.hud(); // Still in the 180ms close animation.
+      return { opened, paused, visible, advanced, afterClose: [get('match-time').textContent, node?.textContent ?? null] };
+    });
+    assert.deepEqual(result.opened, ['00:59', '00:59']);
+    assert.ok(result.visible);
+    assert.equal(result.paused, false);
+    assert.deepEqual(result.advanced, ['01:00', '01:00']);
+    assert.deepEqual(result.afterClose, ['01:05', '01:00']);
+    await page.waitForFunction(() => !document.getElementById('shop-clock'));
+    assert.equal(await page.evaluate(() => {
+      document.getElementById('shop-bag').click();
+      return document.getElementById('shop-clock')?.textContent;
+    }), '01:05');
+  } finally { await browser.close(); await server.close(); }
+});
