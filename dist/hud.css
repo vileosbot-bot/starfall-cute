@@ -2337,3 +2337,18 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   #modal.shop-modal .item-card small{grid-area:price}
   #modal.shop-modal .shop-inventory{margin-top:8px;padding-top:6px}
 }
+
+/* The notification expires independently of aiming. Keep its instruction on
+   screen while the skill is armed, yielding to the ordinary live toast queue. */
+#app:has(> #toast:empty) #battle:not([hidden],.is-locked) .sk-skill.aiming:not(.pressed)::before{
+  content:attr(aria-label) "：点击目标位置释放，右键取消" / "";
+  position:fixed;left:50%;bottom:max(33dvh,calc(112px + env(safe-area-inset-bottom)));
+  transform:translateX(-50%);z-index:12;pointer-events:none;
+  width:max-content;max-width:80vw;padding:6px 13px;border:1px solid #c9a8da;border-radius:9px;
+  background:#302341;color:#fff3fa;font-size:13px;font-weight:600;line-height:1.4;text-align:center;
+}
+
+.skill-cluster .sk-skill small{
+  bottom:0;padding-inline:1px;font-size:clamp(8px,calc(var(--sk) / 5.25),11px);
+  line-height:1.45;letter-spacing:0;
+}

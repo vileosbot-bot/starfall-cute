@@ -190,6 +190,7 @@ function boardFixture() {
   runInNewContext([
     section('function battleLocked(', 'function syncBattleState('),
     section('// GAP-497: orig-ref X8', "$('#overlay').addEventListener"),
+    section('function scoreboardHint(', 'function boardSlots('),
     section('function openScoreboard(', 'function showResult('),
     section("window.addEventListener('keydown',e=>{", 'const starCanvas'),
   ].join('\n'), ctx);
@@ -212,6 +213,12 @@ test('GAP-174: Tab is momentary, held scoreboard can be pinned, then keyup leave
   $('#scoreboard-pin').click();
   assert.equal(ctx.scoreboardPinned, true);
   assert.equal($('#scoreboard-pin').attrs['aria-pressed'], 'true');
+  const hint = $('#board-content .sb-hint');
+  assert.equal(hint.textContent, '点「取消固定」关闭');
+  $('#scoreboard-pin').click(); // still holding Tab: unpin without closing or remounting
+  assert.equal(ctx.modalType, 'scoreboard');
+  assert.equal(hint.textContent, '松开 Tab 关闭');
+  $('#scoreboard-pin').click();
   key('keyup', 'Tab');
   assert.equal(ctx.heldScoreboard, false);
   assert.equal(ctx.modalType, 'scoreboard');

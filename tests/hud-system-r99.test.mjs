@@ -13,6 +13,23 @@ function section(start, end) {
   return app.slice(from, to);
 }
 
+test('edge guide labels keep rounded world distance and show metres for every target kind', () => {
+  const label = {}, arrow = {classList:{toggle(){}}, style:{setProperty(){}}};
+  const ctx = {
+    world:{player:{x:10,y:20}}, settings:{objectiveHints:true}, guideWasEdge:false,
+    renderer:{worldToScreen:()=>({x:800,y:300}),width:600,height:400},
+    $: id => id === '#guide-label' ? label : arrow, objectiveTarget:() => ctx.target,
+    guideArrowModel:()=>({mode:'edge',x:0,y:0,angleDeg:0}), fitEdgeGuide(){}
+  };
+  runInNewContext(section('function updateGuideArrow(', 'function syncAimCancel('),ctx);
+  for (const [kind, name] of [['camp','野怪营地'],['home','我方守护星晶'],['core','敌方守护星晶'],
+    ['tower','中路一阶团子塔'],['lane','中路小兵队列']]) {
+    ctx.target={kind,label:name,x:13,y:24.8};
+    ctx.updateGuideArrow();
+    assert.equal(label.textContent, name + ' 6 米');
+  }
+});
+
 test('GAP-366 属性行悬停提示随装备和蓝色增益更新', () => {
   const world = new World({heroId:'mage', seed:99}), p = world.player;
   assert.match(html, /id="hero-card".*class="hc-stats".*id="stat-speed"/);

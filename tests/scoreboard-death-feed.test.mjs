@@ -151,7 +151,7 @@ test('GAP-293 实时战况刷新橙色胶囊，结算关闭倒计时', () => {
 });
 
 test('GAP-368 实时表头、职业图标与竖屏装备行', () => {
-  assert.match(board,/head=live\?.*class="sb-head".*fmt\(world.time\).*松开 Tab 关闭/);
+  assert.match(board,/head=live\?.*class="sb-head".*fmt\(world.time\).*class="sb-hint".*scoreboardHint\(pinned\)/);
   assert.match(board,/roleIcons\[h.role\][\s\S]*class="sb-rolei".*iconSVG\(roleIcon/);
   for (const pair of ["坦克:'shield'","战士:'sword'","法师:'magic'","射手:'bow'","刺客:'dagger'"])
     assert.ok(board.includes(pair));

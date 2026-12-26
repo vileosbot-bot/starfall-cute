@@ -13,6 +13,32 @@ import { ROOT, serveDist, launch, openGame, startFrozen, analyse, diffImages } f
 const BASE = path.join(ROOT, 'tests', 'visual-baseline'), UPDATE = process.env.UPDATE_VISUAL === '1';
 const VIEW = { width: 960, height: 540 };
 
+test('battle skill labels match selection for every hero and keep their movement slot', async t => {
+  const { browser, skip } = await launch(); if (!browser) return t.skip(skip);
+  const server = await serveDist();
+  try {
+    const { page, errors } = await openGame(browser, server.url, { query: '?renderer=2d' });
+    for (const [heroId, move] of [['tank',0],['fighter',1],['mage',1],['marksman',1],['assassin',0]]) {
+      await page.evaluate(() => window.__starfall.select());
+      await page.locator(`#roster [data-hero="${heroId}"]`).click();
+      const selected = await page.locator('#hero-detail [data-detail-skill]:not([data-detail-skill="passive"])')
+        .evaluateAll(buttons => buttons.map(b => b.getAttribute('aria-label')));
+      assert.equal(selected.length, 3);
+      await startFrozen(page, { heroId });
+      const buttons = page.locator('.sk-skill[data-skill]');
+      const actual = await buttons.evaluateAll(nodes => nodes.sort((a,b) => a.dataset.skill-b.dataset.skill)
+        .map(b => [b.querySelector('small').textContent, b.getAttribute('aria-label'), b.style.gridArea]));
+      for (const [slot, name] of selected.entries()) {
+        assert.equal(actual[slot][0], name, heroId);
+        assert.equal(actual[slot][1], `${name}（${'QER'[slot]}）`, heroId);
+        if (slot < 2) assert.equal(actual[slot][2], slot === move ? 'move' : 'burst', heroId);
+      }
+      await page.locator('#match-loading').waitFor({state:'hidden'});
+    }
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); await server.close(); }
+});
+
 test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death screen, 2D fallback', async t => {
   const { browser, skip } = await launch(); if (skip) { t.skip(skip); return; }
   const server = await serveDist();
@@ -140,7 +166,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.ok(sk.flash.cx < sk.heal.cx && sk.heal.cx < sk.recall.cx, 'outer arc runs left to right from flash through heal to recall');
     assert.ok(sk.flash.cy > sk.heal.cy && sk.heal.cy > sk.recall.cy, 'outer arc rises from flash through heal to recall');
     assert.ok(sk.attack.cx > sk.burst.cx && sk.attack.cy > sk.move.cy && sk.attack.cy > sk.ult.cy, 'attack is bottom right, below dash and ultimate');
-    assert.deepEqual(await page.evaluate(() => ['#flash', '#heal', '#recall', '.sk-skill[data-skill="1"]', '.sk-skill[data-skill="2"]', '.sk-skill[data-skill="0"]'].map(s => document.querySelector(s + ' small').textContent)), ['闪现', '疗伤', '回城', '位移', '大招', '爆发']);
+    assert.deepEqual(await page.evaluate(() => ['#flash', '#heal', '#recall', '.sk-skill[data-skill="1"]', '.sk-skill[data-skill="2"]', '.sk-skill[data-skill="0"]'].map(s => document.querySelector(s + ' small').textContent)), ['闪现', '疗伤', '回城', '团子冲锋', '双锤转圈圈', '奶瓶横扫']);
     const hud = await page.evaluate(() => ({ time: document.querySelector('#match-time').textContent, wave: document.querySelector('#wave-time').textContent, objective: document.querySelector('#objective').textContent, gold: document.querySelector('#gold').textContent, stats: document.querySelector('.hc-stats').textContent, hp: document.querySelector('#health-text').textContent,
       locked: [...document.querySelectorAll('.sk-skill')].map(b => [b.dataset.skill, b.classList.contains('locked'), getComputedStyle(b.querySelector('.sk-lock')).display]), border: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopColor, round: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopLeftRadius }));
     assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一阶团子塔等着');

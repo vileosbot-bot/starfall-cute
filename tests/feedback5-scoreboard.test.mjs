@@ -11,8 +11,13 @@ test('live scoreboard: five seconds of income keep both teams mounted and only c
     // Natural income starts at 10s. Exercise the pinned panel after initial purchases.
     await startFrozen(page, { heroId: 'fighter', seed: 1122, seconds: 12 });
     await page.locator('#match-loading').waitFor({ state: 'hidden' });
+    await page.keyboard.down('Tab');
+    assert.equal(await page.locator('.sb-hint').textContent(), '松开 Tab 关闭');
+    await page.keyboard.up('Tab');
+    await page.locator('#overlay').waitFor({state:'hidden'});
     await page.click('#scoreboard-button');
     await page.waitForSelector('#board-content .sb-gold-cell');
+    assert.equal(await page.locator('.sb-hint').textContent(), '点「取消固定」关闭');
     // Let the one-off comparison bar entrance finish; recurring pulses must never follow.
     await page.waitForFunction(() => document.querySelector('#board-content')
       .getAnimations({ subtree: true }).every(a => a.playState === 'finished'));

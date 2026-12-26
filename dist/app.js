@@ -797,9 +797,9 @@ function setupPlayerUI(){
   const movementSlot = skillDisplay[h.id][0][1] === '位移' ? 0 : 1;
   $$('.sk-skill[data-skill]').forEach(btn => {
     const slot = Number(btn.dataset.skill);
-    const [icon, label] = skillDisplay[h.id][slot];
+    const [icon] = skillDisplay[h.id][slot];
     const skill = h.skills[slot];
-    btn.querySelector('small').textContent = label;
+    btn.querySelector('small').textContent = skill.name;
     if (slot < 2) {
       btn.style.gridArea = slot === movementSlot ? 'move' : 'burst';
       btn.classList.toggle('sk-move', slot === movementSlot);
@@ -1611,7 +1611,7 @@ function updateGuideArrow(){
   el.style.transform=`translate(${m.x}px,${m.y}px)`;
   el.style.setProperty('--ga-angle',`${m.angleDeg}deg`);
   if(m.mode==='edge'){
-    const label=$('#guide-label'),text=`${target.label} ${Math.round(Math.hypot(target.x-world.player.x,target.y-world.player.y))}`;
+    const label=$('#guide-label'),text=`${target.label} ${Math.round(Math.hypot(target.x-world.player.x,target.y-world.player.y))} 米`;
     if(label.textContent!==text)label.textContent=text;
     fitEdgeGuide(el,m);
   }
@@ -2312,12 +2312,12 @@ function updateShopMoney(){
 }
 $('#gold-chip').addEventListener('click',openShop);$('#shop-bag').addEventListener('click',openShop);
 
-function boardHTML(live=true){
+function boardHTML(live=true,pinned=false){
   if(!world)return '';
   if(!live)return resultBoardHTML(world);
   const roleIcons={坦克:'shield',战士:'sword',法师:'magic',射手:'bow',刺客:'dagger'};
   const myTeam=world.player?.team||'blue';
-  const head=live?`<div class="sb-head"><time>${fmt(world.time)}</time><small class="sb-hint">松开 Tab 关闭</small></div>`:'';
+  const head=live?`<div class="sb-head"><time>${fmt(world.time)}</time><small class="sb-hint">${scoreboardHint(pinned)}</small></div>`:'';
   return head+['blue','red'].map(team=>{const heroes=world.entities.filter(e=>e.type==='hero'&&e.team===team);const gold=heroes.reduce((sum,h)=>sum+(h.goldEarned||h.gold),0);const towers=world.entities.filter(e=>e.type==='tower'&&e.team!==team&&!e.alive).length;
     return `<div class="team-heading ${team}"><strong>${team==='blue'?'蓝方':'红方'} · ${team===myTeam?'我方':'敌方'}　${world.score[team]}</strong><span>团队经济 ${Math.round(gold).toLocaleString()}　拆团子塔 ${towers}</span></div><table class="score-table" data-team="${team}"><thead><tr><th>萌宠</th><th>等级</th><th><span class="sb-long">击杀 / 阵亡 / 助攻</span><span class="sb-short">K/D/A</span></th><th>收尾爪</th><th>装备</th><th>经济</th></tr></thead><tbody>${heroes.map(h=>{
       const state=scoreboardRowState(h);
@@ -2332,6 +2332,9 @@ function boardHTML(live=true){
       </tr>`;
     }).join('')}</tbody></table>`;
   }).join('');
+}
+function scoreboardHint(pinned){
+  return pinned?'点「取消固定」关闭':'松开 Tab 关闭';
 }
 function boardSlots(slots,live=false){
   return slots.map(id=>{
@@ -2409,6 +2412,7 @@ function openScoreboard({pinned=false}={}){
     scoreboardPinned=!scoreboardPinned;
     syncPin();
     if(!scoreboardPinned&&!heldScoreboard)closeModal();
+    else $('#board-content .sb-hint').textContent=scoreboardHint(scoreboardPinned);
   });
   updateScoreboard();
 }
@@ -2417,7 +2421,7 @@ function updateScoreboard(){
   const board=$('#board-content');
   // Mount once per open. Keep the table, portraits, selection and scroll on live ticks.
   if(!board.firstElementChild||!refreshScoreboard(board,world,fmt(world.time),boardSlots)){
-    board.innerHTML=boardHTML();
+    board.innerHTML=boardHTML(true,scoreboardPinned);
   }
 }
 $('#scoreboard-button').addEventListener('click',()=>{if(battleLocked())return;clickSound();openScoreboard({pinned:true});});
