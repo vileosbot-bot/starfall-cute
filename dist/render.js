@@ -23,11 +23,11 @@ const PALETTE = {
   neutral: { light: '#ffe7a6', main: '#d1b36f', dark: '#716748', glow: '#ffe29d', stone: '#a2a599', trim: '#d7c494' },
 };
 const HERO_STYLE = {
-  tank: { cloth: '#7a4e30', light: '#7c8898', metal: '#d9a441', dark: '#343b46', hair: '#221c1c', skin: '#d9a67c', lacquer: '#1b181d', red: '#a8302a', steel: '#c9d2da' },
-  fighter: { cloth: '#cc3a26', light: '#7c767a', metal: '#e2a13a', dark: '#2c2729', hair: '#7a2e1c', skin: '#d99e72', redLight: '#e9613a', steel: '#c8ccd4', edge: '#ffb057', shaft: '#5a2c22' },
-  mage: { cloth: '#aa2448', light: '#f3ede0', metal: '#f0c060', dark: '#701737', hair: '#1c1a22', skin: '#f6d5c2', fur: '#faf7f0', trim: '#2f5d7c', wood: '#e2c08a', woodDeep: '#7c4a26' },
-  marksman: { cloth: '#2f6f78', light: '#e9e2cf', metal: '#c99a45', dark: '#1d4a52', hair: '#2a2a2e', hairHi: '#6a6a70', skin: '#d9a47e', cap: '#1c1b20', pheasant: '#a07242', pheasantTip: '#2a1c12', leather: '#8a6238', lacquer: '#3a2a22', bone: '#e8dcc0', silk: '#b0342a' },
-  assassin: { cloth: '#242030', light: '#ece8de', metal: '#9fc2c8', dark: '#18141f', hair: '#18161c', skin: '#e2b690', ink: '#1a1626', tube: '#5a2a1e', bronze: '#a8843c', edge: '#d8f4f2', plain: '#b8bcc4' },
+  tank:     { coat: '#faffff', accent: '#80ddff', ink: '#34517a', eye: '#1571bf' },
+  fighter:  { coat: '#ffdbb9', accent: '#ff8678', ink: '#874549', eye: '#532e39' },
+  mage:     { coat: '#fff9ec', accent: '#ff8fb5', ink: '#934469', eye: '#642c53' },
+  marksman: { coat: '#ffe458', accent: '#ff942f', ink: '#99501e', eye: '#4c3035' },
+  assassin: { coat: '#d1beff', accent: '#403659', ink: '#231e40', eye: '#472967' },
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smoothstep = (near, far, value) => {
@@ -879,159 +879,127 @@ export class Renderer {
   }
 
   _hero(c,e,moving){
-    const id=e.heroId||'fighter',s=HERO_STYLE[id]||HERO_STYLE.fighter,team=PALETTE[relativeTeam(e.team||'blue',this.paletteViewer)];
-    const face=Math.cos(e.facing||0)>=0?(this.viewSign??1):-(this.viewSign??1); c.save();c.scale(face,1);
-    const step=moving?Math.sin(this.time*11+hash(e.id))* .12:0,bulky=id==='tank'?1.2:id==='fighter'?1.12:1;
-    c.scale(bulky,1);
-    // Layered capes/robes, boots and faceted armour produce silhouettes without bitmaps.
-    polygon(c,[[-.4,-1.5],[.25,-1.5],[.55+step,-.23],[.07,-.09],[-.61-step,-.25]],s.dark);
-    polygon(c,[[-.38,-1.45],[.04,-1.37],[-.05,-.2],[-.61-step,-.25]],s.cloth);
-    polygon(c,[[-.28,-.76],[-.03,-.68],[-.03+step,-.05],[-.31+step,-.04]],'#334349');
-    polygon(c,[[.06,-.75],[.32,-.69],[.32-step,-.04],[.09-step,-.02]],'#263842');
-    ellipse(c,-.2+step,-.04,.2,.08,'#363b3c');ellipse(c,.24-step,-.02,.2,.08,'#3a4142');
-    if(id==='mage'){
-      // Outbound Han noblewoman: crimson cloak behind, moon-white Quju skirt + lotus-pink hem + indigo-teal trim + twin team ribbons
-      polygon(c,[[-.44,-1.64],[.38,-1.64],[.62+step,-.18],[.08,-.05],[-.62-step,-.20]],s.cloth);
-      polygon(c,[[-.30,-1.66],[.26,-1.65],[.46,-.16],[.08,-.03],[-.48,-.19]],s.light);
-      polygon(c,[[-.46,-.34],[.44,-.32],[.46,-.16],[.08,-.03],[-.48,-.19]],'#d79aa0');
-      line(c,[[-.48,-.18],[.08,-.04],[.46,-.16]],s.trim,.065);
-      line(c,[[-.22,-1.62],[.14,-1.28],[.34,-.28]],s.trim,.045);
-      line(c,[[-.12,-1.18],[-.22,-.42]],team.main,.055);
-      line(c,[[.14,-1.18],[.24,-.40]],team.main,.055);
-    }else{
-      polygon(c,[[-.34,-1.65],[.27,-1.67],[.42,-.83],[.12,-.65],[-.36,-.85]],s.cloth);
-      polygon(c,[[-.3,-1.56],[.04,-1.65],[.18,-1.0],[-.34,-1.08]],s.metal);
-      polygon(c,[[.04,-1.65],[.27,-1.56],[.4,-.93],[.18,-1.0]],s.light);
-      line(c,[[-.34,-.88],[.32,-.83]],'#bea666',.12);
-      polygon(c,[[-.2,-.79],[.06,-.77],[.1,-.4],[-.28,-.44]],s.cloth);
-    }
-    // Neck, head, hair and visible brow.
-    polygon(c,[[-.12,-1.9],[.14,-1.9],[.16,-1.6],[-.09,-1.6]],s.skin);
-    ellipse(c,.01,-1.97,.25,.32,s.skin);
-    polygon(c,[[-.25,-1.94],[-.26,-2.23],[-.1,-2.39],[.16,-2.36],[.3,-2.1],[.1,-2.18],[-.08,-2.13],[-.13,-1.91]],s.hair);
-    line(c,[[.1,-2.05],[.23,-2.05]],'#343b42',.025);
+    const id = Object.hasOwn(HERO_STYLE,e.heroId) ? e.heroId : 'fighter';
+    const { coat, accent, ink, eye } = HERO_STYLE[id];
+    const team = PALETTE[relativeTeam(e.team||'blue',this.paletteViewer)];
+    const face = (Math.cos(e.facing||0)>=0 ? 1 : -1)*(this.viewSign??1);
+    const step = moving ? Math.sin(this.time*11+hash(e.id))*.12 : 0;
+    const oval = (x,y,w,h,fill,stroke=ink) => ellipse(c,x,y,w,h,fill,stroke,.045);
+    const dot = (x,y,r,color) => ellipse(c,x,y,r,r,color);
+    const sides = [-1,1];
+    c.save();
+    c.scale(face,1);
+    c.lineJoin = 'round';
+
+    // Feet, romper and team scarf stay visible below the oversized head.
+    for(const side of sides) oval(side*(.25-step),-.13,.21,.13,id==='marksman'?accent:coat);
+    oval(0,-.59,id === 'fighter' ? .55 : .48,.53,accent);
+    oval(.04,-.49,.29,.29,coat,null);
+    // Keep the scarf clasp clear of the tank's shield in both directions.
+    const claspX = id === 'tank' ? -.14 : .08;
+    polygon(c,[[-.35,-.93],[.42,-.93],[claspX,-.48]],team.main,team.dark);
+    dot(claspX,-.71,.075,team.light);
+    for(const side of sides) oval(side*.46,-.62,.16,.18,coat);
+
     if(id==='tank'){
-      // Bareheaded roaring Fan Kuai: bristling upward black mane + crimson headband & tie ribbons + full beard (NO helmet/horns)
-      polygon(c,[[-.26,-2.22],[-.34,-2.52],[-.14,-2.42],[-.02,-2.66],[.10,-2.44],[.28,-2.56],[.24,-2.22]],s.hair);
-      line(c,[[-.26,-2.16],[.02,-2.21],[.26,-2.15]],s.red,.075);
-      line(c,[[-.24,-2.16],[-.40,-1.96]],s.red,.045);
-      polygon(c,[[-.20,-1.88],[.22,-1.86],[.16,-1.60],[-.14,-1.64]],s.hair);
-      // Layered Xuan-Tie lamellar pauldron
-      polygon(c,[[-.48,-1.68],[-.20,-1.70],[-.36,-1.28],[-.64,-1.26]],s.dark,s.metal,.04);
-      // Black-lacquer double-curved great shield (NO oval shield)
-      polygon(c,[[-.92,-1.64],[-.66,-1.74],[-.40,-1.60],[-.38,-.44],[-.64,-.34],[-.94,-.46]],s.lacquer,s.red,.065);
-      polygon(c,[[-.72,-1.62],[-.58,-1.62],[-.58,-.42],[-.72,-.42]],team.main);
-      ellipse(c,-.65,-1.02,.12,.14,s.metal,'#94682a',.035);
-      // Straight Han sword with bronze diamond crossguard & steel blade (NO halberd)
-      // Lower the complete sword away from the face; rotate around the existing hilt base.
-      line(c,[[.42,-1.05],[.59,-.903]],'#2c1f18',.08);
-      line(c,[[.65,-1.009],[.505,-.785]],s.metal,.075);
-      polygon(c,[[.604,-.941],[.569,-.847],[1.504,-.315],[1.634,-.321],[1.545,-.428]],s.steel,'#7c8894',.025);
-      line(c,[[.605,-.887],[1.562,-.358]],'#eef3f8',.025);
-    }else if(id==='fighter'){
-      // Cheng Yaojin: Xuan-Tie dark iron cuirass + dual 3D brass round chest mirrors + round iron helmet with cheek guards & flowing red plume + wide toothy grin & reddish-brown beard + Xuanhua double axe with blazing orange edge & red tassel (NO bareheaded topknot!)
-      // Xuan-Tie dark-iron cuirass + dual brass chest roundels (护心镜) + multi-plate war-skirt with team trim
-      polygon(c,[[-.34,-1.64],[.28,-1.65],[.38,-.94],[-.35,-.96]],s.dark,s.light,.03);
-      ellipse(c,-.12,-1.34,.11,.11,s.metal,'#ffd67a',.028);
-      ellipse(c,.13,-1.34,.11,.11,s.metal,'#ffd67a',.028);
-      polygon(c,[[-.22,-.82],[.18,-.82],[.22,-.36],[-.26,-.38]],s.cloth,team.main,.04);
-      // Wide toothy grin + reddish-brown beard & curled mustache
-      polygon(c,[[-.24,-1.93],[-.18,-1.68],[.15,-1.60],[.25,-1.83],[.02,-1.91]],s.hair);
-      line(c,[[-.15,-1.84],[.02,-1.81],[.19,-1.84]],'#3a181c',.06);
-      line(c,[[-.12,-1.84],[.16,-1.84]],'#f7f2e6',.035);
-      // Round Xuan-Tie iron helmet + brass brow band + cheek guards + flowing multi-strand crimson plume
-      polygon(c,[[-.29,-2.08],[-.26,-2.32],[-.08,-2.44],[.14,-2.42],[.29,-2.28],[.31,-2.08]],s.dark,s.light,.03);
-      line(c,[[-.29,-2.10],[.01,-2.15],[.30,-2.09]],s.metal,.065);
-      ellipse(c,.06,-2.22,.05,.05,s.metal);
-      polygon(c,[[-.30,-2.08],[-.20,-2.08],[-.23,-1.82],[-.31,-1.88]],s.dark,s.light,.022);
-      polygon(c,[[.20,-2.08],[.30,-2.08],[.29,-1.88],[.21,-1.84]],s.dark,s.light,.022);
-      // Brass top finial + flowing flexible red plume (NOT rigid balls)
-      polygon(c,[[-.05,-2.42],[.07,-2.42],[.05,-2.52],[-.03,-2.52]],s.metal);
-      line(c,[[.01,-2.52],[-.18,-2.66],[-.46,-2.54]],s.redLight,.10);
-      line(c,[[.01,-2.52],[-.24,-2.58],[-.50,-2.42]],s.cloth,.075);
-      // Xuan-Tie layered pauldron with thin brass trim
-      polygon(c,[[-.46,-1.67],[-.22,-1.65],[-.40,-1.14],[-.64,-1.20]],s.dark,s.metal,.035);
-      // Bagua Xuanhua wide double-bladed axe + blazing orange glowing edges + brass boss + red axe tassel
-      // Carry the complete axe at the right side, below the face (TU @1155517).
-      line(c,[[.78,.42],[1.06,-1.46]],s.shaft,.11);
-      polygon(c,[[.99,-1.34],[.56,-1.54],[.54,-1.06],[.94,-1.02],[1.13,-.98],[1.54,-1.08],[1.51,-1.56],[1.13,-1.36]],s.steel,'#676b76',.03);
-      line(c,[[.57,-1.51],[.54,-1.07]],s.edge,.065);
-      line(c,[[1.51,-1.54],[1.54,-1.09]],s.edge,.065);
-      ellipse(c,1.04,-1.24,.09,.09,s.metal,'#ffd67a',.025);
-      // Flowing red axe tassel hanging below axe collar
-      line(c,[[1,-.98],[.9,-.72],[.8,-.52]],s.redLight,.075);
-      line(c,[[1,-.98],[.96,-.7],[.9,-.48]],s.cloth,.055);
+      // Frost-tipped spaniel ears and a blue patch over one eye.
+      for(const side of sides){
+        c.save(); c.translate(side*.79,-1.34); c.rotate(-side*(.32+step));
+        oval(0,0,.25,.58,coat);
+        oval(0,.32,.18,.2,accent,null);
+        c.restore();
+      }
     }else if(id==='mage'){
-      // Wang Zhaojun: snow-white fur collar & hat brim + double black chignon + gold buyao + huadian + cradled pear Pipa (NO crystal staff!)
-      polygon(c,[[-.24,-2.16],[-.28,-1.84],[-.40,-1.12],[-.20,-1.24],[-.10,-1.90]],s.hair);
-      ellipse(c,-.02,-2.36,.14,.11,s.hair);ellipse(c,-.02,-2.48,.09,.08,s.hair);
-      // Snow-white fur hat brim + gold buyao hairpin & crimson huadian
-      line(c,[[-.27,-2.18],[.01,-2.28],[.27,-2.17]],s.fur,.12);
-      line(c,[[-.04,-2.40],[-.28,-2.50]],s.metal,.04);ellipse(c,-.27,-2.42,.04,.05,'#ffea98');
-      ellipse(c,.03,-2.12,.03,.04,'#c8384a');
-      // Plush snow-white fur collar around shoulders
-      ellipse(c,0,-1.64,.36,.13,s.fur,'#c9cfdd',.03);
-      // Crimson cloak sleeves & moon-white wide cuffs cradling Pipa
-      polygon(c,[[-.34,-1.60],[-.48,-1.44],[-.34,-1.12],[-.18,-1.24]],s.light,s.fur,.035);
-      polygon(c,[[.26,-1.60],[.44,-1.44],[.34,-1.10],[.14,-1.22]],s.light,s.fur,.035);
-      // Pear-shaped four-string Pipa diagonally across chest (NO staff)
-      c.save();c.translate(.08,-1.22);c.rotate(-.85);
-      ellipse(c,0,.04,.19,.24,s.wood,s.woodDeep,.04);
-      line(c,[[0,-.18],[0,-.56]],s.woodDeep,.065);
-      line(c,[[-.05,.18],[-.02,-.48]],'#ffe9b8',.016);
-      line(c,[[.00,.18],[.00,-.48]],'#ffe9b8',.016);
-      line(c,[[.05,.18],[.02,-.48]],'#ffe9b8',.016);
-      c.restore();
+      for(const side of sides){
+        c.save(); c.translate(side*.33,-2.12); c.rotate(side*.42);
+        oval(0,0,.18,.44,coat);
+        oval(0,0,.09,.32,'#ffb1be',null);
+        c.restore();
+      }
+    }else if(id==='assassin'){
+      // Bat wings frame the moon rabbit's ears.
+      for(const side of sides){
+        c.save(); c.scale(side,1);
+        polygon(c,[[.3,-.69],[.99,-1.06],[.89,-.67],[.72,-.73],[.65,-.44]],accent,ink);
+        c.translate(.41,-2.12); c.rotate(.6);
+        oval(0,0,.18,.45,accent);
+        oval(0,0,.09,.32,'#ff89b6',null);
+        c.restore();
+      }
+    }
+    oval(0,-1.47,.74,.62,coat);
+    if(id==='fighter'){
+      oval(-.68,-1.36,.13,.16,coat);
+      oval(.68,-1.36,.13,.16,coat);
+      oval(-.09,-2.04,.21,.14,'#995036');
+      dot(-.02,-2.07,.08,'#ffc370');
+    }else if(id==='tank'){
+      oval(-.24,-1.47,.24,.28,'#b9efff',null);
+      oval(.06,-1.25,.24,.17,'#e1f5ff',null);
     }else if(id==='marksman'){
-      // Li Guang: Han black-lacquer cap + dual tiger-striped pheasant feathers + frosted sideburns + asymmetric left pauldron + right-hip quiver + black-lacquer recurve horn bow (NO grass-green / bun / single white feather!)
-      // Frosted grey sideburns & short goatee
-      line(c,[[-.22,-2.04],[-.20,-1.86]],s.hairHi,.045);line(c,[[.21,-2.04],[.19,-1.86]],s.hairHi,.045);
-      polygon(c,[[-.05,-1.74],[.06,-1.74],[.01,-1.60]],s.hair);
-      // Han black-lacquer military cap + brass rivet + dual long tiger-striped pheasant feathers
-      polygon(c,[[-.25,-2.18],[-.22,-2.34],[.12,-2.36],[.26,-2.18]],s.cap,s.metal,.025);
-      polygon(c,[[-.14,-2.32],[-.10,-2.52],[.06,-2.52],[.10,-2.32]],s.cap);
-      ellipse(c,-.08,-2.36,.04,.04,s.metal);
-      line(c,[[-.08,-2.48],[-.34,-2.72],[-.58,-2.66]],s.pheasant,.065);
-      line(c,[[-.38,-2.70],[-.58,-2.66]],s.pheasantTip,.055);
-      line(c,[[.04,-2.48],[-.22,-2.80],[-.48,-2.78]],s.pheasant,.065);
-      line(c,[[-.26,-2.79],[-.48,-2.78]],s.pheasantTip,.055);
-      // Asymmetric left leather/iron lamellar pauldron & teal sleeve
-      polygon(c,[[-.44,-1.66],[-.20,-1.66],[-.34,-1.28],[-.56,-1.32]],s.leather,'#59616b',.04);
-      // Right-back hip leather quiver with white-fletched arrows
-      polygon(c,[[.18,-1.18],[.34,-1.22],[.44,-.76],[.26,-.72]],s.leather,s.metal,.03);
-      line(c,[[.22,-1.20],[.18,-1.44]],'#f4f1e8',.04);line(c,[[.30,-1.22],[.30,-1.46]],'#f4f1e8',.04);
-      // Black-lacquer recurve horn bow with ivory bone tips, vermilion silk grip & white-fletched arrow
-      c.save();c.translate(.56,-1.30);
-      c.beginPath();c.moveTo(-.02,-.84);c.quadraticCurveTo(.32,-.44,.14,0);c.quadraticCurveTo(.32,.44,-.02,.84);
-      c.strokeStyle=s.lacquer;c.lineWidth=.085;c.stroke();
-      line(c,[[-.02,-.84],[.10,-.92]],s.bone,.065);line(c,[[-.02,.84],[.10,.92]],s.bone,.065);
-      line(c,[[.14,-.14],[.14,.14]],s.silk,.09);
-      line(c,[[-.02,-.82],[-.18,0],[-.02,.82]],'#f2ead6',.025);
-      line(c,[[-.18,0],[.66,0]],'#c8a870',.038);polygon(c,[[.66,0],[.50,-.07],[.50,.07]],'#8f98a3');
-      line(c,[[-.18,0],[-.06,-.06]],'#f4f1e8',.03);line(c,[[-.18,0],[-.06,.06]],'#f4f1e8',.03);
-      c.restore();
+      oval(-.12,-2.06,.12,.21,coat);
+      oval(.07,-2.05,.11,.16,coat);
     }else{
-      // Jing Ke: bareheaded open face + topknot with white hair-tie + 4 loose locks (NO purple hood! NO black mask!) + long white-to-ink scarf + diagonal Dukang scroll tube + asymmetric cyan-steel reverse-grip main dagger & short plain-steel offhand dagger
-      // Topknot bun + white cloth hair-tie ring & trailing ribbons
-      ellipse(c,-.06,-2.38,.12,.11,s.hair);
-      line(c,[[-.16,-2.34],[.05,-2.38]],s.light,.055);
-      line(c,[[-.14,-2.34],[-.34,-2.12]],s.light,.04);
-      // Long asymmetric white-to-ink neck scarf trailing back
-      line(c,[[-.12,-1.66],[.14,-1.66]],s.light,.10);
-      polygon(c,[[-.14,-1.64],[-.46,-1.44],[-.76,-.92],[-.58,-.86],[-.30,-1.34],[-.08,-1.56]],s.light);
-      polygon(c,[[-.58,-.86],[-.76,-.92],[-.96,-.48],[-.76,-.44]],s.ink);
-      // Diagonal vermilion-brown Dukang map scroll tube with bronze caps across back
-      line(c,[[-.38,-1.56],[.30,-1.06]],s.tube,.11);
-      ellipse(c,-.38,-1.56,.06,.06,s.bronze);ellipse(c,.30,-1.06,.06,.06,s.bronze);
-      // Lean ink-purple sleeves
-      polygon(c,[[-.36,-1.58],[-.56,-1.20],[-.40,-1.12],[-.18,-1.36]],s.cloth);
-      polygon(c,[[.26,-1.58],[.46,-1.14],[.62,-1.20],[.44,-1.60]],s.cloth);
-      // Left hand: short plain-steel offhand dagger
-      line(c,[[-.54,-1.16],[-.64,-.96]],'#3e2e26',.065);
-      polygon(c,[[-.64,-.96],[-.80,-.60],[-.50,-.88]],s.plain,'#5e7a82',.02);
-      // Right hand: longer poisoned cyan-steel reverse-grip main dagger + cold-white edge
-      line(c,[[.56,-1.16],[.70,-1.36]],'#3e2e26',.075);
-      polygon(c,[[.70,-1.36],[1.06,-1.96],[.58,-1.48]],s.metal,s.edge,.028);
+      oval(0,-1.91,.71,.28,accent);
+      if(id==='mage'){
+        oval(-.42,-2.14,.22,.1,'#7ae5be');
+        dot(-.28,-2.04,.12,'#ff5077');
+        dot(-.31,-2.08,.04,'white');
+      }else{
+        dot(0,-1.93,.18,'#ff9bc4');
+        dot(.07,-1.99,.15,accent);
+      }
+    }
+    for(const side of sides){
+      oval(.05+side*.44,-1.26,.115,.067,'#ff91a1',null);
+      const x = .05+side*.26;
+      oval(x,-1.45,.085,.122,eye,null);
+      dot(x-.02,-1.49,.034,'white');
+    }
+    if(id==='marksman'){
+      oval(.09,-1.21,.22,.115,accent);
+      line(c,[[-.04,-1.22],[.2,-1.22]],ink,.034);
+    }else{
+      if(id==='tank') oval(.05,-1.32,.088,.056,ink,null);
+      line(c,[[-.04,-1.23],[.05,-1.18],[.14,-1.23]],ink,.043);
+    }
+
+    if(id==='tank'){
+      oval(.62,-.62,.54,.56,team.main);
+      line(c,[[.35,-1.04],[.51,-1.1],[.7,-1.11],[.88,-1.04]],'#c9d2da',.06);
+      oval(.62,-.62,.45,.46,'#ffe5a5');
+      const swirl = [];
+      for(let i=0;i<=36;i++){
+        const r = i*.01, a = i*.31;
+        swirl.push([.62+r*Math.cos(a),-.62+r*Math.sin(a)]);
+      }
+      line(c,swirl,'#b66539',.072);
+    }else if(id==='fighter'){
+      for(const side of sides){
+        c.save(); c.translate(side*.79,-.72); c.rotate(side*.32);
+        line(c,[[-side*.35,.24],[0,0]],'#5a2c22',.12);
+        oval(0,-.38,.1,.16,'#ffba62');
+        oval(0,.02,.23,.34,'#fff9e7');
+        line(c,[[-.19,-.23],[.19,-.23]],ink,.17);
+        line(c,[[-.19,-.23],[.19,-.23]],'#65dfdc',.1);
+        for(const y of [-.06,.06,.18]) line(c,[[-.12,y],[-.02,y]],accent,.046);
+        c.restore();
+      }
+    }else if(id==='mage'){
+      line(c,[[.56,-.2],[.83,-1.39]],ink,.115);
+      line(c,[[.56,-.2],[.83,-1.39]],'#e2c08a',.055);
+      for(let i=0;i<5;i++) oval(.83+.2*Math.sin(i*TAU/5),-1.39-.2*Math.cos(i*TAU/5),.13,.13,accent);
+      oval(.83,-1.39,.13,.13,'#fff078');
+    }else if(id==='marksman'){
+      line(c,[[.48,-.32],[.55,-.65]],ink,.19);
+      oval(.52,-.75,.34,.23,'#59dfff');
+      oval(.48,-.79,.18,.086,'#cbffff',null);
+      polygon(c,[[.76,-.77],[1.03,-.84],[1.03,-.56],[.76,-.58]],'#31addb','#c8a870');
+      oval(1.03,-.7,.08,.18,accent);
+    }else{
+      line(c,[[.45,-.47],[.68,-.74]],ink,.11);
+      polygon(c,[[.56,-.83],[1.11,-1.19],[.92,-.79],[.73,-.66]],'#a4edff','#9fc2c8');
+      line(c,[[.57,-.87],[.78,-.63]],'#ff86b5',.09);
     }
     c.restore();
   }
@@ -1527,7 +1495,7 @@ export function drawMinimap(canvas, world, renderer, markers) {
 
 export function drawHeroPortrait(canvas, heroId, team = 'blue') {
   const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
-  const def = HEROES.find(hero => hero.id === heroId), color = def?.color || '#8ed6eb';
+  const color = HERO_STYLE[heroId]?.accent || '#8ed6eb';
   c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,w,h);
   const glow = c.createRadialGradient(w*.5,h*.35,0,w*.5,h*.45,w*.85);
   glow.addColorStop(0,color+'66');glow.addColorStop(.6,'#183248');glow.addColorStop(1,'#0a1224');c.fillStyle=glow;c.fillRect(0,0,w,h);
