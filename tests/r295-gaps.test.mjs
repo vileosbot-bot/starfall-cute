@@ -55,7 +55,7 @@ test('GAP-501: every ordinary shop entrance selects the current next recommendat
   assert.match(app, /\$\('#gold-chip'\)\.addEventListener\('click',openShop\)/);
 });
 
-test('GAP-502: same paused modal confirms within 3 seconds; expiry and replacement require a fresh click', () => {
+test('GAP-502: same paused modal confirms within 5 seconds; expiry and replacement require a fresh click', () => {
   const timer = clock(), calls = [];
   let btn = element(); btn.id = 'quit-match';
   const ctx = { ...timer, $: selector => selector === '#' + btn.id ? btn : null, modalType: 'settings', pauseForModal: true, screen: 'battle', world: {},
@@ -64,11 +64,11 @@ test('GAP-502: same paused modal confirms within 3 seconds; expiry and replaceme
   runInNewContext(section(app, 'function showQuit(', 'function openHelp('), ctx);
   ctx.showQuit(); assert.equal(btn.textContent, '再点一次确认退出'); assert.ok(btn.classes.has('danger')); assert.equal(btn.id, 'confirm-quit');
   assert.equal(ctx.modalType, 'settings'); assert.equal(ctx.pauseForModal, true); assert.deepEqual(calls, []);
-  timer.advance(2999); assert.ok(btn.classes.has('danger')); timer.advance(1);
+  timer.advance(4999); assert.ok(btn.classes.has('danger')); timer.advance(1);
   assert.equal(btn.textContent, '返回标题'); assert.ok(!btn.classes.has('danger')); assert.equal(btn.id, 'quit-match');
   ctx.showQuit(); const old = btn; btn = element(); btn.id = 'quit-match'; ctx.showQuit();
   assert.deepEqual(calls, []); assert.ok(old.classes.has('danger')); assert.ok(btn.classes.has('danger'));
-  timer.advance(2999); ctx.showQuit(); assert.deepEqual(calls, ['close', 'home']); assert.equal(ctx.world, null);
+  timer.advance(4999); ctx.showQuit(); assert.deepEqual(calls, ['close', 'home']); assert.equal(ctx.world, null);
 });
 
 test('GAP-535: minimap feedback follows only the owning pointer and manual follow clears it', () => {

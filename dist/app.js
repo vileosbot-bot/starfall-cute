@@ -2123,14 +2123,14 @@ function showQuit(){
     clearTimeout(btn.quitTimer);closeModal({immediate:true});world=null;changeScreen('home');return;
   }
   clearTimeout(btn.quitTimer);
-  btn.dataset.confirmUntil=String(now+3000);
+  btn.dataset.confirmUntil=String(now+5000);
   // Keep the existing confirm-action ID, but on the same focused button.
   btn.id='confirm-quit';btn.textContent='再点一次确认退出';btn.classList.add('danger');
   btn.style.color='#ffb4a8';btn.style.borderColor='#a64b42';
   btn.quitTimer=setTimeout(()=>{
     delete btn.dataset.confirmUntil;btn.id='quit-match';btn.textContent='返回标题';btn.classList.remove('danger');
     btn.style.color='';btn.style.borderColor='';
-  },3000);
+  },5000);
 }
 
 function openHelp(tab='keys'){

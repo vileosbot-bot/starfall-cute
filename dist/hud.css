@@ -1216,12 +1216,12 @@
 .loading-role{margin-top:-.45em;position:relative;padding:.14em .36em;border-radius:2em;background:#a9cfff;color:#071326;font-style:normal;font-weight:800;text-shadow:none;box-shadow:0 0 0 1px #040817}
 .role-fighter{background:#ffb180}.role-mage{background:#b1a5ff}.role-marksman{background:#8ce6b5}.role-assassin{background:#d5a4ff}
 .loading-role::before,.loading-lane::before{content:"◆";font-size:.8em;margin-right:.23em}
-.role-tank::before{content:"⬟"}.role-fighter::before{content:"✕"}.role-mage::before{content:"★"}.role-marksman::before{content:"➤"}
+.role-tank::before{content:"●"}.role-fighter::before{content:"×"}.role-mage::before{content:"★"}.role-marksman::before{content:"→"}
 .loading-name{font-weight:800;font-size:1.35em;line-height:1.5;letter-spacing:.04em}
 .is-player .loading-name{color:#ffe6a2}
 .loading-title{color:#e4d6f6;font-size:.94em}
 .loading-lane{color:#ebdeff;margin-top:.25em;font-size:.98em}
-.lane-top::before{content:"◤"}.lane-bot::before{content:"◢"}.lane-mid::before{content:"◩"}
+.lane-top::before{content:"◤"}.lane-bot::before{content:"◢"}.lane-mid::before{content:"■"}
 .loading-vs{position:relative;isolation:isolate;color:#ffd3eb;font:italic 900 min(6.6cqw,14cqh,108px)/1 Arial,sans-serif;text-shadow:0 2px #a24b84,0 0 .45em #ff98cb88}
 .loading-vs::after{content:"";position:absolute;left:50%;top:50%;height:58cqh;width:1px;transform:translateY(-50%);background:linear-gradient(transparent,#ffcee6 31%,transparent 32% 68%,#ffcee6 69%,transparent)}
 .loading-vs::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:1.6em;height:1.6em;border:1px solid #ffd2eaaa;border-radius:50%;box-shadow:0 0 .4em #ff99cc66;transform:translate(-50%,-50%);pointer-events:none;animation:r244-vs-pulse 2.4s ease-out infinite}

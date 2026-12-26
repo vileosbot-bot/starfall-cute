@@ -1035,6 +1035,15 @@ body[data-coop-role] #selection .difficulty-row small{display:block}
   color:#ffd0de;
   text-decoration:none;
 }
+/* Reserve the eight-character confirmation label before the first tap. */
+#overlay #modal.settings-modal .modal-footer:has(.quit-link){
+  flex-wrap:wrap;
+}
+#overlay #modal.settings-modal .modal-footer .quit-link{
+  flex:none;
+  min-width:calc(10em + 2px);
+  padding-inline:1em;
+}
 #overlay #modal.settings-modal .quit-link:hover,
 #overlay #modal.settings-modal .quit-link:focus-visible{
   border-color:rgba(255,180,204,.85);
