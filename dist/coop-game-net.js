@@ -149,7 +149,7 @@ async function installFrame() {
   if (frame) return;
   frame = document.createElement('iframe');
   frame.id = 'game';
-  frame.title = mode === 'pk' ? '星陨战纪 PK 对局' : '星陨战纪正式对局';
+  frame.title = mode === 'pk' ? '星陨萌宠战纪 · 双人 PK' : '星陨萌宠战纪 · 双人同队';
   frame.allow = 'fullscreen; autoplay';
   frame.src = './index.html?coop=1';
   $('lobby').hidden = true;
@@ -426,7 +426,7 @@ function chooseSide(side) {
   if (role || submitting || closing) return;
   lobbySide = side;
   updateLobby();
-  status(side === 'host' ? '选择对局模式，为本局设置口令。' : '输入房主给出的口令即可加入。');
+  status(side === 'host' ? '一起守家还是来场 PK？选好模式，定个口令吧！' : '输入房主分享的口令，和小伙伴会合吧！');
   $('key').focus();
 }
 function enterDraft() {
@@ -436,7 +436,7 @@ function enterDraft() {
 }
 function showHostWaiting() {
   updateLobby();
-  status('房间已创建，等' + peerLabel() + '输入相同口令加入。');
+  status('房间已创建！等' + peerLabel() + '输入相同口令就能会合啦。');
 }
 async function open(side, spec, chosenMode) {
   if (role || closing || !spec || (side === 'host' && !modeOk(chosenMode))) return;
@@ -448,7 +448,7 @@ async function open(side, spec, chosenMode) {
   if (side === 'host') showHostWaiting();
   else {
     updateLobby();
-    status('正在按口令查找房间……');
+    status('正在按口令找小伙伴的房间……');
   }
   const run = ++generation;
   if (side === 'host') { match = newRoomKey(); draft = createDraft(heroIds, mode); }
@@ -488,7 +488,7 @@ function resetHostDraft() {
   stage = 'connecting';
   connectionStatus('ready');
   $('lobby').hidden = false; roomDisplay?.phase('lobby'); updateLobby();
-  status(peerLabel() + '已离开，仍可用原口令重新加入；双方重新选英雄。');
+  status(peerLabel() + '已离开，还能用原口令回来。会合后请双方重新选萌宠。');
 }
 function losePeer(explicit) {
   if (!started && !guest) {
