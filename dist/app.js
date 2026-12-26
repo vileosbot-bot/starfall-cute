@@ -1577,7 +1577,7 @@ function fitEdgeGuide(el,m){
   const box={left:Math.min(...parts.map(r=>r.left)),right:Math.max(...parts.map(r=>r.right)),
     top:Math.min(...parts.map(r=>r.top)),bottom:Math.max(...parts.map(r=>r.bottom))};
   const frame=battle.getBoundingClientRect(),gap=4;
-  const blockers=['#minimap','.mini-tools','#scorebar','#wave-time','#objective','.hud-top-right',
+  const blockers=['#minimap','.mini-tools','#scorebar','#wave-time','#objective','#tutorial','.hud-top-right',
     '#hero-card','#joystick','#skill-controls','#hud-autobuy','#quick-buy']
     .map(s=>$(s).getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
   const clear=(dx,dy)=>box.left+dx>=frame.left+gap&&box.right+dx<=frame.right-gap&&
