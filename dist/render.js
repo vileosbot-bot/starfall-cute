@@ -895,8 +895,10 @@ export class Renderer {
     for(const side of sides) oval(side*(.25-step),-.13,.21,.13,id==='marksman'?accent:coat);
     oval(0,-.59,id === 'fighter' ? .55 : .48,.53,accent);
     oval(.04,-.49,.29,.29,coat,null);
-    polygon(c,[[-.35,-.93],[.42,-.93],[.08,-.48]],team.main,team.dark);
-    dot(.08,-.71,.075,team.light);
+    // Keep the scarf clasp clear of the tank's shield in both directions.
+    const claspX = id === 'tank' ? -.14 : .08;
+    polygon(c,[[-.35,-.93],[.42,-.93],[claspX,-.48]],team.main,team.dark);
+    dot(claspX,-.71,.075,team.light);
     for(const side of sides) oval(side*.46,-.62,.16,.18,coat);
 
     if(id==='tank'){
@@ -963,7 +965,7 @@ export class Renderer {
     }
 
     if(id==='tank'){
-      oval(.62,-.62,.54,.56,accent);
+      oval(.62,-.62,.54,.56,team.main);
       line(c,[[.35,-1.04],[.51,-1.1],[.7,-1.11],[.88,-1.04]],'#c9d2da',.06);
       oval(.62,-.62,.45,.46,'#ffe5a5');
       const swirl = [];

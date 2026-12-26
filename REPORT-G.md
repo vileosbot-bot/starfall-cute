@@ -24,3 +24,11 @@ camera-shake.test.mjs 对 app.js 的 cameraShake 设置断言在改前已失败�
 - 范围说明：dist/app.js 的 makeBattleCanvas2D 使用 Renderer，对战英雄由 _hero 绘制。首行直接调用 drawHeroPortrait。应用的选角插画和 HUD 头像另用 portraits.js 的 portraitSVG、portraitURL 等路径，不能据此认定界面头像已同步。此次是单体采样，未覆盖整局实战。
 - npm run check、git diff --check 通过。复跑上方 29 文件命令，212 通过、4 失败、12 跳过。失败项与首轮结束时一致，分别为 cameraShake 设置和第 22、23、24 轮旧造型一致性断言。
 - 本机复核材料在 ~/reports/cute-G2/，含 review.png、review.cjs 和 tests.log。复现时从仓库根目录启动本地静态服务（127.0.0.1:18769），再运行 node ~/reports/cute-G2/review.cjs。
+
+## 三轮终审精修
+
+在 dist/render.js 中将坦克的领巾尖和扣子向持盾侧的反方向移动，盾沿沿用领巾的相对阵营色，保留银色高光和肉桂卷盾面。其余四位英雄的绘制参数不变。
+
+- Chromium 复查五张头像和十个 80 × 80 单体样本。坦克正向和镜像时领巾扣均完整露出，蓝方静止与红方镜像移动样本各有 20 个完全不透明的阵营主色像素。十个样本四边均透明。未覆盖整局对战。
+- npm run check、git diff --check 通过。character-attack-pose 10 项全过。复跑上方 29 个文件，212 通过、4 失败、12 跳过，与二轮一致。失败仍为 cameraShake 设置及第 22 至 24 轮旧造型断言，未改槽位外文件。
+- 样图、脚本和日志在 ~/reports/cute-G3/，复现方式同二轮，脚本改用该目录的 review.cjs。
