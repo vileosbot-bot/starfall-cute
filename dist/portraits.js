@@ -20,11 +20,10 @@ const sparkle = (x,y,r) => `<path transform="translate(${x} ${y}) scale(${r})" d
 
 function face(iris, wink=false) {
   return pair(right =>
-    oval(91,225,22,12,'#ff99ab') + oval(84,222,5,3,'white') +
-    path('M94 222L91 228M102 222L99 228','none',3,'#ff688d') +
-    (wink && right ? path('M96 206Q108 184 123 200','none',9) :
-      oval(109,198,16,22,iris,4) + oval(109,209,10,7,'#ffffff55') +
-      oval(right?115:103,189,6,6,'white') + oval(right?104:116,201,3,3,'white'))
+    oval(88,229,20,11,'#ff99ab') + oval(81,226,5,3,'white') +
+    (wink && right ? path('M92 205Q108 179 126 201','none',12) :
+      oval(109,196,19,23,iris,4) + oval(109,208,11,6,'#ffffff40') +
+      oval(right?115:103,187,8,8,'white'))
   );
 }
 
@@ -39,33 +38,33 @@ function flowerDefinition(g) {
 }
 
 function bodyTank(skin,h) {
-  return pair(() => path('M97 119C32 87 37 168 18 227C1 303 82 321 93 247Z','#ac5523') +
+  return pair(() => path('M97 119C32 87 37 168 18 227C1 303 82 321 93 247Z','#ac5523',8) +
     path('M32 243Q26 268 51 277','none',8,'#854637')) +
-    oval(160,181,107,101,skin,6) +
+    oval(160,181,107,101,skin,8) +
     path('M134 95Q119 59 158 75Q180 44 193 85','#fff') +
-    pair(() => oval(109,123,39,30,h.accent,5) + oval(109,123,29,21,h.color,4) +
-      path('M94 124L105 113M109 130L120 119','none',6,'white')) +
+    pair(() => oval(109,123,40,31,h.accent,7) + oval(109,123,29,21,h.color,4) +
+      path('M99 130L118 113','none',9,'white')) +
     path('M148 123H172','none',10) +
     oval(160,231,36,25,'white') + face('#422936') +
-    path('M139 224C136 239 156 242 160 228C164 242 184 239 181 224','none',6) +
+    path('M139 224C136 239 156 242 160 228C164 242 184 239 181 224','none',9) +
     sparkle(61,248,12) +
     `<g data-part="cinnamon-shield" transform="translate(48 75) scale(.7)">${oval(160,338,81,70,h.accent,6)}
     ${oval(160,335,69,59,h.color,4)}
-    ${path('M160 335C179 316 196 353 161 357C119 362 111 307 153 300C213 290 239 362 178 381','none',12,h.skin)}</g>` +
+    ${path('M160 335C179 316 196 353 161 357C119 362 111 307 153 300C213 290 239 362 178 381','none',15,h.skin)}</g>` +
     pair(() => oval(96,312,24,22,skin,5));
 }
 
 function bodyFighter(skin,h) {
   return pair(() => oval(49,203,25,30,skin,5)) +
-    oval(160,181,119,106,skin,6) +
-    path('M52 136Q160 89 268 136L255 116Q160 72 65 116Z',h.color,4) +
+    oval(160,181,119,106,skin,8) +
+    path('M52 136Q160 89 268 136L255 112Q160 64 65 112Z',h.color,4) +
     path('M105 103C101 64 163 76 171 66C239 76 191 124 156 114C127 104 149 79 164 94','#884735') +
     path('M122 92Q128 84 149 80','none',7,'#e7925f') +
     pair(() => path('M92 162Q104 153 117 160','none',7)) +
-    face('#542e39') + path('M138 224Q160 231 182 224C181 259 139 259 138 224Z','#ff6470') +
-    path('M152 229V236H168V229','white',2) +
+    face('#542e39') + path('M138 224Q160 231 182 224C181 259 139 259 138 224Z','#ff6470',7) +
+    path('M151 230V239H169V229','white',2) +
     path('M113 281Q160 300 207 281L198 323Q160 363 122 323Z','#fffaf2') +
-    path('M160 327C119 300 153 288 160 305C167 288 201 300 160 327Z',h.color,3) +
+    path('M160 327C119 300 153 288 160 305C167 288 201 300 160 327Z',h.color,5) +
     pair(() => `<g data-part="bottle-hammer" transform="translate(69 322) scale(.9) rotate(-19) translate(-69 -307)">
       <rect x="37" y="268" width="64" height="76" rx="17" fill="#fffbeb" stroke-width="5"/>
       ${path('M47 266Q43 253 60 249C50 218 88 218 78 249Q95 253 91 266Z',h.accent)}
@@ -81,12 +80,12 @@ function bodyMage(skin,h,g) {
   return path('M87 127C-25 119 26 42 94 68Q129 78 124 111Z',h.skin) +
     path('M183 106C198 48 276 50 246 97L222 125Z',h.skin) +
     path('M48 90Q67 77 89 94M218 86L230 78','none',12,h.color) +
-    oval(160,188,125,115,'#f12675',6) +
-    path('M59 216Q51 172 85 155Q105 120 148 146Q185 121 214 153Q264 151 261 209C253 301 76 300 59 216Z',skin) +
+    oval(160,188,125,115,'#f12675',8) +
+    path('M59 216Q51 172 85 155Q105 120 148 146Q185 121 214 153Q264 151 261 209C253 301 76 300 59 216Z',skin,7) +
     path('M124 93Q149 84 171 88','none',7,h.light) +
-    path('M101 116Q105 81 136 91Q132 115 101 116Z',h.accent,4) + flower(g,83,120,1) + face('#66355f',true) +
+    path('M101 116Q105 81 136 91Q132 115 101 116Z',h.accent,4) + flower(g,83,120,1.12) + face('#66355f',true) +
     oval(160,219,10,7,'#df5a7a',3) + oval(157,217,3,2,'white') +
-    path('M147 230Q160 247 173 230') +
+    path('M144 233Q160 253 176 233','none',8) +
     pair(() => path('M160 317Q89 257 109 336Q97 377 160 329Z',h.accent)) +
     oval(160,321,15,15,'#ffdb65',4) +
     path('M268 278L227 353','none',16) + path('M268 278L227 353','none',8,'#54dcb1') +
@@ -95,13 +94,13 @@ function bodyMage(skin,h,g) {
 }
 
 function bodyMarksman(skin,h) {
-  return oval(160,187,118,106,skin,6) +
+  return oval(160,187,118,106,skin,8) +
     path('M120 103Q76 53 142 78Q162 48 182 78Q240 53 201 105',skin) +
     path('M50 166Q130 95 272 150Q254 76 134 101Q69 108 50 166Z',h.color) +
-    path('M68 140Q166 103 280 138Q305 166 246 160Q156 133 68 156Z','#65dfff') +
+    path('M68 140Q166 103 280 138Q305 166 246 160Q156 133 68 156Z','#65dfff',7) +
     sparkle(138,120,15) + face('#462035') +
-    oval(160,239,42,22,'#e76522',5) +
-    path('M105 229C101 217 131 219 141 208Q160 193 179 208C189 219 219 217 215 229Q160 252 105 229Z',h.accent) +
+    oval(160,239,42,22,'#e76522',7) +
+    path('M105 229C101 217 131 219 141 208Q160 193 179 208C189 219 219 217 215 229Q160 252 105 229Z',h.accent,7) +
     path('M126 225L136 222','none',4,'#fffdd1') +
     oval(149,215,4,3,h.dark) + oval(171,215,4,3,h.dark) +
     `<g data-part="water-gun" transform="translate(0 -13) rotate(-9 160 332)">
@@ -119,14 +118,14 @@ function bodyAssassin(skin,h) {
   return pair(() => path('M52 145L30 75Q79 71 124 105Z',h.color) +
     path('M53 91L67 96','none',11,h.accent) + oval(32,75,12,12,h.color) +
     oval(29,72,4,3,'#9889bc')) +
-    oval(160,186,125,114,h.dark,6) +
-    path('M60 203C60 131 114 126 160 173C206 126 260 131 260 203C260 307 60 307 60 203Z',skin) +
+    oval(160,186,125,114,h.dark,8) +
+    path('M60 203C60 131 114 126 160 173C206 126 260 131 260 203C260 307 60 307 60 203Z',skin,7) +
     oval(160,220,8,6,h.accent,2) +
-    face('#371533') + pair(() => path('M87 179L114 186','none',8)) +
-    path('M140 235Q161 244 181 225') + path('M158 238L170 251L174 232Z','white',3) +
-    `<g data-part="skull-pin" transform="translate(160 115) scale(1.1)">
+    face('#371533') + pair(() => path('M84 173L118 186','none',10)) +
+    path('M138 235Q161 247 183 225','none',8) + path('M158 238L170 251L174 232Z','white',3) +
+    `<g data-part="skull-pin" transform="translate(160 115) scale(1.28)">
       ${path('M-18 16C-51 -31 48 -43 19 16L17 29H-17Z',h.accent)}
-      ${oval(-11,-12,5,3,'#ffe3f3')}${oval(-11,1,7,9,h.dark)}${oval(11,1,7,9,h.dark)}${path('M-5 28V21M5 28V21', 'none',4)}</g>` +
+      ${oval(-11,-12,5,3,'#ffe3f3')}${oval(-11,1,8,10,h.dark)}${oval(11,1,8,10,h.dark)}${path('M-5 28V21M5 28V21', 'none',4)}</g>` +
     path('M78 285L160 306L242 285L211 337L159 320L111 337Z',h.color) +
     path('M160 291L179 313L160 335L141 313Z',h.accent) +
     path('M214 333Q282 306 292 236L207 306Z','#e2ffff') +
@@ -214,7 +213,7 @@ export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
   const g=`sf-${safe(idPrefix)||'portrait'}-${id}-${++portraitSerial}`;
   const scene=SCENES[id];
   const bg=`<rect width="320" height="420" fill="url(#${g}-bg)"/>
-    <g data-part="portrait-scene" stroke-linecap="round" stroke-linejoin="round">${scene.draw(g)}</g>
+    <g data-part="portrait-scene" opacity=".68" stroke-linecap="round" stroke-linejoin="round">${scene.draw(g)}</g>
     ${full ? sparkle(42,32,17)+sparkle(273,35,11)+sparkle(269,384,14)+sparkle(49,385,9) : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-label="${h.name}" preserveAspectRatio="xMidYMid slice"><defs>
     <linearGradient id="${g}-bg" x2="0" y2="1"><stop stop-color="${scene.sky}"/><stop offset="1" stop-color="${scene.base}"/></linearGradient>
