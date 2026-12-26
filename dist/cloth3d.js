@@ -1,6 +1,6 @@
 // Position constraints for the procedural hero rigs. Reference parameters are
 // documented with character offsets from orig-ref/index.html in REPORT.md.
-import { M, clamp } from './glkit.js';
+import { M, MAT, clamp } from './glkit.js';
 import { MAP } from './sim.js';
 
 const fountains = Object.values(MAP.fountains);
@@ -344,7 +344,17 @@ export function markCloth(geo, start, rig) {
   (geo.clothRanges ??= []).push({ start, end: geo.count, rig });
 }
 
+// Bind-time RGB only. Keep the team channel and non-fabric trims intact.
+const clothTints = new Map([
+  [CAPES.tank, [.68, .91, 1]],
+  [CAPES.fighter, [1, .79, .65]],
+  [CAPES.mage, [1, .68, .83]],
+  [CAPES.marksman, [1, .93, .55]],
+  [CAPES.assassin, [.77, .63, .97]],
+]);
+
 export function clothWeights(groups, stride, primary) {
+  const tint = clothTints.get(primary);
   const rigs = [], offsets = new Map([[primary, 1]]);
   let slots = primary.points.length;
   // The first palette entry pins the collar. Attribute weights bridge the
@@ -364,6 +374,14 @@ export function clothWeights(groups, stride, primary) {
       }
       for (let v = start; v < end; v++) {
         const k = v * stride, p = geo.buf.subarray(k, k + 3);
+        // An accessory can overlap a cape range. Tint each vertex only once.
+        if (tint && !geo.clothWeights[v] && geo.buf[k + 10] === MAT.cloth) {
+          // Preserve the deep berry folds and ink-dark scarf tips.
+          const mix = geo.buf[k + 7] < .2 ? .17 : .4;
+          for (let c = 0; c < 3; c++) {
+            geo.buf[k + 6 + c] = geo.buf[k + 6 + c] * (1 - mix) + tint[c] * mix;
+          }
+        }
         let best = Infinity, along = 0;
         for (let i = 0; i < rig.points.length - 1; i++) {
           const a = rig.points[i], d = sub(rig.points[i+1], a);

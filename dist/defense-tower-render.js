@@ -70,6 +70,21 @@ export function splitTowerCrystal(data) {
   return { base: new Float32Array(base), gem: new Float32Array(gem) };
 }
 
+// Mix lavender into stone, cream into gold and a lighter tint into team accents.
+// Copy shared Blender buffers so other renderers keep their source colors.
+function towerMesh(gl, geo) {
+  const data = new Float32Array(geo instanceof Float32Array ? geo : geo.data());
+  const lavender = [.87, .82, 1], cream = [1, .91, .69];
+  const sky = [.48, .89, 1], rose = [1, .58, .78];
+  for (let i = 6; i < data.length; i += VERTEX_STRIDE) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const tint = b - r > .12 ? sky : r - g > .12 && g - b < .1 ? rose
+      : r - b > .12 ? cream : lavender;
+    for (let c = 0; c < 3; c++) data[i + c] = data[i + c] * .6 + tint[c] * .4;
+  }
+  return mesh(gl, data);
+}
+
 const originalUnit = Renderer3D.prototype._unit;
 if (typeof originalUnit !== 'function') {
   throw new Error('Renderer3D._unit is unavailable for defense tower integration');
@@ -97,10 +112,10 @@ Renderer3D.prototype._unit = function(e, st, p, T, fa, dt = 0, quality = 'high',
     const gemY = paired ? SOCKET_Y * fullScale + GEM_CLEARANCE : source.gemY;
     const peak = maxY(source.gem);
     model = {
-      base: mesh(this.gl, source.base),
+      base: towerMesh(this.gl, source.base),
       // Raise the crystal foot without lifting the original far crystal tip.
-      gem: mesh(this.gl, paired ? scaleUpper(source.gem.data(), 0, (source.gemY + peak - gemY) / peak) : source.gem),
-      ruin: mesh(this.gl, source.ruin),
+      gem: towerMesh(this.gl, paired ? scaleUpper(source.gem.data(), 0, (source.gemY + peak - gemY) / peak) : source.gem),
+      ruin: towerMesh(this.gl, source.ruin),
       gemY,
       fullScale,
     };
@@ -118,7 +133,7 @@ Renderer3D.prototype._unit = function(e, st, p, T, fa, dt = 0, quality = 'high',
     if (!replacement) {
       this._defenseTowerMeshes ??= new Map();
       const parts = splitTowerCrystal(pack[paletteTeam]);
-      replacement = { base: mesh(this.gl, parts.base), gem: mesh(this.gl, parts.gem) };
+      replacement = { base: towerMesh(this.gl, parts.base), gem: towerMesh(this.gl, parts.gem) };
       this._defenseTowerMeshes.set(paletteTeam, replacement);
     }
     const scale = model.fullScale;
@@ -129,7 +144,7 @@ Renderer3D.prototype._unit = function(e, st, p, T, fa, dt = 0, quality = 'high',
     let base = this._defenseTowerBaseMeshes.get(crownY);
     if (!base) {
       const data = assets.load('towerBase');
-      base = mesh(this.gl, paired ? scaleUpper(data, FAR_SHAFT_Y,
+      base = towerMesh(this.gl, paired ? scaleUpper(data, FAR_SHAFT_Y,
         (crownY - FAR_SHAFT_Y) / (FAR_CROWN_Y - FAR_SHAFT_Y)) : data);
       this._defenseTowerBaseMeshes.set(crownY, base);
     }
