@@ -715,419 +715,101 @@ function plate(geo, pts, thick, m) {
 }
 
 
-// ---- heroes (16-segment stylized base; hero-specific visual redesigns in r22-r24) ----
-/** Build Cheng Yaojin (fighter, orig chijin SU @1144109): Xuan-Tie dark iron cuirass + dual 3D brass round chest mirrors + crimson cape & multi-plate war-skirt + round iron helmet with cheek/neck guards & flexible multi-segment red plume + wide toothy grin & 9-tuft reddish-brown beard/mustache + 1.86m Bagua Xuanhua double-bladed axe with blazing orange edge & flexible red tassel. */
+// Plush heroes share the animation skeleton. Only the mesh extends past the
+// anatomical head spec. Tilt facial features up toward the lane camera.
+function plush(geo, color, mat = MAT.fur, line = 1, team = 0) {
+  return geo.style({ mat, line, team, ao: 1 }).color(color);
+}
+
+function plushBody(s, coat, suit, trim, feet = coat) {
+  const g = newHeroGroups(), w = s.shoulderX, r = .10 * s.limbBulk;
+  plush(g.hips, suit, MAT.cloth).sphere(w+.04,.32,w*.82,0,.74,0,14,8);
+  plush(g.torso, suit, MAT.cloth).sphere(w+.025,.43,w*.84,0,1.04,0,14,10);
+  plush(g.torso, coat).sphere(w*.74,.31,w*.43,0,1.015,w*.52);
+  plush(g.torso, trim, MAT.metal).sphere(.078,.078,.045,0,1.21,w*.89);
+  for (const side of [-1,1]) {
+    const suffix = side < 0 ? 'L' : 'R', x = side*w, leg = side*s.hipX;
+    const arm = g['arm'+suffix], fore = g['fore'+suffix], shin = g['shin'+suffix];
+    plush(arm, suit, MAT.cloth).sphere(r*1.32,.237,r*1.32,x,(s.shoulderY+s.elbowY)/2,0);
+    plush(arm, '#ffffff', MAT.cloth, 1, 1).sphere(r*1.45,.115,r*1.45,x,s.shoulderY-.07,0);
+    plush(fore, coat).sphere(r,.21,r,x,(s.elbowY+s.handY)/2,.02);
+    fore.sphere(r*1.33,r*1.35,r*1.35,x,s.handY,.04);
+    plush(fore, trim, MAT.leather).sphere(r*1.19,.055,r*1.19,x,s.handY+.115,.03);
+    plush(g['thigh'+suffix], suit, MAT.cloth).sphere(r*1.44,.25,r*1.52,leg,.59,0);
+    plush(shin, coat).sphere(r*1.21,.21,r*1.24,leg,.32,0);
+    plush(shin, feet, MAT.leather).sphere(r*1.53,.15,.225,leg,.15,.075,12,8);
+  }
+  const path = CAPES[s.id].points;
+  for (let i=0;i<3;i++) {
+    const panel = plush(g['cape'+i], suit, MAT.cloth);
+    ribbonStrip(panel,path.slice(i,i+2),s.capeW*.45,{bowZ:-.045,c0:suit,c1:trim});
+  }
+  return g;
+}
+
+function plushFace(head, s, color, iris, mat = MAT.fur) {
+  const frame = M.chain(M.translate(0,s.neckY+.22,.025),M.rotX(-.24));
+  head.at(frame);
+  plush(head,color,mat).sphere(.505,.447,.439,0,0,0,24,16);
+  for (const side of [-1,1]) {
+    const x = side*.19;
+    plush(head,iris,MAT.crystal,0).sphere(.068,.092,.04,x,.016,.399,12,8);
+    head.color('#ffffff',.38).sphere(.023,.027,.013,x-.016,.05,.434,8,5);
+    head.color('#fffdde',.22).sphere(.011,.012,.009,x+.02,-.019,.435,6,4);
+    plush(head,'#ff8997',MAT.skin,0).sphere(.076,.036,.033,side*.293,-.084,.342);
+  }
+  return frame;
+}
+
+// Each accessory retains its own solver chain even when sharing a joint.
+function streamer(geo, rig, color, width) {
+  const start = geo.count;
+  plush(geo,color,MAT.cloth);
+  ribbonStrip(geo,rig.points,width,{bowZ:.012,swallow:.08});
+  markCloth(geo,start,rig);
+}
+
 function fighter(team) {
-  const s = HERO_SPECS.fighter, g = newHeroGroups(), P = FIGHTER_PALETTE, A = FIGHTER_AXE_SPEC;
-
-  // ---- 1. Sturdy Torso & Ochre-Brown Under-Robe + Xuan-Tie Dark Iron Cuirass (NO golden saint torso!) ----
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.robeDark);
-  lathe(g.hips, [
-    [0.145, 0.132, s.hipY - 0.04],
-    [0.242, 0.202, s.hipY + 0.05],
-    [0.268, 0.228, s.waistY + 0.06],
-  ], { seg: 12, caps: true, c0: P.robeDark, c1: P.robe });
-
-  // Ochre-brown inner robe torso core (y = 0.86..1.44)
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.94 }).color(P.robe);
-  lathe(g.torso, [
-    [0.264, 0.226, 0.86],
-    [0.270, 0.240, 1.02],
-    [0.278, 0.226, 1.14],
-    [0.292, 0.204, 1.26],
-    [0.298, 0.194, 1.35],
-    [0.205, 0.155, 1.40],
-    [0.115, 0.108, 1.45],
-  ], { seg: 12, caps: true, c0: P.robeDark, c1: P.robe });
-
-  // Xuan-Tie heavy dark-iron cuirass (#2c2729 -> #7c767a, MAT.metal) over chest & upper abdomen
-  g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.96 }).color(P.ironDark);
-  lathe(g.torso, [
-    [0.280, 0.252, 1.02],
-    [0.294, 0.260, 1.07],
-    [0.298, 0.248, 1.16],
-    [0.310, 0.226, 1.27],
-    [0.312, 0.214, 1.35],
-    [0.225, 0.172, 1.395],
-  ], { seg: 12, caps: false, c0: P.ironDark, c1: P.ironLight });
-  // Layered Xuan-Tie lamellar rib plates (scallopArmor) for crisp dark-iron depth
-  scallopArmor(g.torso, {
-    yTop: 1.16, yBot: 1.03, topRx: 0.304, topRz: 0.252, botRx: 0.296, botRz: 0.262,
-    n: 10, groove: 0.008, lip: 0.009, scallop: 0.008, cTop: P.ironLight, cBot: P.ironDark,
-  });
-
-  // Dual 3D sculpted protruding brass round chest mirrors (胸前两面立体黄铜圆护, orig SU @1144109)
-  for (const side of [-1, 1]) {
-    const mirrorM = M.chain(M.translate(side * 0.128, 1.248, 0.226), M.rotY(side * 16 * DEG), M.rotX(-6 * DEG));
-    g.torso.at(M.chain(mirrorM, M.rotX(90 * DEG)));
-    // Raised convex brass dome (protruding +0.044 forward in mirror local +Y)
-    g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-    lathe(g.torso, [
-      [0.104, 0.000],
-      [0.098, 0.018],
-      [0.074, 0.033],
-      [0.036, 0.042],
-      [0.008, 0.046],
-    ], { seg: 12, caps: true, c0: P.brassDark, c1: P.brass });
-    // Sculpted raised brass bezel ring around each mirror rim
-    g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brassHi);
-    lathe(g.torso, [
-      [0.092, 0.006],
-      [0.108, 0.014],
-      [0.110, 0.024],
-      [0.096, 0.028],
-    ], { seg: 12, caps: false, c0: P.brass, c1: P.brassHi });
-    // Central domed stud
-    g.torso.at(mirrorM).style({ mat: MAT.metal, team: 0, line: 0, ao: 1.0 }).color(P.brassHi)
-      .sphere(0.026, 0.026, 0.018, 0, 0, 0.044, 6, 4);
-    g.torso.at(null);
+  const s = HERO_SPECS.fighter, A = FIGHTER_AXE_SPEC;
+  const skin = '#ffcea4', coral = '#ff7663', gold = '#ffbc40';
+  const g = plushBody(s,skin,coral,gold,'#fff2ce');
+  plushFace(g.head,s,skin,'#542e39',MAT.skin);
+  for (const side of [-1,1]) {
+    plush(g.head,skin,MAT.skin).sphere(.096,.12,.092,side*.479,-.05,0);
+    g.head.color('#ffac8b').sphere(.05,.067,.041,side*.502,-.05,.064);
   }
+  // Mint pacifier, little button nose and a curled forelock.
+  plush(g.head,skin,MAT.skin,0).sphere(.042,.03,.032,0,-.032,.437);
+  plush(g.head,'#57dcca',MAT.leather).sphere(.126,.084,.037,0,-.136,.427);
+  g.head.color('#fff6db').sphere(.054,.055,.044,0,-.13,.465);
+  torusBand(g.head,.055,.055,.015,{m:M.chain(g.head.m,M.translate(0,-.19,.487),M.rotX(Math.PI/2)),c0:gold,c1:coral});
+  plush(g.head,'#884735');
+  tube(g.head,[[-.13,.38,.14],[-.045,.423,.19],[.06,.38,.25],[.085,.304,.325],[.024,.28,.351],[-.008,.31,.33]],
+    [.04,.061,.056,.042,.023,.006]);
+  g.head.at(null);
+  streamer(g.hips,attachment('hips',[[0,.90,.215],[0,.70,.245],[0,.50,.252],[0,.34,.25]],8,.86,10,50,.8),'#fff6dd',.132);
+  streamer(g.hips,attachment('hips',[[0,.90,-.205],[0,.68,-.242],[0,.46,-.255],[0,.30,-.255]],6,.88,10,60,1),gold,.14);
+  streamer(g.hips,attachment('hips',[[.24,.94,.11],[.295,.74,.12],[.31,.54,.1],[.30,.36,.09]],6,.88,10,60,1),'#57dcca',.046);
 
-  // Heavy dark leather waist belt + beveled brass beast-face waist plaque (orig SU @1144109)
-  g.hips.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.96 }).color(P.leather);
-  lathe(g.hips, [
-    [0.278, 0.244, 0.895],
-    [0.292, 0.258, 0.920],
-    [0.292, 0.258, 1.005],
-    [0.276, 0.244, 1.022],
-  ], { seg: 12, caps: true, c0: P.leatherDark, c1: P.leather });
-  const buckleM = M.chain(M.translate(0, 1.04, 0.262), M.rotX(6 * DEG));
-  g.torso.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-  extrude(g.torso, [
-    [-0.098, 0.072], [0, 0.096], [0.098, 0.072], [0.112, 0],
-    [0.068, -0.082], [0, -0.105], [-0.068, -0.082], [-0.112, 0],
-  ], 0.038, { bevel: 0.014, m: buckleM });
-  g.torso.at(buckleM).style({ mat: MAT.metal, team: 0, line: 0, ao: 1.0 }).color(P.brassDark)
-    .box(0.064, 0.022, 0.018, -0.044, 0.028, 0.022)
-    .box(0.064, 0.022, 0.018, 0.044, 0.028, 0.022)
-    .sphere(0.024, 0.038, 0.018, 0, -0.008, 0.024, 6, 4)
-    .sphere(0.016, 0.022, 0.012, -0.044, -0.054, 0.020, 5, 3)
-    .sphere(0.016, 0.022, 0.012, 0.044, -0.054, 0.020, 5, 3).at(null);
-
-  // ---- 2. Multi-Plate War Skirt (多片战裙: layered Xuan-Tie side tassets + swallowtail crimson front/back panels with team:1 trim + right-hip crimson sash) ----
-  // Left & right multi-lamellar Xuan-Tie iron hip tassets (2 overlapping tiers + brass bottom piping)
-  for (const side of [-1, 1]) {
-    const aMid = side > 0 ? 0 : Math.PI;
-    g.hips.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.94 });
-    scallopArmor(g.hips, {
-      yTop: 0.92, yBot: 0.77, topRx: 0.278, topRz: 0.232, botRx: 0.305, botRz: 0.252,
-      n: 4, a0: aMid - 64 * DEG, a1: aMid + 64 * DEG, groove: 0.009, lip: 0.010, scallop: 0.014,
-      cTop: P.ironLight, cBot: P.ironDark, doubleSided: true,
-    });
-    scallopArmor(g.hips, {
-      yTop: 0.79, yBot: 0.64, topRx: 0.296, topRz: 0.246, botRx: 0.326, botRz: 0.268,
-      n: 4, a0: aMid - 62 * DEG, a1: aMid + 62 * DEG, groove: 0.009, lip: 0.010, scallop: 0.015,
-      cTop: P.ironLight, cBot: P.ironDark, doubleSided: true,
-    });
-    // Brass lower edge trim along each side tasset
-    g.hips.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-    const rimPts = [];
-    for (let k = -3; k <= 3; k++) {
-      const a = aMid + (k / 3) * 60 * DEG;
-      rimPts.push([Math.cos(a) * 0.328, 0.642, Math.sin(a) * 0.270]);
-    }
-    tube(g.hips, rimPts, 0.013, { seg: 5, caps: true, c0: P.brassDark, c1: P.brass });
+  // The long handle keeps the animated tassel at the base of the bottle.
+  for (const side of [-1,1]) {
+    const hammer = side < 0 ? g.weaponL : g.weaponR;
+    const y = side < 0 ? .49 : A.headY;
+    const grip = M.translate(side*s.shoulderX,s.handY,.04);
+    hammer.at(grip);
+    plush(hammer,gold,MAT.leather);
+    tube(hammer,[[0,-.19,0],[0,y,0]],.049);
+    hammer.color(coral).sphere(.08,.08,.08,0,-.19,0);
+    hammer.at(M.chain(grip,M.translate(0,y,0),M.rotZ(-side*Math.PI/2)));
+    plush(hammer,'#fffbeb',MAT.crystal);
+    lathe(hammer,[[.14,-.31],[.192,-.26],[.192,.105],[.14,.17]],{seg:16,caps:true});
+    plush(hammer,'#48d5cf',MAT.leather).sphere(.201,.068,.201,0,.177,0);
+    plush(hammer,'#ffa06b',MAT.skin);
+    lathe(hammer,[[.137,.21],[.115,.269],[.059,.306],[.049,.39],[.018,.404]],{seg:12,caps:true});
+    for (let i=0;i<4;i++) hammer.color(coral).box(i%2?.062:.115,.018,.012,0,-.195+i*.076,.192);
+    hammer.at(null);
   }
-  // Front & back swallowtail crimson war-skirt panels (tab & tail) with localized team:1 trim backing
-  const tabStart = g.hips.count;
-  const frontTabPts = [[0, 0.90, 0.215], [0, 0.70, 0.245], [0, 0.50, 0.252], [0, 0.34, 0.250]];
-  g.hips.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-  ribbonStrip(g.hips, frontTabPts.map(p => [p[0], p[1], p[2] - 0.008]), [0.168, 0.160, 0.150, 0.140], { thick: 0.013, bowZ: 0.032, swallow: 0.12 });
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.98 });
-  ribbonStrip(g.hips, frontTabPts, [0.142, 0.134, 0.124, 0.115], { thick: 0.013, bowZ: 0.035, swallow: 0.095, c0: P.red, c1: P.redDark });
-  markCloth(g.hips, tabStart, attachment('hips', frontTabPts, 8,.86,10,50,.8));
-  const tailStart = g.hips.count;
-  const backTailPts = [[0, 0.90, -0.205], [0, 0.68, -0.242], [0, 0.46, -0.255], [0, 0.30, -0.255]];
-  g.hips.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-  ribbonStrip(g.hips, backTailPts.map(p => [p[0], p[1], p[2] + 0.008]), [0.194, 0.184, 0.172, 0.162], { thick: 0.014, bowZ: -0.032, swallow: 0.13 });
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 });
-  ribbonStrip(g.hips, backTailPts, [0.168, 0.158, 0.146, 0.138], { thick: 0.014, bowZ: -0.035, swallow: 0.105, c0: P.red, c1: P.redDark });
-  markCloth(g.hips, tailStart, attachment('hips', backTailPts, 6,.88,10,60,1));
-  // Right-hip crimson sash knot & pointed trailing ribbon (orig SU sash)
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.redLight)
-    .sphere(0.056, 0.048, 0.050, 0.245, 0.955, 0.115, 7, 5);
-  g.hips.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.98 });
-  const sashStart = g.hips.count;
-  const sashPoints = [[0.24, 0.94, 0.11], [0.295, 0.74, 0.12], [0.31, 0.54, 0.10], [0.30, 0.36, 0.09]];
-  ribbonStrip(g.hips, sashPoints, [0.052, 0.064, 0.072, 0.030], { thick: 0.012, bowZ: 0.016, c0: P.red, c1: P.redDark });
-  markCloth(g.hips, sashStart, attachment('hips', sashPoints, 6,.88,10,60,1));
-  // ---- 3. Arms, Layered Xuan-Tie Iron Pauldrons, Crimson Sleeves with team:1 Band & Iron Vambraces ----
-  for (const side of [-1, 1]) {
-    const arm = side < 0 ? g.armL : g.armR;
-    const fore = side < 0 ? g.foreL : g.foreR;
-    const ax = side * s.shoulderX;
-    const aMid = side > 0 ? 0 : Math.PI;
-    // Crimson cloth upper sleeve
-    arm.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.95 }).color(P.red);
-    lathe(arm, [
-      [0.096, s.elbowY - 0.02],
-      [0.108, (s.elbowY + s.shoulderY) * 0.5],
-      [0.116, s.shoulderY + 0.04],
-    ], { seg: 8, x: ax, caps: true, c0: P.redDark, c1: P.red });
-    // Localized team:1 upper-arm war band
-    arm.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-    lathe(arm, [
-      [0.106, s.elbowY + 0.07],
-      [0.115, s.elbowY + 0.09],
-      [0.115, s.elbowY + 0.13],
-      [0.108, s.elbowY + 0.145],
-    ], { seg: 8, x: ax, caps: false });
-    // Dual-tier layered Xuan-Tie iron pauldrons + thin brass lower rim (NOT bright gold!)
-    arm.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.98 });
-    scallopArmor(arm, {
-      yTop: s.shoulderY + 0.11, yBot: s.shoulderY - 0.02, topRx: 0.135, topRz: 0.155, botRx: 0.195, botRz: 0.195,
-      n: 4, a0: aMid - 108 * DEG, a1: aMid + 108 * DEG, cx: ax - side * 0.015, groove: 0.008, lip: 0.012, scallop: 0.010,
-      cTop: P.ironLight, cBot: P.ironDark, doubleSided: true,
-    });
-    scallopArmor(arm, {
-      yTop: s.shoulderY + 0.01, yBot: s.shoulderY - 0.12, topRx: 0.155, topRz: 0.165, botRx: 0.188, botRz: 0.182,
-      n: 4, a0: aMid - 96 * DEG, a1: aMid + 96 * DEG, cx: ax, groove: 0.008, lip: 0.011, scallop: 0.012,
-      cTop: P.ironLight, cBot: P.ironDark, doubleSided: true,
-    });
-    // Thin brass pauldron rim accent
-    arm.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-    const pRim = [];
-    for (let k = -3; k <= 3; k++) {
-      const a = aMid + (k / 3) * 90 * DEG;
-      pRim.push([ax + Math.cos(a) * 0.190, s.shoulderY - 0.118, Math.sin(a) * 0.184]);
-    }
-    tube(arm, pRim, 0.012, { seg: 4, caps: true, c0: P.brassDark, c1: P.brass });
-
-    // Forearm crimson elbow + Xuan-Tie iron bracer + brass wrist/upper cuffs + sturdy skin fist
-    fore.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.95 }).color(P.redDark)
-      .sphere(0.098, 0.095, 0.098, ax, s.elbowY, 0, 8, 5);
-    lathe(fore, [[0.094, s.handY + 0.17], [0.098, s.elbowY]], { seg: 8, x: ax, caps: false, c0: P.redDark, c1: P.red });
-    fore.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.98 }).color(P.ironDark);
-    lathe(fore, [
-      [0.084, s.handY + 0.01],
-      [0.100, s.handY + 0.05],
-      [0.108, s.handY + 0.20],
-      [0.092, s.handY + 0.22],
-    ], { seg: 8, x: ax, caps: true, c0: P.ironDark, c1: P.ironLight });
-    fore.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-    for (const cy of [s.handY + 0.04, s.handY + 0.185]) {
-      lathe(fore, [[0.104, cy], [0.114, cy + 0.014], [0.106, cy + 0.028]], { seg: 8, x: ax, caps: false, c0: P.brassDark, c1: P.brass });
-    }
-    fore.style({ mat: MAT.skin, team: 0, line: 1, ao: 0.96 }).color(P.skin)
-      .sphere(0.076, 0.080, 0.078, ax, s.handY - 0.015, 0.025, 8, 5);
-  }
-
-  // ---- 4. Sturdy Legs, Ochre Trousers, Leather War Boots (minY=0.0000), Xuan-Tie Greaves & Brass Knee Guards ----
-  for (const side of [-1, 1]) {
-    const thigh = side < 0 ? g.thighL : g.thighR;
-    const shin = side < 0 ? g.shinL : g.shinR;
-    const lx = side * s.hipX;
-    thigh.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.92 }).color(P.robeDark);
-    lathe(thigh, [
-      [0.116, s.kneeY - 0.02],
-      [0.138, (s.kneeY + s.hipY) * 0.5],
-      [0.152, s.hipY + 0.04],
-    ], { seg: 8, x: lx, caps: true, c0: P.robeDark, c1: P.robe });
-    // Leather boot shaft & grounded sole (y=0.0000)
-    shin.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.92 }).color(P.leatherDark);
-    lathe(shin, [
-      [0.096, 0.08],
-      [0.108, 0.24],
-      [0.130, s.kneeY + 0.01],
-    ], { seg: 8, x: lx, caps: false, c0: P.leatherDark, c1: P.leather });
-    shin.at(M.pivot([lx,0,0],M.rotY((side*17)*DEG)));
-    bevel(shin, 0.21, 0.105, 0.30, 0.025, lx, 0, 0.055);
-    shin.at(null);
-    // Xuan-Tie curved front shin greave + brass knee dome & rim
-    shin.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.98 }).color(P.ironDark);
-    lathe(shin, [
-      [0.112, 0.16],
-      [0.128, 0.30],
-      [0.142, s.kneeY + 0.02],
-    ], { seg: 8, x: lx, a0: 32 * DEG, a1: 148 * DEG, caps: false, c0: P.ironDark, c1: P.ironLight });
-    shin.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-    lathe(shin, [
-      [0.132, s.kneeY - 0.01],
-      [0.144, s.kneeY + 0.008],
-      [0.132, s.kneeY + 0.026],
-    ], { seg: 8, x: lx, caps: false, c0: P.brassDark, c1: P.brass });
-    shin.sphere(0.044, 0.048, 0.030, lx, s.kneeY + 0.02, 0.136, 6, 4);
-  }
-
-  // ---- 5. Crimson Mantle Collar + 3-Segment Flowing Crimson Cape (with team:1 lower hem band) ----
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 }).color(P.redDark);
-  lathe(g.torso, [
-    [0.305, 0.218, 1.335],
-    [0.272, 0.202, 1.375],
-    [0.192, 0.162, 1.425],
-    [0.142, 0.136, 1.468],
-  ], { seg: 12, caps: false, c0: P.redDark, c1: P.red });
-  // Crimson folded neck collar + front tie knot & twin front chest cords
-  const colPts = [];
-  for (let i = 0; i <= 12; i++) {
-    const a = (i / 12) * TAU;
-    colPts.push([Math.cos(a) * 0.148, 1.462 + Math.sin(a) * 0.022, Math.sin(a) * 0.140 + 0.010]);
-  }
-  g.torso.style({ mat: MAT.cloth, team: 0, line: 1, ao: 1.0 }).color(P.redLight);
-  tube(g.torso, colPts, 0.042, { seg: 6, caps: false, c0: P.redLight, c1: P.red });
-  g.torso.sphere(0.046, 0.038, 0.034, 0, 1.42, 0.165, 6, 4);
-  for (const side of [-1, 1]) {
-    tube(g.torso, [
-      [side * 0.02, 1.415, 0.172],
-      [side * 0.072, 1.335, 0.198],
-      [side * 0.082, 1.265, 0.205],
-    ], [0.024, 0.026, 0.010], { seg: 4, caps: true, c0: P.redLight, c1: P.red });
-  }
-  // 3-segment sculpted billowing crimson cape across cape0 / cape1 / cape2
-  const capeSegs = [
-    { geo: g.cape0, pts: [[0, 1.39, -0.18], [0, 1.16, -0.29], [0, 1.04, -0.33]], w: [0.26, 0.31, 0.33], hem: false },
-    { geo: g.cape1, pts: [[0, 1.04, -0.33], [0, 0.86, -0.37], [0, 0.72, -0.39]], w: [0.33, 0.36, 0.37], hem: false },
-    { geo: g.cape2, pts: [[0, 0.72, -0.39], [0, 0.54, -0.40], [0, 0.42, -0.40]], w: [0.37, 0.38, 0.39], hem: true },
-  ];
-  for (const seg of capeSegs) {
-    if (!seg.hem) {
-      seg.geo.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 });
-      ribbonStrip(seg.geo, seg.pts, seg.w, { thick: 0.020, bowZ: -0.075, c0: P.red, c1: P.redDark });
-    } else {
-      seg.geo.style({ mat: MAT.cloth, team: 0, line: 1, ao: 0.96 });
-      ribbonStrip(seg.geo, seg.pts.slice(0, 2), seg.w.slice(0, 2), { thick: 0.020, bowZ: -0.075, c0: P.red, c1: P.redDark });
-      // Team-tinted lower cape border band (orig SU @1151680)
-      seg.geo.style({ mat: MAT.cloth, team: 1.0, line: 1, ao: 1.0 }).color('#ffffff');
-      ribbonStrip(seg.geo, seg.pts.slice(1), seg.w.slice(1), { thick: 0.021, bowZ: -0.075 });
-    }
-  }
-
-  // ---- 6. Expressive Wide Toothy-Grin Face + 9-Tuft Reddish-Brown Beard & Curled Mustache + Round Iron Helmet (Cheek/Neck Guards) + Flexible Red Plume ----
-  buildHead(g.head, s, {
-    skin: P.skin, cheek: '#d67e62',
-    mouthW: 1.75, smile: 1.0, open: 0.85,
-    noseScale: 1.28, browTilt: 5 * DEG, browThick: s.headRx * 0.115,
-    eyeW: s.headRx * 0.26, eyeH: s.headH * 0.088,
-    iris: '#3a2412', brow: P.beard, lip: '#7c3426',
-  });
-  // 9 distinct reddish-brown beard tufts wrapping jaw beneath grinning mouth (orig Bx tufts:9 @1152500; NO single brown ellipsoid!)
-  g.head.style({ mat: MAT.fur, team: 0, line: 0.85, ao: 0.96 }).color(P.beard);
-  for (let i = 0; i < 9; i++) {
-    const f = (i / 8) * 2 - 1; // -1..+1 cheek-to-cheek
-    const ang = f * 1.24;
-    const bx = Math.sin(ang) * (s.headRx * 0.92);
-    const bz = Math.cos(ang) * (s.headRz * 0.95);
-    const len = 0.145 * (1 - 0.24 * Math.abs(f));
-    const spread = 0.045 * Math.sin(ang);
-    const startY = s.headBaseY + 0.095 + Math.abs(f) * 0.045;
-    tube(g.head, [
-      [bx, startY, bz - 0.01],
-      [bx + spread * 0.65, startY - len * 0.45, bz + 0.038],
-      [bx + spread * 1.15, startY - len, bz + 0.015],
-    ], [0.044, 0.036, 0.012], { seg: 5, caps: true, c0: P.beard, c1: P.beardHi });
-  }
-  // Twin upturned curled reddish-brown handlebar mustache tufts framing the wide grin
-  for (const side of [-1, 1]) {
-    tube(g.head, [
-      [side * 0.022, s.headBaseY + s.headH * 0.31, s.headRz * 0.94],
-      [side * 0.095, s.headBaseY + s.headH * 0.30, s.headRz * 0.96],
-      [side * 0.165, s.headBaseY + s.headH * 0.28, s.headRz * 0.86],
-      [side * 0.205, s.headBaseY + s.headH * 0.34, s.headRz * 0.76],
-    ], [0.020, 0.024, 0.020, 0.008], { seg: 5, caps: true, c0: P.beard, c1: P.beardHi });
-  }
-
-  // Round Xuan-Tie Iron Helmet dome + brass brow band + frontal boss + top finial socket
-  const hy = s.headBaseY;
-  g.head.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.98 }).color(P.ironDark);
-  lathe(g.head, [
-    [s.headRx + 0.046, s.headRz + 0.044, hy + s.headH * 0.61],
-    [s.headRx + 0.034, s.headRz + 0.036, hy + s.headH * 0.72],
-    [s.headRx + 0.028, s.headRz + 0.030, hy + s.headH * 0.85],
-    [s.headRx * 0.78,  s.headRz * 0.80,  hy + s.headH * 0.97],
-    [0.128,            0.132,            hy + s.headH + 0.030],
-    [0.050,            0.050,            hy + s.headH + 0.056],
-  ], { seg: 14, z: -0.012, caps: true, c0: P.ironDark, c1: P.ironLight });
-  // Brass brow rim + frontal round boss + top finial tube
-  g.head.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-  lathe(g.head, [
-    [s.headRx + 0.040, s.headRz + 0.040, hy + s.headH * 0.635],
-    [s.headRx + 0.052, s.headRz + 0.052, hy + s.headH * 0.670],
-    [s.headRx + 0.038, s.headRz + 0.038, hy + s.headH * 0.705],
-  ], { seg: 14, z: -0.010, caps: false, c0: P.brassDark, c1: P.brass });
-  g.head.sphere(0.042, 0.042, 0.022, 0, hy + s.headH * 0.77, s.headRz + 0.042, 7, 5);
-  lathe(g.head, [
-    [0.056, hy + s.headH + 0.045],
-    [0.042, hy + s.headH + 0.072],
-    [0.030, hy + s.headH + 0.092],
-  ], { seg: 8, z: -0.015, caps: true, c0: P.brassDark, c1: P.brassHi });
-
-  // Dual sculpted iron cheek guards (双侧护颊板) + rear iron neck guard (脑后护颈板)
-  g.head.style({ mat: MAT.metal, team: 0, line: 1, ao: 0.96 }).color(P.ironDark);
-  for (const side of [-1, 1]) {
-    const cheekM = M.chain(
-      M.translate(side * (s.headRx + 0.036), hy + s.headH * 0.50, -0.022),
-      M.rotY(side * 96 * DEG),
-      M.rotX(-22 * DEG),
-    );
-    extrude(g.head, [
-      [-0.096, 0.088], [0.096, 0.088], [0.106, -0.028],
-      [0.040, -0.128], [-0.058, -0.108], [-0.106, -0.012],
-    ], 0.022, { bevel: 0.008, m: cheekM });
-  }
-  const neckGuardM = M.chain(
-    M.translate(0, hy + s.headH * 0.44, -(s.headRz + 0.044)),
-    M.rotY(180 * DEG),
-    M.rotX(-22 * DEG),
-  );
-  extrude(g.head, [
-    [-0.145, 0.098], [0.145, 0.098], [0.165, -0.028],
-    [0.080, -0.112], [-0.080, -0.112], [-0.165, -0.028],
-  ], 0.022, { bevel: 0.008, m: neckGuardM });
-
-  // Compact plume socket collar in g.head (ZERO rigid red balls — flexible multi-segment red plume is built in extras.plume0/1/2!)
-  g.head.style({ mat: MAT.fur, team: 0, line: 1, ao: 1.0 }).color(P.redLight);
-  lathe(g.head, [
-    [0.032, A.plumePivot[1] - 0.01],
-    [0.046, A.plumePivot[1] + 0.025],
-    [0.038, A.plumePivot[1] + 0.052],
-  ], { seg: 8, z: A.plumePivot[2], caps: true, c0: P.red, c1: P.redLight });
-
-  // ---- 7. 1.86m Bagua Xuanhua Wide Double-Bladed Axe (g.weaponR aligned along local +Y: butt -0.52 .. head +1.00 .. tip +1.34) ----
-  const wm = M.translate(s.shoulderX, s.handY, 0.04);
-  g.weaponR.at(wm);
-  // Deep brown wooden shaft (-0.48 .. +0.84) + dark leather grip wrap (-0.36 .. +0.12)
-  g.weaponR.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.96 }).color(P.shaft);
-  tube(g.weaponR, [[0, A.buttY + 0.05, 0], [0, 0.25, 0], [0, 0.84, 0]], [0.027, 0.029, 0.031], { seg: 6, caps: true, c0: P.shaft, c1: P.shaftHi });
-  g.weaponR.style({ mat: MAT.leather, team: 0, line: 1, ao: 0.94 }).color(P.leatherDark);
-  tube(g.weaponR, [[0, -0.36, 0], [0, 0.12, 0]], [0.033, 0.034], { seg: 6, caps: false, c0: P.leatherDark, c1: P.leather });
-  // Brass pommel butt cap (-0.52 .. -0.44) & brass axe-head mounting collar (+0.78 .. +1.14)
-  g.weaponR.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.brass);
-  lathe(g.weaponR, [[0.008, A.buttY], [0.040, A.buttY + 0.04], [0.034, A.buttY + 0.09]], { seg: 6, caps: true, c0: P.brassDark, c1: P.brass });
-  lathe(g.weaponR, [[0.036, 0.78], [0.052, 0.82], [0.052, 1.12], [0.036, 1.15]], { seg: 6, caps: true, c0: P.brassDark, c1: P.brass });
-  // Steel top spear tip (+1.14 .. +1.34 -> total axe length = 1.34 - (-0.52) = 1.86!)
-  g.weaponR.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.steel);
-  lathe(g.weaponR, [[0.024, 1.14], [0.036, 1.19], [0.004, A.tipY]], { seg: 4, scaleZ: 0.45, caps: true, c0: P.steelDark, c1: P.steel });
-  // Wide beveled double-sided Xuanhua crescent axe blades (steelDark -> steel)
-  const hY = A.headY; // 1.00 -> blade spans 0.64..1.31, width ±0.48
-  for (const side of [-1, 1]) {
-    const cuttingEdge = [[.37,-.34],[.46,-.25],[.505,-.12],[.51,.025],[.47,.17],[.36,.30]];
-    const outline = [[.04,-.14],[.19,-.14],[.28,-.22],...cuttingEdge,[.25,.19],[.16,.13],[.04,.12]];
-    g.weaponR.style({ mat: MAT.metal, team: 0, line: 1, ao: 1.0 }).color(P.steel);
-    extrude(g.weaponR, outline.map(([x,y])=>[side*x,hY+y]), .056, { bevel: .016, m: wm });
-    // Recessed-looking steel cheeks, leaving a continuous silver cutting bevel.
-    for(const face of [-1,1]) {
-      g.weaponR.at(wm).color(P.steelDark);
-      fieldFacet(g.weaponR,P.ironDark,P.steelDark,[side*.28,hY,.029*face],
-        [.163*face,0,0],[side*.066,.21,0],[side*.04,0,.023*face]);
-    }
-    // Blazing orange glowing cutting edge (#ffb057, glow:0.14, MAT.crystal, line:0) along outer crescent
-    g.weaponR.at(wm).style({ mat: MAT.crystal, team: 0, line: 0, ao: 1.0 }).color(P.edge, 0.14);
-    tube(g.weaponR, cuttingEdge.map(([x,y])=>[side*x,hY+y,0]), [.008,.016,.018,.018,.015,.008],
-      { seg: 4, c0: P.edge, c1: P.edgeHi });
-  }
-  // Bagua brass medallion & 6 radial trigrams on both faces of the axe head (orig SU @1155050)
-  for (const face of [-1, 1]) {
-    g.weaponR.at(wm).style({ mat: MAT.metal, team: 0, line: 0, ao: 1.0 }).color(P.brassHi)
-      .sphere(0.052, 0.052, 0.016, 0, hY, face * 0.034, 7, 4);
-    g.weaponR.style({ mat: MAT.metal, team: 0, line: 0, ao: 1.0 }).color(P.brass);
-    for (let k = 0; k < 6; k++) {
-      const a = (k / 6) * TAU;
-      g.weaponR.sphere(0.036, 0.036, 0.010, Math.cos(a) * 0.105, hY + Math.sin(a) * 0.105, face * 0.032, 5, 3);
-    }
-  }
-  g.weaponR.at(null);
-
-  // ---- 8. Dynamic Flexible Multi-Segment Helmet Plume (plume0/1/2) & Axe Tassel (tassel0/1) in model.extras ----
+  const P = {redLight:'#ffca53',red:coral,redDark:'#e35261',brass:gold};
   const extras = {
     plume0: new Geo(), plume1: new Geo(), plume2: new Geo(),
     tassel0: new Geo(), tassel1: new Geo(),
@@ -1193,14 +875,10 @@ function fighter(team) {
     ], [0.019, 0.014, 0.005], { seg: 4, caps: true, c0: P.red, c1: P.redDark });
   }
 
-  for(const side of [-1,1])
-    shoulderMantle(side<0?g.armL:g.armR,side*.34,1.466,.166,.077,P.brass,8);
-  gripFingers(g.weaponR,s.shoulderX,s.handY,1,P.skin,1.48,true);
-  return finalizeHero('fighter', g, s, {
-    twoHanded: true, attack: 'swing', armBase: -0.18, elbowBase: 0.35,
-    armor: 'xuan_tie_dual_brass_mirrors', headgear: 'iron_helmet_cheek_neck_flexible_plume',
-    weapon: 'bagua_xuanhua_axe', axeLength: A.length,
-  }, team, extras);
+  return finalizeHero('fighter',g,s,{
+    twoHanded:true, attack:'swing', armBase:-.18, elbowBase:.35,
+    armor:'romper',headgear:'curl',weapon:'bottle_hammers',axeLength:A.length,
+  },team,extras);
 }
 
 // ---- r22 sculpting helpers: lamellar scallop plates, plush fur rings, curved cloth ribbons, forearm FK ----
