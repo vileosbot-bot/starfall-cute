@@ -8,12 +8,13 @@ export const PORTRAIT_CAST = {
   assassin: { name:'库洛米', color:'#853df2', dark:'#17152a', light:'#b39af7', skin:'#cdc2ff', body:'#17152a', accent:'#ff679d' },
 };
 const CAST = PORTRAIT_CAST;
+const portraitId = id => typeof id === 'string' && Object.hasOwn(CAST,id) ? id : 'mage';
 function safe(s) { return String(s).replace(/[^a-zA-Z0-9_-]/g,''); }
 
 const oval = (x,y,rx,ry,fill,width=0) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke-width="${width}"/>`;
-const path = (d,fill='none',width=5,stroke='inherit') =>
-  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const path = (d,fill='none',width=5,stroke) =>
+  `<path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}"` : ''} stroke-width="${width}"/>`;
 const pair = draw => draw(false) + `<g transform="translate(320 0) scale(-1 1)">${draw(true)}</g>`;
 const sparkle = (x,y,r) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1Q.12 -.12 1 0Q.12 .12 0 1Q-.12 .12 -1 0Q-.12 -.12 0 -1" fill="white" stroke="none"/>`;
 
@@ -27,8 +28,12 @@ function face(iris, wink=false) {
   );
 }
 
-function flower(x,y,size) {
-  return `<g transform="translate(${x} ${y}) scale(${size})">
+function flower(g,x,y,size) {
+  return `<use href="#${g}-flower" transform="translate(${x} ${y}) scale(${size})"/>`;
+}
+
+function flowerDefinition(g) {
+  return `<g id="${g}-flower">
     ${[0,72,144,216,288].map(a => `<g transform="rotate(${a})">${oval(0,-20,15,19,'#fff9ef',3)}</g>`).join('')}
     ${oval(0,0,15,15,'#ffcd46',4)}${oval(-4,-6,5,3,'white')}</g>`;
 }
@@ -72,21 +77,21 @@ function bodyFighter(skin,h) {
 }
 
 
-function bodyMage(skin,h) {
+function bodyMage(skin,h,g) {
   return path('M87 127C-25 119 26 42 94 68Q129 78 124 111Z',h.skin) +
     path('M183 106C198 48 276 50 246 97L222 125Z',h.skin) +
     path('M48 90Q67 77 89 94M218 86L230 78','none',12,h.color) +
     oval(160,188,125,115,'#f12675',6) +
     path('M59 216Q51 172 85 155Q105 120 148 146Q185 121 214 153Q264 151 261 209C253 301 76 300 59 216Z',skin) +
     path('M124 93Q149 84 171 88','none',7,h.light) +
-    path('M101 116Q105 81 136 91Q132 115 101 116Z',h.accent,4) + flower(83,120,1) + face('#66355f',true) +
+    path('M101 116Q105 81 136 91Q132 115 101 116Z',h.accent,4) + flower(g,83,120,1) + face('#66355f',true) +
     oval(160,219,10,7,'#df5a7a',3) + oval(157,217,3,2,'white') +
     path('M147 230Q160 247 173 230') +
     pair(() => path('M160 317Q89 257 109 336Q97 377 160 329Z',h.accent)) +
     oval(160,321,15,15,'#ffdb65',4) +
     path('M268 278L227 353','none',16) + path('M268 278L227 353','none',8,'#54dcb1') +
     path('M247 321Q283 328 282 295Q256 294 247 321Z',h.accent,4) +
-    flower(265,272,1.05) + oval(230,340,23,20,skin,5) + oval(94,340,23,20,skin,5);
+    flower(g,265,272,1.05) + oval(230,340,23,20,skin,5) + oval(94,340,23,20,skin,5);
 }
 
 function bodyMarksman(skin,h) {
@@ -132,17 +137,21 @@ function bodyAssassin(skin,h) {
 
 // Square thumbnails show y=50…370. Keep the scene behind the silhouette
 // and the frame charms in the open space beside the hands.
+function mirrorScene(g, left) {
+  return `<g id="${g}-left">${left}</g><use href="#${g}-left" transform="translate(320 0) scale(-1 1)"/>`;
+}
+
 const SCENES = {
   tank: {
     sky:'#69c7ff', base:'#ffe4ee',
-    draw:() => pair(() =>
+    draw:g => mirrorScene(g,
       path('M0 99Q8 82 24 92C22 51 75 54 75 83Q103 75 108 109H0Z','#fff',0) +
       path('M0 332Q9 308 30 317C39 284 87 301 85 337L124 420H0Z','#fff',0) +
       sparkle(35,139,12) + sparkle(94,62,7)),
   },
   fighter: {
     sky:'#ffac9d', base:'#fff1bc',
-    draw:() => pair(() => `<g transform="translate(43 99) rotate(-25)" stroke="#d77972">
+    draw:g => mirrorScene(g, `<g transform="translate(43 99) rotate(-25)" stroke="#d77972">
       <rect x="-17" y="-13" width="34" height="44" rx="10" fill="#fffaf0" stroke-width="3"/>
       ${path('M-11 -16Q-12 -24 -5 -25C-10 -42 10 -42 5 -25Q12 -24 11 -16Z','#ffe379',3)}
       <rect x="-19" y="-18" width="38" height="10" rx="5" fill="#93eee6" stroke-width="3"/>
@@ -152,15 +161,15 @@ const SCENES = {
   },
   mage: {
     sky:'#ffc2e2', base:'#fff6b9',
-    draw:() => pair(() =>
+    draw:g => mirrorScene(g,
       path('M0 193Q14 167 32 189Q61 162 87 212V420H0Z','#a0ebc6',0) +
       path('M33 333Q9 209 37 158M27 247Q45 226 48 207','none',4,'#48b78e') +
       path('M27 216Q8 211 14 187Q32 196 27 216M29 292Q34 262 56 266Q51 288 29 292','#54cda0',0) +
-      `<g stroke="#ec8199">${flower(32,157,.45)}${flower(39,257,.41)}${flower(51,346,.42)}</g>`),
+      `<g stroke="#ec8199">${flower(g,32,157,.45)}${flower(g,39,257,.41)}${flower(g,51,346,.42)}</g>`),
   },
   marksman: {
     sky:'#9cefff', base:'#43b8ef',
-    draw:() => pair(() =>
+    draw:g => mirrorScene(g,
       path('M0 143Q27 125 63 141T160 143V420H0Z','#62dfdb',0) +
       path('M19 172H58M26 182H42M18 298H65M24 309H39M39 368H73','none',4,'#d9fffb') +
       path('M46 112L18 105C32 87 85 93 82 111C79 131 15 132 15 114Z','#74d663',3,'#39ab95') +
@@ -169,8 +178,8 @@ const SCENES = {
   },
   assassin: {
     sky:'#58449f', base:'#e8adff',
-    draw:() => path('M120 75A15 15 0 1 1 102 56A15 15 0 0 0 120 75','#ffe68a',0) +
-      pair(() => sparkle(73,65,9) + sparkle(29,133,13) + sparkle(42,269,8) +
+    draw:g => path('M120 75A15 15 0 1 1 102 56A15 15 0 0 0 120 75','#ffe68a',0) +
+      mirrorScene(g, sparkle(73,65,9) + sparkle(29,133,13) + sparkle(42,269,8) +
         sparkle(59,302,14) + oval(23,236,3,3,'#ffed98') + oval(112,38,3,3,'white')),
   },
 };
@@ -201,21 +210,22 @@ export function enableHeroShowcase(stage, secondsPerTurn=12) {
 
 /** Hero illustration as an inline SVG. Every invocation namespaces its gradients. */
 export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
-  const id=CAST[heroId]?heroId:'mage', h=CAST[id];
+  const id=portraitId(heroId), h=CAST[id];
   const g=`sf-${safe(idPrefix)||'portrait'}-${id}-${++portraitSerial}`;
   const scene=SCENES[id];
   const bg=`<rect width="320" height="420" fill="url(#${g}-bg)"/>
-    <g data-part="portrait-scene" stroke-linecap="round" stroke-linejoin="round">${scene.draw()}</g>
+    <g data-part="portrait-scene" stroke-linecap="round" stroke-linejoin="round">${scene.draw(g)}</g>
     ${full ? sparkle(42,32,17)+sparkle(273,35,11)+sparkle(269,384,14)+sparkle(49,385,9) : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-label="${h.name}" preserveAspectRatio="xMidYMid slice"><defs>
     <linearGradient id="${g}-bg" x2="0" y2="1"><stop stop-color="${scene.sky}"/><stop offset="1" stop-color="${scene.base}"/></linearGradient>
     <linearGradient id="${g}-skin" x2=".25" y2="1"><stop stop-color="${h.skin}"/><stop offset=".65" stop-color="${h.skin}"/><stop offset="1" stop-color="${h.light}"/></linearGradient>
     <linearGradient id="${g}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".88" stop-color="#080e1b" stop-opacity="0"/><stop offset="1" stop-color="#080e1b" stop-opacity=".36"/></linearGradient>
     <linearGradient id="${g}-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${h.light}"/><stop offset=".48" stop-color="${h.accent}"/><stop offset="1" stop-color="${h.dark}"/></linearGradient>
+    ${id==='mage' ? flowerDefinition(g) : ''}
   </defs>${bg}<ellipse cx="164" cy="413" rx="119" ry="18" fill="#030711" opacity=".5"/>
   <g stroke="${h.dark}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     ${oval(160,357,83,79,h.body ?? h.color,6)}
-    ${BODIES[id](`url(#${g}-skin)`,h)}
+    ${BODIES[id](`url(#${g}-skin)`,h,g)}
   </g><rect width="320" height="420" fill="url(#${g}-fade)"/>
   <g data-part="portrait-frame" fill="none" aria-hidden="true">
     <rect x="3" y="3" width="314" height="414" rx="10" stroke="#080e1b" stroke-width="6"/>
@@ -226,6 +236,7 @@ export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
 }
 const urls=new Map();
 export function portraitURL(heroId) {
+  heroId=portraitId(heroId);
   if(!urls.has(heroId)) urls.set(heroId,`data:image/svg+xml;charset=utf-8,${encodeURIComponent(portraitSVG(heroId,{full:true,idPrefix:'url'}))}`);
   return urls.get(heroId);
 }
