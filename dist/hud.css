@@ -2396,3 +2396,33 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 }
 #hud.has-kill-banner .tutorial-pill,#hud:has(#kill-banner:not([hidden])) .tutorial-pill,
 #hud.has-announce-banner .tutorial-pill,#hud:has(#announce-banner-wrap:not([hidden])) .tutorial-pill{visibility:hidden}
+#hud:has(#announcement.show) .tutorial-pill{visibility:hidden}
+/* r15: reserve the feed's actual lane; compact only when the text needs it. */
+@media (aspect-ratio > 122/100) {
+  .kill-banner {
+    --feed-edge:calc(max(10px,env(safe-area-inset-right)) + 64px);
+    --feed-cap:min(300px,24vw);
+    --banner-cap:calc(100vw - 2 * (var(--feed-edge) + var(--feed-cap) + 8px));
+    min-width:min(56vw,310px,var(--banner-cap));max-width:var(--banner-cap);
+  }
+  @media (min-height:531px) and (max-width:900px) {
+    .kill-banner { --feed-cap:min(200px,21.5vw);min-width:min(44vw,270px,var(--banner-cap)); }
+  }
+  @media (max-height:530px) {
+    .kill-banner { --feed-edge:max(8px,env(safe-area-inset-right));--feed-cap:min(220px,24.5vw); }
+  }
+  @media (max-height:530px) and (max-width:720px) {
+    .kill-banner { min-width:min(38vw,200px,var(--banner-cap)); }
+  }
+  .kill-banner > b { min-width:0;white-space:normal;overflow-wrap:anywhere; }
+}
+/* Keep the 42% hero art, lifting its centre by 6% of its own height. */
+.skill-cluster .sk-skill .skill-art { inset:0;margin:auto;transform:translateY(-6%); }
+/* Active skill: icon above the caption, rank pips clear of the keycap.
+   Locked/cooling skills keep their existing state-specific caption and pips. */
+#app #battle #hud #skill-controls .sk-skill:not(.locked,.on-cooldown) small {
+  top:69%;bottom:auto;line-height:1;transform:translateX(-50%) scaleX(.80);
+}
+.skill-cluster .sk-skill:not(.locked,.on-cooldown) .sf-hud__sk-pips {
+  top:15%;bottom:auto;right:13%;width:44%;
+}

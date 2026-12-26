@@ -203,7 +203,7 @@ function syncObjectiveHints(){const hide=!settings.objectiveHints;$('#objective'
 function syncCoachYield(){
   const hud=$('#hud'),kill=$('#kill-banner'),announce=$('#announce-banner-wrap');
   const yielding=hud.classList.contains('has-kill-banner')||hud.classList.contains('has-announce-banner')||
-    !!(kill&&!kill.hidden)||!!(announce&&!announce.hidden);
+    !!(kill&&!kill.hidden)||!!(announce&&!announce.hidden)||!!$('#announcement')?.classList.contains('show');
   for(const node of [$('#objective'),$('#tutorial')]){
     node.style.opacity=yielding?'0':'';
     node.inert=yielding;
@@ -212,7 +212,7 @@ function syncCoachYield(){
 function installCoachYield(){
   const hud=$('#hud');
   const observer=new MutationObserver(records=>{
-    if(records.some(({target})=>target===hud||target.id==='kill-banner'||target.id==='announce-banner-wrap'))syncCoachYield();
+    if(records.some(({target})=>target===hud||target.id==='kill-banner'||target.id==='announce-banner-wrap'||target.id==='announcement'))syncCoachYield();
   });
   // r138's personal queue also changes banner visibility asynchronously.
   observer.observe(hud,{attributes:true,subtree:true,attributeFilter:['class','hidden']});
