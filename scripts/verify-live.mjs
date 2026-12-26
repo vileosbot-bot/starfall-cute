@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { battlePixels, labelPixels, loadingBracketPixels, nativePng, shopPixels } from './verify-live-pixels.mjs';
 import { loadingBracket, midMeter, nativeLoadingMaxBracketMs } from './verify-live-timing.mjs';
 
-const production = 'https://starfall-961.pages.dev/';
+const production = 'https://starfall-cute.pages.dev/';
 const viewports = [
   { name: 'inside-landscape', width: 1104, height: 920 },
   { name: 'inside-portrait', width: 920, height: 1104 },
