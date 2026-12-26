@@ -746,13 +746,16 @@ function streamer(geo, rig, color, width) {
 
 function fighter(team) {
   const s = HERO_SPECS.fighter, A = FIGHTER_AXE_SPEC;
-  const skin = '#ffcea4', coral = '#ff7663', gold = '#ffbc40';
+  const skin = '#ffcea4', coral = '#ff5143', gold = '#ffbc40';
   const g = plushBody(s,skin,coral,gold,'#fff2ce');
   plushFace(g.head,s,skin,'#542e39',MAT.skin);
   for (const side of [-1,1]) {
     plush(g.head,skin,MAT.skin).sphere(.096,.12,.092,side*.479,-.05,0,8,5);
     g.head.color('#ffac8b').sphere(.05,.067,.041,side*.502,-.05,.064,8,5);
   }
+  // Keep the hammer colour visible when both bottles are behind the body.
+  plush(g.head,coral,MAT.cloth);
+  torusBand(g.head,.426,.374,.069,{seg:20,tubeSeg:6,m:M.chain(g.head.m,M.translate(0,.233,0))});
   // Mint pacifier, little button nose and a curled forelock.
   plush(g.head,skin,MAT.skin,0).sphere(.042,.03,.032,0,-.032,.437,8,5);
   plush(g.head,'#57dcca',MAT.leather).sphere(.126,.084,.037,0,-.136,.427,8,5);
@@ -779,8 +782,8 @@ function fighter(team) {
     plush(hammer,'#fffbeb',MAT.crystal);
     lathe(hammer,[[.16,-.348],[.21,-.29],[.21,.105],[.15,.17]],{seg:16,caps:true});
     plush(hammer,coral,MAT.leather);
-    torusBand(hammer,.194,.194,.031,{m:M.chain(hammer.m,M.translate(0,-.284,0)),seg:16});
-    plush(hammer,'#16bdb8',MAT.leather).sphere(.225,.083,.225,0,.177,0,12,6);
+    torusBand(hammer,.196,.196,.054,{m:M.chain(hammer.m,M.translate(0,-.284,0)),seg:16});
+    plush(hammer,'#16bdb8',MAT.leather).sphere(.25,.096,.25,0,.177,0,12,6);
     plush(hammer,'#ffa06b',MAT.skin);
     lathe(hammer,[[.158,.218],[.127,.294],[.072,.338],[.065,.434],[.028,.457]],{seg:12,caps:true});
     for (let i=0;i<4;i++) hammer.color(coral).box(i%2?.085:.148,.029,.018,0,-.212+i*.083,.207);
@@ -933,15 +936,15 @@ function softEar(head, start, root, tip) {
 }
 
 function tank(team, animateEars = false) {
-  const s = HERO_SPECS.tank, cream = '#fffbef', toffee = '#bd6d39', teal = '#19bcb3';
+  const s = HERO_SPECS.tank, cream = '#fffbef', toffee = '#ac5523', teal = '#00aca1';
   const g = plushBody(s,cream,teal,'#ffbe35');
   const face = plushFace(g.head,s,cream,'#422936');
   plush(g.head,toffee, MAT.fur,0).sphere(.172,.19,.076,-.196,.048,.315,8,5);
   for (const side of [-1,1]) {
     const start = g.head.count;
-    g.head.at(M.chain(face,M.translate(side*.551,-.097,-.03),M.rotZ(side*.45)));
-    plush(g.head,toffee).sphere(.177,.466,.196,0,0,0,10,6);
-    g.head.color('#854637').sphere(.19,.217,.198,0,-.278,0,8,5);
+    g.head.at(M.chain(face,M.translate(side*.587,-.081,-.045),M.rotZ(side*.59)));
+    plush(g.head,toffee).sphere(.205,.49,.22,0,0,0,10,6);
+    g.head.color('#854637').sphere(.219,.232,.224,0,-.295,0,8,5);
     if (animateEars) softEar(g.head,start,.31,-.49);
     g.head.at(face);
     plush(g.head,'#fff1d7',MAT.fur,0).sphere(.125,.098,.087,side*.072,-.091,.42,8,5);
@@ -999,17 +1002,17 @@ function mage(team, animateEars = false) {
   plush(g.head,'#df5a7a',MAT.skin,0).sphere(.044,.029,.027,0,-.059,.438,8,5);
   plush(g.head,'#83405b',MAT.skin,0);
   tube(g.head,[[-.067,-.112,.422],[0,-.15,.42],[.067,-.112,.422]],.011);
-  plushHood(g.head,face,'#f34387','#ffa0bc');
+  plushHood(g.head,face,'#f12675','#ffa0bc');
   for (const side of [-1,1]) {
     const start = g.head.count;
-    g.head.at(M.chain(face,M.translate(side*.303,.53,-.035),M.rotZ(-side*.62)));
-    plush(g.head,white).sphere(.136,.32,.116);
-    g.head.color(pink).sphere(.077,.228,.057,0,.015,.075,8,5);
-    if (animateEars) softEar(g.head,start,-.22,.32);
+    g.head.at(M.chain(face,M.translate(side*.254,.573,-.055),M.rotZ(-side*.32)));
+    plush(g.head,white).sphere(.151,.39,.14);
+    g.head.color(pink).sphere(.097,.297,.065,0,.015,.093,8,5);
+    if (animateEars) softEar(g.head,start,-.22,.39);
   }
   g.head.at(face);
   for (const side of [-1,1]) {
-    plush(g.head,mint,MAT.cloth).sphere(.134,.06,.07,.31+side*.095,.295,.295,8,5);
+    plush(g.head,mint,MAT.cloth).sphere(.161,.087,.086,.31+side*.106,.295,.295,8,5);
   }
   plush(g.head,'#ffe275',MAT.metal).sphere(.088,.088,.071,.31,.295,.346,8,5);
   g.head.at(null);
@@ -1070,11 +1073,11 @@ function torusBand(geo, rx, rz, rMinor, { seg = 10, tubeSeg = 5, m = null, c0 = 
 }
 
 function marksman(team) {
-  const s = HERO_SPECS.marksman, yellow = '#ffdf39', orange = '#ff8b21', pool = '#009bd9';
+  const s = HERO_SPECS.marksman, yellow = '#ffd119', orange = '#ff8b21', pool = '#009bd9';
   const g = plushBody(s,yellow,yellow,pool,orange);
   plushFace(g.head,s,yellow,'#462035');
   plush(g.head,'#e76522',MAT.skin).sphere(.189,.057,.152,0,-.158,.449,8,5);
-  g.head.color(orange).sphere(.23,.083,.204,0,-.101,.459,16,8);
+  g.head.color(orange).sphere(.266,.095,.249,0,-.101,.459,16,8);
   for (const side of [-1,1]) {
     g.head.color('#ac4e27').sphere(.015,.009,.024,side*.065,-.036,.49,8,5);
     const foot = side < 0 ? g.shinL : g.shinR;
@@ -1097,7 +1100,7 @@ function marksman(team) {
     const tuft = [fPt(0),fPt(.5),fPt(1)];
     const start = g.head.count;
     plush(g.head,yellow);
-    tube(g.head,tuft,[.064,.082,.009],{c0:yellow,c1:'#ffad17'});
+    tube(g.head,tuft,[.074,.117,.016],{c0:yellow,c1:'#ff8410'});
     markCloth(g.head,start,attachment('head',tuft,16,.8,3,26,.8));
   }
   const right = CAPES.marksman.points.map(([x,y,z])=>[-x,y,z]);
@@ -1120,8 +1123,8 @@ function marksman(team) {
   for (const side of [-1,1]) {
     const suffix = side>0 ? 'Up' : 'Dn';
     const tank = extras['bow'+suffix] = new Geo();
-    plush(tank.at(mount),'#88faff',MAT.crystal).sphere(.131,.267,.13,0,-.104,side*.195,8,5);
-    tank.color(orange).sphere(.136,.065,.132,0,.113,side*.195,8,5);
+    plush(tank.at(mount),'#88faff',MAT.crystal).sphere(.158,.286,.152,0,-.104,side*.218,8,5);
+    tank.color(orange).sphere(.163,.083,.155,0,.113,side*.218,8,5);
     tank.at(null);
     const bubble = extras['bowStr'+suffix] = new Geo();
     plush(bubble,'#bffbff',MAT.crystal,0).sphere(.041,.043,.041,0,.92,0,8,5);
@@ -1136,16 +1139,16 @@ function marksman(team) {
 
 // Moonlight scout with a velvet hood and paired crystal blades.
 function assassin(team, animateEars = false) {
-  const s = HERO_SPECS.assassin, violet = '#754bd4', night = '#17152a', rose = '#ff679d';
+  const s = HERO_SPECS.assassin, violet = '#853df2', night = '#17152a', rose = '#ff679d';
   const g = plushBody(s,'#cdc2ff',night,rose,violet);
   const face = plushFace(g.head,s,'#cdc2ff','#371533');
   plushHood(g.head,face,night,'#56339f');
   for (const side of [-1,1]) {
     const start = g.head.count;
-    g.head.at(M.chain(face,M.translate(side*.335,.432,-.12),M.rotZ(-side*.93)));
-    plush(g.head,violet).sphere(.13,.348,.112);
-    g.head.color(rose).sphere(.064,.222,.05,0,.019,.05,8,5);
-    if (animateEars) softEar(g.head,start,-.22,.348);
+    g.head.at(M.chain(face,M.translate(side*.471,.332,-.107),M.rotZ(-side*1.31)));
+    plush(g.head,violet).sphere(.15,.424,.145);
+    g.head.color(rose).sphere(.087,.291,.066,0,.029,.099,8,5);
+    if (animateEars) softEar(g.head,start,-.22,.424);
     g.head.at(face);
     plush(g.head,night,MAT.cloth,0).sphere(.177,.143,.071,side*.19,.034,.325,8,5);
     plush(g.head,'#ffe17c',MAT.metal,0).sphere(.038,.018,.016,side*.305,.064,.38,8,5);
