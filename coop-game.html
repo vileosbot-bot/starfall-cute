@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星陨战纪｜正式双人联机</title>
+<style>
+/* The standalone room is shipped without the game stylesheet. Match the same
+   r117 glass, borders and primary/secondary hierarchy used by its overlays. */
+:root{
+  color-scheme:dark;--void:#060a16;--gold:#ecd18d;--cyan:#92e7f5;--text:#edf2fc;--muted:#a9bbd6;
+  --gold-line:rgba(226,182,78,.48);--gold-soft:rgba(226,182,78,.30);
+  --glass:linear-gradient(155deg,rgba(12,22,42,.80),rgba(6,11,24,.88));
+  --glass-soft:linear-gradient(150deg,rgba(15,26,48,.68),rgba(7,13,28,.78));
+  --inner-hl:inset 0 1px rgba(255,243,196,.15);
+  font:16px/1.48 "Microsoft YaHei","PingFang SC",system-ui,sans-serif
+}
+*{box-sizing:border-box}
+/* Keep the fullscreen root equal to the device viewport. Short landscape
+   layouts can still scroll the form instead of resizing or clipping the root. */
+html{width:100%;height:100%;overflow:auto;overscroll-behavior:none}
+[hidden]{display:none!important}
+body{
+  min-height:100dvh;margin:0;display:grid;place-items:center;color:var(--text);
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse at 20% 82%,rgba(34,73,115,.32),transparent 46%),
+    radial-gradient(ellipse at 80% 11%,rgba(70,68,111,.36),transparent 51%),var(--void)
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;opacity:.60;
+  background:
+    radial-gradient(circle at 18% 34%,#d0effe 0px,transparent 1.5px),
+    radial-gradient(circle at 39% 13%,#adc8ef 0px,transparent 1.5px),
+    radial-gradient(circle at 74% 29%,#f7d991 0px,transparent 2px),
+    radial-gradient(circle at 91% 71%,#adc8ef 0px,transparent 1.5px),
+    radial-gradient(circle at 21% 87%,#e9c479 0px,transparent 1.5px)
+}
+body:has(#game)::before{display:none}
+.room-card{
+  position:relative;width:min(100%,580px);padding:clamp(14px,4vw,28px);
+  background:var(--glass);border:1.5px solid var(--gold-line);border-radius:12px;
+  box-shadow:0 16px 44px rgba(0,0,0,.50),var(--inner-hl);backdrop-filter:blur(14px) saturate(1.16)
+}
+.room-card header{margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--gold-soft)}
+h1{margin:3px 0 0;font-size:clamp(23px,5vw,32px);letter-spacing:.10em;line-height:1.2;color:#fff1c8}
+.eyebrow{margin:0;color:var(--gold);font-size:.78rem;font-weight:700;letter-spacing:.16em}
+.eyebrow::before{content:"✦";margin-inline-end:.42em}
+.intro,#key-hint,#status{color:var(--muted)}
+.intro{margin:7px 0 0;font-size:.9rem}
+h2{margin:0 0 9px;font-size:1.05rem;letter-spacing:.08em;color:#f1dfac}
+fieldset{padding:0;margin:0 0 10px;border:0;min-width:0}
+legend,.field-label{font-weight:700;font-size:.88rem;color:#e8d39f}
+legend{margin-bottom:5px}
+.modes,.room-actions,.code-row{display:flex;gap:8px}
+.room-actions{flex-wrap:wrap}
+.modes label{
+  flex:1;display:flex;align-items:center;gap:7px;min-height:44px;
+  background:var(--glass-soft);border:1px solid var(--gold-soft);border-radius:8px;padding:6px 9px;cursor:pointer
+}
+.modes label strong{white-space:nowrap}
+.modes label small{color:var(--muted);font-size:.73rem}
+.modes input{margin:0;accent-color:var(--gold)}
+.modes label:has(:checked){border-color:var(--gold);box-shadow:inset 3px 0 #d5aa55,var(--inner-hl)}
+.modes label:has(:disabled){cursor:default}
+button,a,input{color:inherit;font:inherit}
+button,.room-back{
+  min-height:44px;display:inline-grid;place-items:center;padding:7px 13px;border-radius:7px;cursor:pointer;
+  background:linear-gradient(165deg,#212f52e0,#0a1226eb 72%);border:1px solid #a58e5a88;
+  color:#ebd9ab;text-decoration:none;touch-action:manipulation
+}
+#room-entry button{flex:1}
+.gold-button{
+  background:linear-gradient(#f8e2a6,#d3a548);color:#261804;
+  border-color:#ffe8a9;font-weight:800;box-shadow:var(--inner-hl)
+}
+:where(button,.room-back):hover:not(:disabled){filter:brightness(1.15)}
+button:disabled{opacity:.50;cursor:default}
+:where(button,a,input):focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.code-row{margin:4px 0}
+.code-row button{flex:none}
+.code-row input{
+  width:100%;min-width:0;min-height:44px;padding:6px 9px;border-radius:7px;
+  background:rgba(7,13,28,.72);border:1px solid var(--gold-soft);color:var(--text)
+}
+#key-hint{margin:0 0 8px;font-size:.78rem}
+#status{
+  background:rgba(6,12,26,.62);border:1px solid rgba(139,174,214,.24);border-radius:7px;
+  padding:6px 9px;margin:10px 0;font-size:.84rem
+}
+.room-footer{display:flex;align-items:start;gap:8px;flex-wrap:wrap}
+iframe{border:0;position:fixed;inset:0;width:100%;height:100%;background:var(--void)}
+#notice{
+  position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  max-width:calc(100vw - 24px);width:max-content;margin:0;padding:7px 12px;
+  border:1px solid rgba(236,182,108,.65);border-radius:8px;color:#ffdf9d;
+  background:var(--glass);box-shadow:0 4px 14px rgba(0,0,0,.28),var(--inner-hl);backdrop-filter:blur(8px);
+  font-size:.85rem;text-align:center;pointer-events:none
+}
+#room-display-bar{
+  position:fixed;z-index:3;top:max(6px,env(safe-area-inset-top));right:max(7px,env(safe-area-inset-right));
+  display:flex;align-items:center;gap:5px;max-width:calc(100% - 14px);pointer-events:none
+}
+#room-display-bar button{pointer-events:auto;min-height:36px;font-size:.78rem;padding:4px 9px}
+#room-display-note{background:#121d2c;padding:3px 6px;border-radius:4px;font-size:.75rem;color:var(--gold)}
+/* Draft uses free space immediately left of settings. Battle fallback lives
+   between the two thumb control zones, away from the top HUD. */
+body[data-room-display-phase="draft"] #room-display-bar{right:calc(57px + env(safe-area-inset-right))}
+body[data-room-display-phase="draft"] #room-display-note{position:absolute;top:100%;right:0;width:max-content}
+body[data-room-display-phase="battle"] #room-display-bar{
+  top:auto;bottom:max(7px,env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%)
+}
+@media(max-width:349px){
+  body[data-room-display-phase="draft"] #room-display-bar{
+    top:auto;bottom:max(7px,env(safe-area-inset-bottom));right:max(7px,env(safe-area-inset-right))
+  }
+  body[data-room-display-phase="draft"] #room-display-note{top:auto;bottom:100%}
+}
+@media (max-width:420px){.modes label{flex-wrap:wrap;gap:4px}.modes label small{width:100%}}
+@media (orientation:landscape) and (max-height:450px){
+  .room-card{padding:10px 16px}.room-card header{margin-bottom:8px;padding-bottom:6px}
+  .intro{margin-top:4px}#status{margin:6px 0}
+}
+</style>
+</head>
+<body>
+<main id="lobby" class="room-card" aria-labelledby="lobby-title">
+  <header>
+    <p class="eyebrow">星陨战纪 · 双人模式</p>
+    <h1 id="lobby-title">正式联机房间</h1>
+    <p class="intro">房主决定同队或 PK，客人凭口令加入。双方各选一位英雄，其余席位由人机补齐。</p>
+  </header>
+  <div class="room-actions" id="room-entry">
+    <button type="button" class="gold-button" id="host">新建房间</button>
+    <button type="button" id="join">加入房间</button>
+  </div>
+  <form id="room-form" novalidate hidden>
+    <h2 id="room-role"></h2>
+    <fieldset id="mode-panel" hidden>
+      <legend>对局模式</legend>
+      <div class="modes">
+        <label><input type="radio" id="mode-coop" name="mode" value="coop" checked><strong>同队</strong><small>并肩作战</small></label>
+        <label><input type="radio" id="mode-pk" name="mode" value="pk"><strong>PK</strong><small>分在两队</small></label>
+      </div>
+    </fieldset>
+    <label class="field-label" for="key">房间口令</label>
+    <div class="code-row">
+      <input id="key" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="4" maxlength="32" placeholder="例如 1234" aria-describedby="key-hint">
+      <button type="button" id="copy-code" hidden disabled>复制口令</button>
+    </div>
+    <p id="key-hint">4–32 位英文字母或数字，不区分大小写。口令仅用于配对。</p>
+    <div class="room-actions">
+      <button type="submit" class="gold-button" id="room-submit">确认创建</button>
+      <button type="button" id="leave-room">取消</button>
+    </div>
+  </form>
+  <p id="status" role="status">房主创建房间后，把口令告诉客人即可。</p>
+  <div class="room-footer">
+    <a id="back-single" class="room-back" href="./index.html">返回单机</a>
+  </div>
+</main>
+<p id="notice" role="status" hidden></p>
+<div id="room-display-bar" hidden>
+  <small id="room-display-note" aria-live="polite"></small>
+  <button type="button" id="room-display" aria-pressed="false">进入全屏</button>
+</div>
+<script type="module" src="./coop-game-net.js"></script>
+</body>
+</html>
