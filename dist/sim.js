@@ -8,17 +8,17 @@ const MOBILITY_SLOTS = { tank: [0, 2], fighter: [1], marksman: [1], assassin: [0
 export const HEROES = [
   {
     "id": "tank",
-    "name": "樊哙",
+    "name": "大耳狗",
     "role": "坦克",
-    "title": "鸿门闯帐",
-    "color": "#ffcf70",
+    "title": "云朵守卫",
+    "color": "#93e3ff",
     "palette": {
-      "primary": "#5f6b78",
-      "secondary": "#7a4e30",
-      "accent": "#d9a441",
-      "glow": "#ffcf70"
+      "primary": "#fffaff",
+      "secondary": "#84ceff",
+      "accent": "#ffaac8",
+      "glow": "#93e3ff"
     },
-    "description": "持盾守护队友，以冲撞和击飞打开战局。",
+    "description": "「躲到我身后！我竖起盾，再把耳朵挪开一点。」",
     "lane": "bot",
     "difficulty": 1,
     "radius": 0.75,
@@ -44,9 +44,9 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "侧盾闯帐",
+        "name": "长耳冲撞",
         "key": "Q",
-        "description": "向前冲撞，击飞落点附近的敌人。",
+        "description": "长耳一甩，举盾前冲，停下时击飞身边的敌人。",
         "cooldown": 9,
         "mana": 50,
         "range": 7.5,
@@ -87,9 +87,9 @@ export const HEROES = [
         "castTime": 0.1
       },
       {
-        "name": "拥盾怒目",
+        "name": "肉桂卷护盾",
         "key": "E",
-        "description": "获得护盾，同时伤害并减速身边的敌人。",
+        "description": "给自己裹上肉桂卷护盾，震伤身边的敌人并使其减速。",
         "cooldown": 11,
         "mana": 60,
         "range": 4.5,
@@ -138,9 +138,9 @@ export const HEROES = [
         "castTime": 0.2
       },
       {
-        "name": "跃盾砸阵",
+        "name": "云朵震地跳",
         "key": "R",
-        "description": "跃向目标区域，击飞敌人并留下减速区域。",
+        "description": "跃向指定区域，咚！落地击飞敌人，留下减速云团。",
         "cooldown": 50,
         "mana": 100,
         "range": 9.5,
@@ -174,8 +174,8 @@ export const HEROES = [
       }
     ],
     "passive": {
-      "name": "覆盾震地",
-      "desc": "每第三次普攻改用大盾砸地，对目标额外造成自身 4% 最大生命的法术伤害并减速 30%，持续 1 秒。",
+      "name": "甜卷重击",
+      "desc": "普攻每命中三次（建筑不计），肉桂卷盾就咚地砸下！额外造成相当于自身最大生命 4% 的法术伤害，并使其减速 30%，持续 1 秒。",
       "tags": [
         "slow"
       ],
@@ -202,17 +202,17 @@ export const HEROES = [
   },
   {
     "id": "fighter",
-    "name": "程咬金",
+    "name": "小元宝",
     "role": "战士",
-    "title": "混世魔王",
-    "color": "#ff7a2a",
+    "title": "奶瓶力士",
+    "color": "#ffab78",
     "palette": {
-      "primary": "#cc3a26",
-      "secondary": "#3a3436",
-      "accent": "#e2a13a",
-      "glow": "#ff7a2a"
+      "primary": "#ffbb94",
+      "secondary": "#fff3d8",
+      "accent": "#ffc244",
+      "glow": "#ffab78"
     },
-    "description": "近身缠斗，技能接普攻恢复生命，持续压制。",
+    "description": "「奶瓶摇一摇，双锤抡一抡。瞧，我会转圈啦！」",
     "lane": "top",
     "difficulty": 2,
     "radius": 0.62,
@@ -238,9 +238,9 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "拦腰一斧",
+        "name": "奶瓶横扫",
         "key": "Q",
-        "description": "横扫前方扇形区域，造成伤害并减速。",
+        "description": "抡起奶瓶锤横扫前方，对扇形范围内的敌人造成伤害并减速。",
         "cooldown": 6.5,
         "mana": 40,
         "range": 5.5,
@@ -280,9 +280,9 @@ export const HEROES = [
         "castTime": 0.25
       },
       {
-        "name": "半路杀出",
+        "name": "团子冲锋",
         "key": "E",
-        "description": "向前疾冲并提高攻速。",
+        "description": "蜷成小团子向前翻滚，撞伤沿途敌人并提高自身攻速。",
         "cooldown": 10,
         "mana": 50,
         "range": 5.5,
@@ -330,9 +330,9 @@ export const HEROES = [
         "castTime": 0.05
       },
       {
-        "name": "抡圆了砍",
+        "name": "双锤转圈圈",
         "key": "R",
-        "description": "持续旋转攻击周围目标，同时减少所受伤害。",
+        "description": "双锤转成小风车，持续打击周围敌人。旋转时受到的伤害降低。",
         "cooldown": 42,
         "mana": 100,
         "range": 4.2,
@@ -365,8 +365,8 @@ export const HEROES = [
       }
     ],
     "passive": {
-      "name": "越砍越勇",
-      "desc": "施放技能后，4 秒内的下一次普攻变为重斧：额外造成 80(+50%物攻) 点物理伤害，并回复自身 5% 最大生命。",
+      "name": "越锤越勇",
+      "desc": "施放技能后，4 秒内首次普攻命中非建筑目标时，奶瓶重锤额外造成 80 + 50% 物攻的物理伤害，并回复自身最大生命的 5%。",
       "tags": [
         "heal"
       ],
@@ -393,17 +393,17 @@ export const HEROES = [
   },
   {
     "id": "mage",
-    "name": "王昭君",
+    "name": "美乐蒂",
     "role": "法师",
-    "title": "落雁出塞",
-    "color": "#a9d4ff",
+    "title": "花语法师",
+    "color": "#ffaacf",
     "palette": {
-      "primary": "#3d4c9e",
-      "secondary": "#f6f0e6",
-      "accent": "#c8324a",
-      "glow": "#a9d4ff"
+      "primary": "#ff86b6",
+      "secondary": "#fff8f6",
+      "accent": "#ffda77",
+      "glow": "#ffaacf"
     },
-    "description": "在远处拨动琴弦，以穿透音波与范围控制支援。",
+    "description": "「请站近一点呀，花环一收，花瓣雨就要来啦。」",
     "lane": "mid",
     "difficulty": 2,
     "radius": 0.58,
@@ -429,9 +429,9 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "一弦穿云",
+        "name": "穿透花浪",
         "key": "Q",
-        "description": "发射穿透音波，伤害沿途敌人。",
+        "description": "花杖轻轻一点，花浪穿过沿途的敌人，造成伤害。",
         "cooldown": 6.3,
         "mana": 50,
         "range": 12,
@@ -470,9 +470,9 @@ export const HEROES = [
         "castTime": 0.2
       },
       {
-        "name": "回环收弦",
+        "name": "花环抱抱",
         "key": "E",
-        "description": "短暂延迟后将区域内敌人拉向中心。",
+        "description": "花环稍后收紧，把圈内敌人拉向花心并使其减速。",
         "cooldown": 11,
         "mana": 70,
         "range": 9,
@@ -514,9 +514,9 @@ export const HEROES = [
         "castTime": 0.25
       },
       {
-        "name": "雁落平沙",
+        "name": "缤纷花瓣雨",
         "key": "R",
-        "description": "在目标区域连续落下五波琴音，造成伤害和减速。",
+        "description": "在指定区域洒下五波花瓣雨，每波都对敌人造成伤害并减速。",
         "cooldown": 48,
         "mana": 120,
         "range": 11,
@@ -551,8 +551,8 @@ export const HEROES = [
       }
     ],
     "passive": {
-      "name": "余音三叠",
-      "desc": "技能命中敌人会留下一层余音(持续 5 秒)。叠满 3 层时弦音共振：造成目标 6% 最大生命的法术伤害(对非英雄上限 300)并眩晕 0.75 秒。",
+      "name": "三瓣花开",
+      "desc": "技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非英雄最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。",
       "tags": [
         "control"
       ],
@@ -580,17 +580,17 @@ export const HEROES = [
   },
   {
     "id": "marksman",
-    "name": "李广",
+    "name": "小黄鸭",
     "role": "射手",
-    "title": "汉之飞将",
-    "color": "#9df5d2",
+    "title": "水枪神射手",
+    "color": "#ffe878",
     "palette": {
-      "primary": "#2f7a78",
-      "secondary": "#e9e2cf",
-      "accent": "#c99a45",
-      "glow": "#9df5d2"
+      "primary": "#ffdf45",
+      "secondary": "#ff982f",
+      "accent": "#43d9f2",
+      "glow": "#ffe878"
     },
-    "description": "连续射击积累攻速，用翻跃保持安全距离。",
+    "description": "「扑通！嘿嘿，猜猜我的下一枪从哪儿来？」",
     "lane": "bot",
     "difficulty": 2,
     "radius": 0.58,
@@ -616,9 +616,9 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "白羽没石",
+        "name": "高压呲水枪",
         "key": "Q",
-        "description": "发射穿透兵线的重箭，命中英雄后停止并减速。",
+        "description": "水柱穿过小兵，对沿途敌人造成伤害并减速，击中敌方英雄后停止。",
         "cooldown": 8,
         "mana": 50,
         "range": 14,
@@ -660,9 +660,9 @@ export const HEROES = [
         "castTime": 0.3
       },
       {
-        "name": "飞将腾身",
+        "name": "扑通翻跃",
         "key": "E",
-        "description": "向指定方向翻跃，强化下一次普攻为必定暴击。",
+        "description": "拍翅翻跃，落地加速。落地后 4 秒内，下一次普攻必定暴击（建筑除外）。",
         "cooldown": 9,
         "mana": 40,
         "range": 5,
@@ -695,9 +695,9 @@ export const HEROES = [
         "castTime": 0.05
       },
       {
-        "name": "箭锁阴山",
+        "name": "哗啦水弹雨",
         "key": "R",
-        "description": "在目标区域降下箭雨，持续造成伤害和减速。",
+        "description": "哗啦！水弹密密落在指定区域，持续伤害敌人并使其减速。",
         "cooldown": 50,
         "mana": 110,
         "range": 11.5,
@@ -732,8 +732,8 @@ export const HEROES = [
       }
     ],
     "passive": {
-      "name": "猿臂连射",
-      "desc": "普攻命中获得一层连射(最多 5 层，持续 3 秒)，每层提高 6% 攻速。满层时移速提高 10%，且普攻额外造成 20(+每级 4) 点物理伤害。",
+      "name": "水枪连射",
+      "desc": "水枪越打越快！普攻命中叠加一层连射，最多 5 层，持续 3 秒。每层提高 6% 攻速。满层时移速提高 10%，普攻对非建筑目标额外造成 20 点物理伤害，每级再加 4 点。",
       "tags": [
         "buff"
       ],
@@ -762,17 +762,17 @@ export const HEROES = [
   },
   {
     "id": "assassin",
-    "name": "荆轲",
+    "name": "库洛米",
     "role": "刺客",
-    "title": "易水壮士",
-    "color": "#a886ff",
+    "title": "捣蛋夜行侠",
+    "color": "#d4abff",
     "palette": {
-      "primary": "#3a3156",
-      "secondary": "#ece8de",
-      "accent": "#b48cff",
-      "glow": "#a886ff"
+      "primary": "#372d4c",
+      "secondary": "#fff6fc",
+      "accent": "#ff82bb",
+      "glow": "#d4abff"
     },
-    "description": "从野区寻找机会，以突进和斩杀收割残血目标。",
+    "description": "「嘘，等那家伙一落单……嘿！吓到了吧？」",
     "lane": "jungle",
     "difficulty": 3,
     "radius": 0.58,
@@ -798,9 +798,9 @@ export const HEROES = [
     },
     "skills": [
       {
-        "name": "风萧易水",
+        "name": "小鬼突刺",
         "key": "Q",
-        "description": "向前穿刺，命中英雄可返还部分冷却。",
+        "description": "化作鬼影向前突刺。刺中敌方英雄时，缩短本技能的冷却时间。",
         "cooldown": 7,
         "mana": 40,
         "range": 6.5,
@@ -840,9 +840,9 @@ export const HEROES = [
         "castTime": 0.05
       },
       {
-        "name": "引匕一掷",
+        "name": "三叶飞刃",
         "key": "E",
-        "description": "掷出三把扇形匕首，命中目标后减速。",
+        "description": "甩出三把飞刃，呈扇形飞向前方。每把只击中首个敌人并使其减速。",
         "cooldown": 8,
         "mana": 50,
         "range": 9,
@@ -886,9 +886,9 @@ export const HEROES = [
         "castTime": 0.15
       },
       {
-        "name": "卷尽匕现",
+        "name": "小恶魔追击",
         "key": "R",
-        "description": "突进至指定敌方英雄身边，根据其已损生命追加伤害。",
+        "description": "锁定敌方英雄，闪到身边送上一刀。目标已损失的生命越多，追加伤害越高。",
         "cooldown": 40,
         "mana": 100,
         "range": 8,
@@ -920,8 +920,8 @@ export const HEROES = [
       }
     ],
     "passive": {
-      "name": "一去不还",
-      "desc": "抱定死志：对生命值低于 40% 的敌人造成的伤害提高 18%。参与击杀英雄后，立即刷新一、二技能冷却并回复 8% 最大生命。对野怪造成的伤害提高 25%。",
+      "name": "捣蛋连击",
+      "desc": "捣蛋还没完！对生命值低于 40% 的敌人增伤 18%（建筑除外），对野怪额外增伤 25%。击杀敌方英雄或拿到助攻后，立即刷新一、二技能冷却，并回复自身最大生命的 8%。",
       "tags": [
         "burst"
       ],
@@ -3066,6 +3066,8 @@ export class World {
       if (e.type === 'hero' && (!HERO_BY_ID.has(e.heroId) || !Array.isArray(e.items) || !Array.isArray(e.cooldowns) ||
           !Array.isArray(e.skillLevels) || !(e._damagers instanceof Map) || !(e._marks instanceof Map) || !(e._towerFocus instanceof Map))) bad();
       if (e._dash && (!(e._dash.hit instanceof Set) || !['tank', 'piercing'].includes(e._dash.impact?.kind) || !e._dash.castFx || !e._dash.beam)) bad();
+      // Saved display names can predate the current roster. Hero IDs are stable.
+      if (e.type === 'hero') e.name = HERO_BY_ID.get(e.heroId).name;
       // GAP-257: migrate saves made before personal blessing was tracked.
       if (e.type === 'hero' && e._starBlessed === undefined) e._starBlessed = e.alive && state._blessing[e.team] > state.time;
     }

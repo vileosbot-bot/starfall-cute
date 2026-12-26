@@ -148,13 +148,13 @@ function loadingHarness() {
   const start = () => { loading.hidden = false; ctx.renderLoading(); };
   const finish = async () => {
     game.world = { player: { heroId: 'assassin', lane: 'jungle' }, options: { difficulty: 'easy' }, entities: [
-      { type: 'hero', team: 'blue', name: '荆轲', heroId: 'assassin', isPlayer: true },
+      { type: 'hero', team: 'blue', name: '库洛米', heroId: 'assassin', isPlayer: true },
       { type: 'hero', team: 'red', name: 'red', heroId: 'tank' }
     ] }; game.screen = 'battle'; loading.hidden = true; ctx.renderLoading();
     assert.equal(progress.value, 50);
     assert.equal(find('#loading-stage').textContent, '点亮星辉与光影…');
     assert.equal(find('#loading-percent').textContent, '50%');
-    assert.equal(find('#loading-hero').textContent, '荆轲 · 刺客');
+    assert.equal(find('#loading-hero').textContent, '库洛米 · 刺客');
     assert.equal(find('#loading-difficulty').textContent, '简单');
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(progress.value, 100);
@@ -165,12 +165,12 @@ test('r331 selected hero and both teams are populated before world creation', ()
   const h = loadingHarness();
   const html = read('index.html');
   assert.match(html, /<h2>星陨高原<\/h2>/);
-  assert.match(html, /id="loading-subtitle">5v5 对战.*你的英雄：.*id="loading-hero".*对手难度：.*id="loading-difficulty"/);
+  assert.match(html, /id="loading-subtitle">5v5 对战.*你的萌宠：.*id="loading-hero".*对手难度：.*id="loading-difficulty"/);
   h.find('[data-difficulty][aria-checked="true"]').dataset = { difficulty: 'hard' };
   h.find('#roster [aria-selected="true"]').dataset = { hero: 'mage' };
   h.start();
   assert.equal(h.game.world, null);
-  assert.equal(h.find('#loading-hero').textContent, '王昭君 · 法师');
+  assert.equal(h.find('#loading-hero').textContent, '美乐蒂 · 法师');
   assert.equal(h.find('#loading-difficulty').textContent, '困难');
   assert.equal(h.find('#loading-enemy').textContent, '困难');
   assert.equal(h.find('#loading-stage').textContent, '汇聚星辰…');
@@ -204,7 +204,7 @@ test('r333 matching World keeps the preview portraits and updates difficulty thr
   h.ctx.renderLoading();
   assert.equal(cards().length, 10);
   cards().forEach((card, i) => assert.equal(card.firstChild, preview[i].firstChild));
-  assert.equal(h.find('#loading-hero').textContent, '荆轲 · 刺客');
+  assert.equal(h.find('#loading-hero').textContent, '库洛米 · 刺客');
   assert.equal(h.find('#loading-enemy').textContent, '困难');
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(h.find('#loading-stage').textContent, '准备就绪');

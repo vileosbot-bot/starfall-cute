@@ -87,7 +87,7 @@ test('heartbeat uses two low transients, pauses with the match and starts when a
   assert.equal(tones.length,2);
 });
 
-test('荆轲命中可见残血敌方英雄提示一次，回复到被动阈值后重新提示', () => {
+test('库洛米命中可见残血敌方英雄提示一次，回复到被动阈值后重新提示', () => {
   const {audio,tones} = fixture();
   const threshold=HEROES.find(hero=>hero.id==='assassin').passive.values.threshold;
   const world=new World({heroId:'assassin',noBots:true,noSpawns:true});

@@ -6,6 +6,10 @@ import { HEROES } from '../dist/sim.js';
 import { PORTRAIT_CAST, RADAR_AXES, heroRadarValues, portraitSVG, portraitURL, observePortraitStatus, observeRadarMotion, observeRadarComparison } from '../dist/portraits.js';
 import { radarVertices, heroRadarSVG, observeHeroRadar } from '../dist/render.js';
 
+// Run the same roster binding as the game before checking SVG and radar labels.
+const appSource = readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
+runInNewContext(appSource.match(/^for .*PORTRAIT_CAST.*$/m)[0], { HEROES, PORTRAIT_CAST });
+
 const scores = {
   tank: [9.6,4.6,9.4,5.4,9], fighter: [7.2,7.6,4.4,7.4,7], mage: [4.2,9,8,2.6,6.2],
   marksman: [3.8,9.6,5,6.8,6.6], assassin: [5.4,9.2,3.4,9.6,3.6],
@@ -328,7 +332,7 @@ test('comparison uses the same five axes and persists through hero and skill ref
     const [x,y] = point.split(',').map(Number);
     assert.ok(Math.hypot(x-expected[i].x,y-expected[i].y)<.13);
   }
-  assert.ok(chart.label.startsWith(`我方 ${ownLabel}。敌方 王昭君`));
+  assert.ok(chart.label.startsWith(`我方 ${ownLabel}。敌方 美乐蒂`));
   assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score}`));
   select.value = 'assassin';
   onChange();
@@ -342,7 +346,7 @@ test('comparison uses the same five axes and persists through hero and skill ref
     chart = makeChart(id); // Skill refresh, then a hero switch to the same hero as the opponent.
     observer.refresh();
     assert.equal(foe.chart,chart);
-    assert.ok(chart.label.includes('敌方 王昭君'));
+    assert.ok(chart.label.includes('敌方 美乐蒂'));
     assert.deepEqual(ownNumbers(),scores[id]);
     assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score}`));
     assert.deepEqual(attributes.get('points').split(' '),vertices);
@@ -360,9 +364,9 @@ test('only hero-kill rows supply a killer portrait and assisted kills supply an 
   const start = source.indexOf('function feedFace(');
   const end = source.indexOf('function showKillBanner(',start);
   const heroes = [
-    { id:1, heroId:'tank', team:'blue', name:'樊哙', isPlayer:true, type:'hero' },
-    { id:2, heroId:'mage', team:'red', name:'王昭君', type:'hero' },
-    { id:3, heroId:'fighter', team:'blue', name:'程咬金', type:'hero' },
+    { id:1, heroId:'tank', team:'blue', name:'大耳狗', isPlayer:true, type:'hero' },
+    { id:2, heroId:'mage', team:'red', name:'美乐蒂', type:'hero' },
+    { id:3, heroId:'fighter', team:'blue', name:'小元宝', type:'hero' },
   ];
   const build = runInNewContext(source.slice(start,end)+'\nbuildFeedRow', {
     world: { player:heroes[0], getEntity:id => heroes.find(hero => hero.id === id) },

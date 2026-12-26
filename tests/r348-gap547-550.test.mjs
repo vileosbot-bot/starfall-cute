@@ -45,9 +45,9 @@ function scene() {
   }
   const created = [];
   const heroes = [
-    { id: 1, heroId: 'fighter', team: 'blue', name: '程咬金', isPlayer: true, type: 'hero' },
-    { id: 2, heroId: 'mage', team: 'red', name: '王昭君', type: 'hero' },
-    { id: 3, heroId: 'tank', team: 'blue', name: '樊哙', type: 'hero' },
+    { id: 1, heroId: 'fighter', team: 'blue', name: '小元宝', isPlayer: true, type: 'hero' },
+    { id: 2, heroId: 'mage', team: 'red', name: '美乐蒂', type: 'hero' },
+    { id: 3, heroId: 'tank', team: 'blue', name: '大耳狗', type: 'hero' },
   ];
   const make = runInNewContext(rowBuilder + '\n(e) => {\n' + handling + '\n}', {
     world: { player: heroes[0], getEntity: id => heroes.find(h => h.id === id) },
@@ -139,12 +139,12 @@ test('GAP-549: cap the visible list to the last two rows only in the existing po
 
 test('GAP-550: assisted hero row keeps one assist group before killer, a single plus and an accessible full label', () => {
   const { add } = scene();
-  const text = '程咬金 <击败> 王昭君（樊哙助攻）';
+  const text = '小元宝 <击败> 美乐蒂（大耳狗助攻）';
   const row = add({ killerId: 1, victimId: 2, assists: [3], text });
   assert.equal(row.classList.contains('has-faces'), true);
   assert.equal(row.attributes.role, 'img');
   assert.equal(row.attributes['aria-label'], text);
-  assert.match(row.innerHTML, /class="feed-text">程咬金 &lt;击败&gt; 王昭君（樊哙助攻）<\/span>/);
+  assert.match(row.innerHTML, /class="feed-text">小元宝 &lt;击败&gt; 美乐蒂（大耳狗助攻）<\/span>/);
   assert.match(row.innerHTML, /feed-assists"><span class="feed-face ally assist"/);
   assert.match(row.innerHTML, /data-ico="sword".*feed-face enemy victim dead/);
   assert.match(css, /\.killfeed \.feed-assists\{[^}]*\border:-1\}/);

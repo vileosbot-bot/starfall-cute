@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#070b16">
-  <meta name="description" content="星陨战纪 Web 复刻版。选择五位英雄，加入一名玩家与九位 AI 的三路对决。支持键鼠与触屏，纯浏览器运行。">
-  <title>星陨战纪 · Starfall</title>
+  <meta name="description" content="星陨萌宠战纪，打开浏览器就能玩。选一位萌宠加入 5v5 三路对战，跟随小兵推塔，摧毁敌方水晶。支持键鼠和触屏操作。">
+  <title>星陨萌宠战纪 · Starfall</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1128'/%3E%3Cpath d='M32 5Q35 27 59 32Q35 37 32 59Q29 37 5 32Q29 27 32 5Z' fill='%23f3cf85'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./hud.css">
 </head>
 <body>
-  <main id="app" aria-label="星陨战纪">
+  <main id="app" aria-label="星陨萌宠战纪">
     <canvas id="stars" aria-hidden="true"></canvas>
     <section id="home" class="screen home" aria-label="标题页">
       <div class="home-decor" aria-hidden="true">
@@ -22,9 +22,9 @@
       </div>
       <div class="home-logo">
         <svg class="emblem" viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="logo-g" x2="0" y2="1"><stop stop-color="#fff9dc"/><stop offset=".5" stop-color="#eec879"/><stop offset="1" stop-color="#a6732d"/></linearGradient></defs><ellipse cx="60" cy="37" rx="39" ry="10" transform="rotate(-17 60 37)" stroke="#9ce4ec" fill="none"/><path d="M60 3 Q64 31 90 36 Q64 41 60 68 Q56 41 30 36 Q56 31 60 3" fill="url(#logo-g)"/><path d="M60 20 Q62 34 76 36 Q62 38 60 52 Q58 38 44 36 Q58 34 60 20" fill="#fffee9"/></svg>
-        <h1 class="game-title">星陨战纪</h1>
+        <h1 class="game-title">星陨萌宠战纪</h1>
         <div class="english-title"><span></span>STARFALL<span></span></div>
-        <p class="tagline">坠星召来历代英杰 · 5v5 对决</p>
+        <p class="tagline">萌宠集结，守护水晶 · 5v5 对决</p>
       </div>
       <div class="home-menu">
         <div class="start-options"><button class="primary start-button" id="start">单人模式</button><a id="dual-mode" class="secondary" href="/coop-game.html" hidden>双人模式</a></div>
@@ -32,12 +32,12 @@
         <label class="tutorial-toggle"><input type="checkbox" id="tutorial-toggle" checked><span>新手引导</span><small>（第一次玩建议打开）</small></label>
         <div class="home-actions"><button class="secondary" data-action="help"><span class="button-icon">⌨</span>操作说明</button><button class="secondary" data-action="journal"><span class="button-icon">▤</span>对战记录</button><button class="secondary" data-action="settings"><span class="button-icon">⚙</span>设置</button><button class="secondary" data-action="saves">读档</button></div>
       </div>
-      <div class="home-caption"><span class="tiny-star">✦</span><span>三路战场</span><i>·</i><span>五位英杰</span><i>·</i><span>推塔夺晶</span></div>
-      <footer class="home-footer">1 名玩家 + 9 名 AI <i>·</i> 全部美术与音效均为程序化生成 <i>·</i> WebGL2 3D 复刻版</footer>
+      <div class="home-caption"><span class="tiny-star">✦</span><span>三路战场</span><i>·</i><span>五位萌宠</span><i>·</i><span>推塔夺晶</span></div>
+      <footer class="home-footer">1 名玩家 + 9 名 AI <i>·</i> 全部美术与音效均为程序化生成 <i>·</i> WebGL2 3D 萌宠版</footer>
     </section>
-    <section id="selection" class="screen selection" aria-label="选择英雄" hidden>
-      <header class="selection-header"><button class="icon-button" id="back-home" aria-label="返回标题">‹</button><h2>选择英雄</h2><span id="coop-room-badge" class="coop-selection-badge" hidden></span><p>星陨高原的坠星之力，召来了不同时代的英杰。</p><div class="header-right"><span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> 切换英雄 <kbd>Enter</kbd> 开始</span><button class="icon-button" data-action="settings" aria-label="设置">⚙</button></div></header>
-      <div class="selection-layout"><div id="roster" class="roster" role="listbox" aria-label="英雄列表"></div><div class="hero-stage"><div class="stage-stars"></div><div class="stage-orbit orbit-1"></div><div class="stage-orbit orbit-2"></div><canvas id="hero-stage-canvas" class="hero-stage-canvas" aria-hidden="true"></canvas><div id="hero-art" class="hero-art"></div><div class="stage-plate"><h3 id="stage-name"></h3><span id="stage-role" class="stage-role"></span><small id="stage-title"></small></div><button class="stage-arrow prev" id="hero-prev" aria-label="上一位英雄">‹</button><button class="stage-arrow next" id="hero-next" aria-label="下一位英雄">›</button></div><aside id="hero-detail" class="hero-detail panel"></aside><div class="selection-go"><div class="difficulty-row"><span id="difficulty-label">对手难度</span><div class="difficulty-seg" id="difficulty" role="radiogroup" aria-label="对手难度"><button data-difficulty="easy" role="radio" aria-checked="false">简单</button><button data-difficulty="normal" role="radio" aria-checked="true">普通</button><button data-difficulty="hard" role="radio" aria-checked="false">困难</button></div><output id="coop-difficulty" hidden></output><small id="difficulty-description">均衡的对抗，适合熟悉 MOBA 的玩家</small></div><button id="enter-match" class="primary">开始对战</button></div></div>
+    <section id="selection" class="screen selection" aria-label="选择萌宠" hidden>
+      <header class="selection-header"><button class="icon-button" id="back-home" aria-label="返回标题">‹</button><h2>选择萌宠</h2><span id="coop-room-badge" class="coop-selection-badge" hidden></span><p>星陨高原上，谁来和你并肩作战？</p><div class="header-right"><span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> 切换萌宠 <kbd>Enter</kbd> 开始</span><button class="icon-button" data-action="settings" aria-label="设置">⚙</button></div></header>
+      <div class="selection-layout"><div id="roster" class="roster" role="listbox" aria-label="萌宠列表"></div><div class="hero-stage"><div class="stage-stars"></div><div class="stage-orbit orbit-1"></div><div class="stage-orbit orbit-2"></div><canvas id="hero-stage-canvas" class="hero-stage-canvas" aria-hidden="true"></canvas><div id="hero-art" class="hero-art"></div><div class="stage-plate"><h3 id="stage-name"></h3><span id="stage-role" class="stage-role"></span><small id="stage-title"></small></div><button class="stage-arrow prev" id="hero-prev" aria-label="上一位萌宠">‹</button><button class="stage-arrow next" id="hero-next" aria-label="下一位萌宠">›</button></div><aside id="hero-detail" class="hero-detail panel"></aside><div class="selection-go"><div class="difficulty-row"><span id="difficulty-label">对手难度</span><div class="difficulty-seg" id="difficulty" role="radiogroup" aria-label="对手难度"><button data-difficulty="easy" role="radio" aria-checked="false">简单</button><button data-difficulty="normal" role="radio" aria-checked="true">普通</button><button data-difficulty="hard" role="radio" aria-checked="false">困难</button></div><output id="coop-difficulty" hidden></output><small id="difficulty-description">对抗适中，适合练习对线和推塔</small></div><button id="enter-match" class="primary">开始对战</button></div></div>
     </section>
     <section id="battle" class="screen battle" aria-label="对局战场" hidden>
       <canvas id="battlefield" aria-label="战场；WASD 移动，右键移动或攻击，Q E R 释放技能" tabindex="0"></canvas>
@@ -104,7 +104,7 @@
     <section id="match-loading" aria-label="对局加载" hidden>
       <header>
         <h2>星陨高原</h2>
-        <p id="loading-subtitle">5v5 对战 <i>◆</i> 你的英雄：<strong id="loading-hero"></strong> <i>◆</i> 对手难度：<strong id="loading-difficulty"></strong></p>
+        <p id="loading-subtitle">5v5 对战 <i>◆</i> 你的萌宠：<strong id="loading-hero"></strong> <i>◆</i> 对手难度：<strong id="loading-difficulty"></strong></p>
       </header>
       <div class="loading-lineup">
         <div><h3><b>蓝色方</b> <span id="loading-blue-side">我方</span></h3><ul id="loading-blue" aria-label="蓝方阵容"></ul></div>

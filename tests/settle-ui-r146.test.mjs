@@ -40,18 +40,18 @@ function makeHero(overrides) {
 
 function makeRichWorld(winner = 'blue') {
   const blue = [
-    makeHero({ id: 1, heroId: 'fighter', name: '程咬金', team: 'blue', isPlayer: true, kills: 9, deaths: 2, assists: 8, goldEarned: 11850, heroDamage: 24680, damageTaken: 19420, structureDamage: 6840 }),
-    makeHero({ id: 2, heroId: 'mage', name: '王昭君', team: 'blue', kills: 6, deaths: 3, assists: 11, goldEarned: 10920, heroDamage: 28140, damageTaken: 9850, structureDamage: 4120 }),
-    makeHero({ id: 3, heroId: 'marksman', name: '李广', team: 'blue', kills: 4, deaths: 3, assists: 9, goldEarned: 9640, heroDamage: 18920, damageTaken: 12100, structureDamage: 5350 }),
-    makeHero({ id: 4, heroId: 'tank', name: '樊哙', team: 'blue', kills: 2, deaths: 2, assists: 13, goldEarned: 8120, heroDamage: 9240, damageTaken: 31800, structureDamage: 2450 }),
-    makeHero({ id: 5, heroId: 'assassin', name: '荆轲', team: 'blue', kills: 1, deaths: 3, assists: 7, goldEarned: 8450, heroDamage: 15100, damageTaken: 11600, structureDamage: 3200 })
+    makeHero({ id: 1, heroId: 'fighter', name: '小元宝', team: 'blue', isPlayer: true, kills: 9, deaths: 2, assists: 8, goldEarned: 11850, heroDamage: 24680, damageTaken: 19420, structureDamage: 6840 }),
+    makeHero({ id: 2, heroId: 'mage', name: '美乐蒂', team: 'blue', kills: 6, deaths: 3, assists: 11, goldEarned: 10920, heroDamage: 28140, damageTaken: 9850, structureDamage: 4120 }),
+    makeHero({ id: 3, heroId: 'marksman', name: '小黄鸭', team: 'blue', kills: 4, deaths: 3, assists: 9, goldEarned: 9640, heroDamage: 18920, damageTaken: 12100, structureDamage: 5350 }),
+    makeHero({ id: 4, heroId: 'tank', name: '大耳狗', team: 'blue', kills: 2, deaths: 2, assists: 13, goldEarned: 8120, heroDamage: 9240, damageTaken: 31800, structureDamage: 2450 }),
+    makeHero({ id: 5, heroId: 'assassin', name: '库洛米', team: 'blue', kills: 1, deaths: 3, assists: 7, goldEarned: 8450, heroDamage: 15100, damageTaken: 11600, structureDamage: 3200 })
   ];
   const red = [
-    makeHero({ id: 6, heroId: 'fighter', name: '敌方程咬金', team: 'red', kills: 7, deaths: 4, assists: 5, goldEarned: 10680, heroDamage: 25400, damageTaken: 16900, structureDamage: 5120 }),
-    makeHero({ id: 7, heroId: 'mage', name: '敌方王昭君', team: 'red', kills: 4, deaths: 5, assists: 6, goldEarned: 9410, heroDamage: 21300, damageTaken: 11200, structureDamage: 3600 }),
-    makeHero({ id: 8, heroId: 'marksman', name: '敌方李广', team: 'red', kills: 2, deaths: 5, assists: 7, goldEarned: 8620, heroDamage: 14750, damageTaken: 13400, structureDamage: 2890 }),
-    makeHero({ id: 9, heroId: 'tank', name: '敌方樊哙', team: 'red', kills: 0, deaths: 4, assists: 9, goldEarned: 7530, heroDamage: 8100, damageTaken: 28950, structureDamage: 1940 }),
-    makeHero({ id: 10, heroId: 'assassin', name: '敌方荆轲', team: 'red', kills: 0, deaths: 4, assists: 4, goldEarned: 7240, heroDamage: 11850, damageTaken: 15200, structureDamage: 1450 })
+    makeHero({ id: 6, heroId: 'fighter', name: '敌方小元宝', team: 'red', kills: 7, deaths: 4, assists: 5, goldEarned: 10680, heroDamage: 25400, damageTaken: 16900, structureDamage: 5120 }),
+    makeHero({ id: 7, heroId: 'mage', name: '敌方美乐蒂', team: 'red', kills: 4, deaths: 5, assists: 6, goldEarned: 9410, heroDamage: 21300, damageTaken: 11200, structureDamage: 3600 }),
+    makeHero({ id: 8, heroId: 'marksman', name: '敌方小黄鸭', team: 'red', kills: 2, deaths: 5, assists: 7, goldEarned: 8620, heroDamage: 14750, damageTaken: 13400, structureDamage: 2890 }),
+    makeHero({ id: 9, heroId: 'tank', name: '敌方大耳狗', team: 'red', kills: 0, deaths: 4, assists: 9, goldEarned: 7530, heroDamage: 8100, damageTaken: 28950, structureDamage: 1940 }),
+    makeHero({ id: 10, heroId: 'assassin', name: '敌方库洛米', team: 'red', kills: 0, deaths: 4, assists: 4, goldEarned: 7240, heroDamage: 11850, damageTaken: 15200, structureDamage: 1450 })
   ];
   const towers = [
     ...Array.from({ length: 7 }, (_, i) => ({ id: 100 + i, type: 'tower', team: 'red', alive: false })),
@@ -304,8 +304,8 @@ test('r146: computeMatchMvp selects winning MVP, losing SVP, peaks and handles t
     winner: 'blue',
     score: { blue: 0, red: 0 },
     entities: [
-      makeHero({ id: 1, heroId: 'mage', name: '王昭君', team: 'blue', isPlayer: true }),
-      makeHero({ id: 2, heroId: 'mage', name: '敌方王昭君', team: 'red' })
+      makeHero({ id: 1, heroId: 'mage', name: '美乐蒂', team: 'blue', isPlayer: true }),
+      makeHero({ id: 2, heroId: 'mage', name: '敌方美乐蒂', team: 'red' })
     ]
   };
   const emptyRes = computeMatchMvp(emptyWorld);
@@ -363,7 +363,7 @@ test('r146: decorateResultModal adds layered banner, MVP/SVP badges, dual stat b
   const strip = modal.querySelector('.result-mvp-strip');
   assert.ok(strip, 'MVP highlight strip injected into banner');
   assert.equal(strip.querySelector('.result-mvp-crest').textContent, 'MVP');
-  assert.equal(strip.querySelector('.result-mvp-name').textContent, '程咬金 · 你');
+  assert.equal(strip.querySelector('.result-mvp-name').textContent, '小元宝 · 你');
   assert.equal(strip.querySelector('.result-mvp-kda').textContent, '9 / 2 / 8');
 
   // Dual comparison bars in kills & towers summary cells
@@ -503,7 +503,7 @@ test('r146: installMatchHud synchronizes scoreboard refreshes and consecutive re
     trigger(overlay);
     assert.ok(modal.classList.contains('is-defeat'));
     assert.ok(!modal.classList.contains('is-victory'));
-    assert.equal(modal.querySelector('.result-mvp-name').textContent, '敌方程咬金');
+    assert.equal(modal.querySelector('.result-mvp-name').textContent, '敌方小元宝');
   } finally {
     globalThis.MutationObserver = prevMO;
   }

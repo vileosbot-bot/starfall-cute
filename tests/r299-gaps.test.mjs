@@ -51,7 +51,7 @@ test('GAP-566 sprite dimensions, minimum and proportional outline, logical coord
     [19, 2, 49, 33, 98, 66, 4.56],
   ]) {
     const { r, measured } = harness(dpr);
-    const text = '程咬金', fill = '#ffe9a6';
+    const text = '小元宝', fill = '#ffe9a6';
     const font = `700 ${size}px "Microsoft YaHei","PingFang SC",system-ui,sans-serif`;
     const s = r._nameSprite(text, size, fill);
     assert.deepEqual([s.w, s.h, s.canvas.width, s.canvas.height], [w, h, pixelW, pixelH]);
@@ -69,7 +69,7 @@ test('GAP-566 sprite dimensions, minimum and proportional outline, logical coord
 
 test('GAP-566 font weight drives measurement and rasterization, and all sprite inputs key the cache', () => {
   const { r, canvases, measured } = harness();
-  const fill = '#cfe6ff', text = '樊哙';
+  const fill = '#cfe6ff', text = '大耳狗';
   const normal = r._nameSprite(text, 13, fill);
   assert.strictEqual(r._nameSprite(text, 13, fill, 700), normal);
   assert.equal(canvases.length, 2, 'a hit creates neither a measure nor a sprite canvas');
@@ -86,7 +86,7 @@ test('GAP-566 font weight drives measurement and rasterization, and all sprite i
     assert.equal(sprite.canvas.calls[2][1], font);
     assert.strictEqual(r._nameSprite(text, 13, fill, weight), sprite);
   }
-  assert.notStrictEqual(r._nameSprite('李广', 13, fill), normal);
+  assert.notStrictEqual(r._nameSprite('小黄鸭', 13, fill), normal);
   assert.notStrictEqual(r._nameSprite(text, 14, fill), normal);
   assert.notStrictEqual(r._nameSprite(text, 13, '#ffd0cb'), normal);
   r.overlayDpr = 2;
@@ -102,7 +102,7 @@ test('GAP-566 187-entry viewport/name/color workload stays cached; the next miss
   const { r, canvases } = harness();
   const entries = [];
   for (let size = 9; size <= 19; size++) {
-    for (const name of ['樊哙', '程咬金', '王昭君', '李广', '荆轲']) {
+    for (const name of ['大耳狗', '小元宝', '美乐蒂', '小黄鸭', '库洛米']) {
       for (const fill of ['#ffe9a6', '#cfe6ff', '#ffd0cb']) entries.push([name, size, fill]);
     }
     for (const name of ['河道巨龙', '星陨巨灵']) entries.push([name, size, '#ffe9a6']);
@@ -124,28 +124,28 @@ test('GAP-566 187-entry viewport/name/color workload stays cached; the next miss
 
 test('GAP-566 resize retains sprites at unchanged overlay DPR and invalidates them when it changes', () => {
   const { r } = harness();
-  const a = r._nameSprite('王昭君', 13, '#ffe9a6');
+  const a = r._nameSprite('美乐蒂', 13, '#ffe9a6');
   r.resize(800, 600, .75, 1);
   assert.equal(r.nameCache.size, 1);
-  assert.strictEqual(r._nameSprite('王昭君', 13, '#ffe9a6'), a);
+  assert.strictEqual(r._nameSprite('美乐蒂', 13, '#ffe9a6'), a);
   r.resize(800, 600, .75, 2);
   assert.equal(r.nameCache.size, 0);
   assert.equal(r._nameCacheDpr, 2);
   assert.equal(r.overlay.width, 1600);
-  const b = r._nameSprite('王昭君', 13, '#ffe9a6');
+  const b = r._nameSprite('美乐蒂', 13, '#ffe9a6');
   assert.notStrictEqual(b, a);
   assert.equal(b.canvas.height, 2 * a.h);
   r.resize(800, 600, 1, 2);
-  assert.strictEqual(r._nameSprite('王昭君', 13, '#ffe9a6'), b);
+  assert.strictEqual(r._nameSprite('美乐蒂', 13, '#ffe9a6'), b);
 });
 
 test('GAP-566 real overlay uses the new sprite dimensions for heroes and both epic variants', () => {
   const { r, images, stack } = harness();
   const unit = (id, name, type, team, x, extra = {}) => ({ id, name, type, team, x, y: 300,
     alive: true, hp: 1000, maxHp: 1000, ...extra });
-  const player = unit(1, '程咬金', 'hero', 'blue', 100);
-  const ally = unit(2, '王昭君', 'hero', 'blue', 230);
-  const enemy = unit(3, '荆轲', 'hero', 'red', 360);
+  const player = unit(1, '小元宝', 'hero', 'blue', 100);
+  const ally = unit(2, '美乐蒂', 'hero', 'blue', 230);
+  const enemy = unit(3, '库洛米', 'hero', 'red', 360);
   const dragon = unit(4, '河道巨龙', 'monster', 'neutral', 490, { variant: 'abyss_drake' });
   const giant = unit(5, '', 'monster', 'neutral', 620, { variant: 'star_colossus' });
   const units = [player, ally, enemy, dragon, giant];

@@ -17,7 +17,7 @@ test('loading preview keeps ten complete cards in the visible panel through rota
     await page.waitForSelector('#loading-red li');
     await page.evaluate(() => Promise.all([...document.querySelectorAll('.loading-lineup img')].map(img => img.decode())));
     assert.equal(await page.textContent('#match-loading h2'), '星陨高原');
-    assert.equal(await page.textContent('#loading-subtitle'), '5v5 对战 ◆ 你的英雄：荆轲 · 刺客 ◆ 对手难度：困难');
+    assert.equal(await page.textContent('#loading-subtitle'), '5v5 对战 ◆ 你的萌宠：库洛米 · 刺客 ◆ 对手难度：困难');
     assert.equal(await page.textContent('.is-player .loading-badge'), '你');
     for (const [width,height] of [[1280,720],[920,834],[844,390],[640,320],[390,844],[320,880],[320,480],[540,400]]) {
       await page.setViewportSize({ width, height });

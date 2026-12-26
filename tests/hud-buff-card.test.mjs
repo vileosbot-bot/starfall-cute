@@ -90,10 +90,10 @@ test('buffModel gates passive stacks by marksman, expiry and positive stacks',()
 });
 
 test('buffTooltip formats stacks, rounded remaining seconds and effect',()=>{
-  const b=entry('passive-stacks',1.2,3,{name:'猿臂连射',stacks:4,effect:'每层提高攻击速度，满层提高移速'});
-  assert.deepEqual(buffTooltip(b).split('\n'),['猿臂连射 ×4','剩余 2 秒',b.effect]);
-  assert.equal(buffTooltip({...b,timeLeft:null}),`猿臂连射 ×4\n${b.effect}`);
-  assert.equal(buffTooltip({...b,stacks:1,timeLeft:null,effect:''}),'猿臂连射');
+  const b=entry('passive-stacks',1.2,3,{name:'水枪连射',stacks:4,effect:'每层提高攻击速度，满层提高移速'});
+  assert.deepEqual(buffTooltip(b).split('\n'),['水枪连射 ×4','剩余 2 秒',b.effect]);
+  assert.equal(buffTooltip({...b,timeLeft:null}),`水枪连射 ×4\n${b.effect}`);
+  assert.equal(buffTooltip({...b,stacks:1,timeLeft:null,effect:''}),'水枪连射');
   assert.equal(buffTooltip(null),'');
 });
 

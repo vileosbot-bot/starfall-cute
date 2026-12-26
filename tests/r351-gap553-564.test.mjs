@@ -15,7 +15,7 @@ function section(start,end) {
 }
 function worldFixture() {
   const [player,ally,enemy,other] = [
-    [1,'blue','fighter','程咬金'],[2,'blue','mage','王昭君'],[3,'red','marksman','李广'],[4,'red','assassin','荆轲']
+    [1,'blue','fighter','小元宝'],[2,'blue','mage','美乐蒂'],[3,'red','marksman','小黄鸭'],[4,'red','assassin','库洛米']
   ].map(([id,team,heroId,name])=>({id,team,heroId,name,type:'hero',alive:true,isPlayer:id===1}));
   return { player, winner:null, events:[], getEntity:id=>[player,ally,enemy,other].find(h=>h.id===id) };
 }
@@ -111,7 +111,7 @@ test('GAP-553: saved dead world reconstructs only the latest sticky player death
   world.events.push(kill(1,3,1),kill(8,4,1));
   const state=queue.step(world,0);
   assert.equal(state.active.eventId,8);
-  assert.match(state.active.text,/荆轲/);
+  assert.match(state.active.text,/库洛米/);
   assert.equal(state.pendingCount,0);
 });
 

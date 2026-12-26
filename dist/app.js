@@ -7,12 +7,24 @@ import { Renderer } from './render.js';
 import { CAMERA_DISTANCE_ORDER, normalizeCameraDistance, Renderer3D, HeroStage, webgl2Available, scheduleHeroPortraits } from './render3d.js';
 import { enableBattleAnimations } from './models3d.js';
 import { drawMinimap, miniToMap, createMinimapPeek, viewedLane } from './minimap.js';
-import { portraitSVG, portraitURL, iconSVG, enableHeroShowcase } from './portraits.js';
+import { PORTRAIT_CAST, portraitSVG, portraitURL, iconSVG, enableHeroShowcase } from './portraits.js';
 import { GameAudio, skillSoundName, planAnnounceBatch, scheduleAnnounces, ANNOUNCE_MAX_PER_BATCH, ANNOUNCE_MAX_WAIT_SEC, ANNOUNCE_VOICE_DELAY_SEC } from './audio.js';
 import { pickEntityAt, nearestAimTarget, pointerPan, minimapMoveCommand, discardCoopGestures } from './controls.js';
 import { createJoystick, bindPress } from './touch.js';
 import { autoBuyModel, skillManaState, buildSteps, shopCard, shopOffer, quickPurchase, renderCombatRecord, primaryOffenseStat, objectiveText, waveCountdown, deathLines, respawnRingProgress, feedObjectiveModel, scoreboardRowState, refreshScoreboard, localTowerName, killBanner, healthBarModel, stepHealthTrail, objectiveTarget, guideArrowModel, isAimCancelDrag, aimCancelState, TOAST_LEAVE_MS, TOAST_ICONS, pushToast, removeToast, buffModel, buffTooltip, LEVEL_UP_MS, NEW_ITEM_MS, xpTooltip, itemTooltip, levelUpTriggered, newItemSlots, autoBuyNote, statsTooltip, hudState } from './hud.js';
 
+
+// Use the roster names for portrait labels and radar comparisons.
+for (const hero of HEROES) PORTRAIT_CAST[hero.id].name = hero.name;
+
+// The radar builds its options before app startup and reuses them across selections.
+const radarNames = new MutationObserver(() => {
+  const options = document.querySelectorAll('.radar-compare option[value]:not([value=""])');
+  if (!options.length) return;
+  radarNames.disconnect();
+  for (const option of options) option.textContent = getHero(option.value).name;
+});
+radarNames.observe(document.getElementById('hero-detail'), { childList: true, subtree: true });
 
 // Keep the HUD in the bundled entry, including standalone deployments.
 installMatchHud(document, () => window.__starfall, portraitURL);
@@ -76,9 +88,9 @@ const getItem = id => ITEMS.find(i=>i.id===id);
 const skillDisplay = {
   fighter: [['axe','爆发'], ['dash','位移'], ['spin','大招']],
   tank: [['dash','位移'], ['shield','护盾'], ['impact','大招']],
-  mage: [['wave','音波'], ['pull','聚敌'], ['chord','大招']],
-  marksman: [['bow','重箭'], ['dash','位移'], ['volley','大招']],
-  assassin: [['dash','位移'], ['fan','飞匕'], ['dagger','大招']]
+  mage: [['wave','花浪'], ['pull','聚敌'], ['chord','大招']],
+  marksman: [['bow','水柱'], ['dash','位移'], ['volley','大招']],
+  assassin: [['dash','位移'], ['fan','飞刃'], ['dagger','大招']]
 };
 const lanes = {top:'上路',mid:'中路',bot:'下路',jungle:'打野'};
 const selectionLane = lane => lanes[typeof coopBridge!=='undefined'&&coopBridge?.team==='red'?viewedLane(lane,'red'):lane] || '';
@@ -428,24 +440,24 @@ const contrastInk = hex => {
 // Guidance is keyed by the local HEROES ids, independent of the selected skill tab.
 const SELECTION_GUIDANCE = {
   tank: {
-    roleBrief:'率先接敌、稳住战线，为身后的队友争取输出空间。',
-    tip:'确认队友能跟上再进场。Q 或 R 击飞后用 E 护盾承压；连续普攻时利用第三击的减速留人。'
+    roleBrief:'举盾率先接敌，击飞冲向队友的敌人。',
+    tip:'等队友跟上，用 Q 或 R 击飞敌人，再开 E 护盾。接上普攻，用第三击减速留人。'
   },
   fighter: {
-    roleBrief:'兼顾生存与近战伤害，适合在边路持续换血。',
-    tip:'用 E 缩短距离，技能之间穿插普攻触发回复。R 期间可以减伤，但仍要避开敌塔的持续火力。'
+    roleBrief:'擅长近战，边路换血时用奶瓶重锤回复生命。',
+    tip:'用 E 滚近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌塔。'
   },
   mage: {
-    roleBrief:'依赖法术射程与区域控制，在队友掩护下制造伤害。',
-    tip:'先用 E 聚拢目标再放 R，Q 可穿过兵线。用连续命中触发三层被动的眩晕，并留足撤退距离。'
+    roleBrief:'用花环聚敌，再用范围法术控制整片战场。',
+    tip:'站在队友身后，用 E 聚敌再放 R。隔着兵线也能用 Q 补花印，叠满三层就能眩晕敌人。'
   },
   marksman: {
-    roleBrief:'以远距离持续火力为主，需要安全的输出位置。',
-    tip:'在安全距离连续命中以维持攻速层数；保留 E 拉开距离，翻跃后一击必暴。用 R 限制敌人的走位。'
+    roleBrief:'用水枪从远距离提供持续火力，翻跃躲开追击。',
+    tip:'连续普攻叠加攻速。用 E 拉开距离，落地后 4 秒内反击追兵，首发普攻必暴。再用 R 封路。'
   },
   assassin: {
-    roleBrief:'游走寻找落单目标，擅长短时爆发而非正面抗伤。',
-    tip:'先从野区积累等级优势，等敌人交出控制技能再切入。优先攻击低血量目标，击杀或助攻后利用刷新的 Q、E 转火。'
+    roleBrief:'从野区绕到侧面，瞄准落单的对手打出爆发。',
+    tip:'先在野区升级，等对手交出控制技能再突袭低血量目标。击杀或助攻后，Q、E 立即刷新。'
   }
 };
 function renderSelected(){
@@ -492,7 +504,7 @@ duoLink?.addEventListener('click', event => {
   display.gesture(preferredScreenOrientation());
   const room = document.createElement('iframe');
   room.id = 'mobile-duo-shell';
-  room.title = '星陨战纪双人联机';
+  room.title = '星陨萌宠战纪双人联机';
   room.allow = 'fullscreen; autoplay';
   const parkedChildren = inherited ? [...appRoot.children].map(node=>[node,node.inert]) : [];
   const close = owner => {
@@ -555,7 +567,7 @@ function beginSoloSelection(trusted){
 $('#start').addEventListener('click',event=>beginSoloSelection(event.isTrusted));
 $('#back-home').addEventListener('click',()=>{clickSound();changeScreen('home');});
 const difficultyNames={easy:'简单',normal:'普通',hard:'困难'};
-const difficultyDescriptions={easy:'对手更宽容，适合第一次来到星陨高原',normal:'均衡的对抗，适合熟悉 MOBA 的玩家',hard:'更果断的对手，需要更好的走位与配合'};
+const difficultyDescriptions={easy:'初到星陨高原？先练练移动和放技能吧',normal:'对抗适中，适合练习对线和推塔',hard:'对手出击更果断，注意走位，跟紧队友'};
 function showDifficulty(value,{locked=false}={}){
   if(!Object.hasOwn(difficultyNames,value))return;
   difficulty=value;
@@ -675,7 +687,7 @@ async function startMatch(options={}){
     if(coopStarting||world||options.resume)return;
     coopStarting=true;$('#enter-match').disabled=true;
     setCoopHeroLock(true);
-    $('#enter-match').textContent='等对方确认英雄…';
+    $('#enter-match').textContent='等对方确认萌宠…';
   }
   closeModal();audio.unlock();pressed.clear();
   if(!online)$('#loading').hidden=false;
@@ -765,7 +777,7 @@ async function startMatch(options={}){
     changeScreen('selection');
   }
   finally{
-    if(online){coopStarting=false;setCoopHeroLock(false);$('#enter-match').disabled=false;$('#enter-match').textContent='确认英雄';}
+    if(online){coopStarting=false;setCoopHeroLock(false);$('#enter-match').disabled=false;$('#enter-match').textContent='确认萌宠';}
     if(coldRevision!==null){
       try { releaseColdBatch(coldBatch,!coldSucceeded); }
       finally {
@@ -1142,25 +1154,25 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
   switch(e.key){
     case 'match_start':
       title='对战开始';
-      subParts=['<span>摧毁敌方水晶就赢</span>'];
+      subParts=['<span>萌宠集合，拆掉敌方水晶！</span>'];
       break;
     case 'minions_spawn':
       title='小兵出发';
-      subParts=['<span>跟着小兵去打架更安全</span>'];
+      subParts=['<span>小兵打头阵，跟上啦！</span>'];
       break;
     case 'super_minions':
       title=isAlly?'我方超级兵出击':isFoe?'敌方超级兵出击':'超级兵出击';
-      subParts=[isAlly?'<span>敌方高地塔已破，这一路的兵更强了</span>':isFoe?'<span>我方高地塔被破，注意回防</span>':`<span class="is-dim">${escape(e.text||'超级兵已加入兵线')}</span>`];
+      subParts=[isAlly?'<span>敌方高地塔已破，跟上大块头！</span>':isFoe?'<span>我方高地塔被破，快回防！</span>':`<span class="is-dim">${escape(e.text||'超级兵已加入兵线')}</span>`];
       break;
     case 'epic_spawn':{
       const monsterName=epicBannerName(e),variant=epicVariantKey(e);
       title=`${monsterName}已刷新`;
       if(variant==='abyss_drake'){
-        subParts=['<span>打掉它：全队每人 +90 金币、+160 经验</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它：全队每人 +90 金币、+160 经验</span>','<span class="is-dim">· 喊上队友！</span>'];
       }else if(variant==='star_colossus'){
-        subParts=['<span>打掉它：全队 80 秒内伤害 +15%、</span>','<span>持续回血、小兵更强</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它：全队 80 秒内伤害 +15%、</span>','<span>持续回血、小兵更强</span>','<span class="is-dim">· 喊上队友！</span>'];
       }else{
-        subParts=['<span>打掉它，全队都有奖励</span>','<span class="is-dim">· 别一个人去</span>'];
+        subParts=['<span>打掉它，全队都有奖励</span>','<span class="is-dim">· 喊上队友！</span>'];
       }
       break;
     }
@@ -1180,23 +1192,23 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
     }
     case 'ace':
       title='团灭';
-      subParts=[isAlly?'<span>敌方全员阵亡，趁现在推塔！</span>':isFoe?'<span>我方全员阵亡，守住水晶！</span>':'<span class="is-dim">全员阵亡</span>'];
+      subParts=[isAlly?'<span>敌方全回泉水啦，快推塔！</span>':isFoe?'<span>我方全员阵亡，复活后一起守！</span>':'<span class="is-dim">全员阵亡</span>'];
       break;
     case 'victory':
       title='敌方水晶已摧毁';
-      subParts=['<span>我方获胜</span>'];
+      subParts=['<span>我方获胜，伸爪击掌！</span>'];
       break;
     case 'defeat':
       title='我方水晶被摧毁';
-      subParts=['<span>敌方获胜</span>'];
+      subParts=['<span>敌方获胜，抱抱队友吧！</span>'];
       break;
     case 'tower_destroyed':{
       const label=towerBannerLabel(e);
       title=isAlly?`敌方${label}告破`:isFoe?`我方${label}失守`:`${label}已摧毁`;
       if(isAlly){
-        subParts=killer?.type==='hero'?[announceHeroSpan(killer),'<span class="is-dim">拆掉了这座塔</span>']:['<span class="is-dim">我方小兵拆掉了这座塔</span>'];
+        subParts=killer?.type==='hero'?[announceHeroSpan(killer),'<span class="is-dim">敲掉了这座塔！</span>']:['<span class="is-dim">我方小兵拆塔立功啦！</span>'];
       }else if(isFoe){
-        subParts=['<span class="is-dim">被敌方拆掉了，注意防守</span>'];
+        subParts=['<span class="is-dim">这路有缺口，快来补防！</span>'];
       }else{
         subParts=[`<span class="is-dim">${escape(e.text||'防御塔已被摧毁')}</span>`];
       }
@@ -1604,6 +1616,10 @@ function resetHudAcquisitionFeedback(){
 }
 function updateBuffs(){
   const box=$('#buffs'),list=buffModel(world);
+  for(const buff of list){
+    if(buff.id==='empowered') Object.assign(buff,{name:'奶瓶锤就绪',icon:'锤',effect:'下一次普攻变为奶瓶重锤'});
+    if(buff.id==='passive-stacks') buff.name='水枪连射';
+  }
   const sig=list.map(b=>`${b.id}:${b.stacks}`).join('|');
   if(sig!==buffSig){
     buffSig=sig;box.replaceChildren();
@@ -2110,9 +2126,20 @@ function openHelp(tab='keys'){
   $('#help-content').innerHTML=`<div class="help-layout">${figures[tab]}${instructions}</div>`;
   $$('[data-help]').forEach(btn=>btn.addEventListener('click',()=>openHelp(btn.dataset.help)));
 }
+// Older journal entries stored only the display name. These keys are read-only migration inputs.
+const legacyJournalIds = new Map([
+  ['樊哙','tank'], ['程咬金','fighter'], ['王昭君','mage'], ['李广','marksman'], ['荆轲','assassin'],
+  ['星璃','mage'], ['风翎','marksman'], ['影刃','assassin']
+]);
+function journalHeroName(record){
+  const current = HEROES.find(hero => hero.id === record.heroId);
+  if(current) return current.name;
+  const id = legacyJournalIds.get(record.hero);
+  return HEROES.find(hero => hero.id === id)?.name ?? record.hero;
+}
 function openJournal(){
   clickSound();const records=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);const rows=Array.isArray(records)?records.slice(0,20):[];
-  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(r.hero)}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">✦</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
+  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(journalHeroName(r))}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">✦</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
 }
 $$('[data-action]').forEach(btn=>btn.addEventListener('click',()=>({settings:openSettings,help:openHelp,journal:openJournal,saves:()=>openSaveSlots()}[btn.dataset.action])()));
 $('#pause-button').addEventListener('click',openSettings);
@@ -2376,7 +2403,7 @@ function showResult(){
   if(resultShown||!world?.winner)return;resultShown=true;const p=world.player,won=world.winner===(p?.team||'blue');audio.play(won?'victory':'defeat');clearMusicReturnTimer();musicReturnTimer=setTimeout(()=>{musicReturnTimer=null;audio.setTrack('menu');},won?2200:1800);
   $('#tutorial').hidden=true;
   if(settings.tutorial){settings.tutorial=false;saveSettings();}
-  const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
+  const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,heroId:p.heroId,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
   showModal('result',`<div class="result-hero ${won?'':'defeat'}"><div class="result-symbol">✦</div><h2>${won?'胜利':'失败'}</h2><p>${won?'VICTORY':'DEFEAT'}</p></div>${boardHTML(false)}`,{wide:'result-modal',footer:'<button class="secondary" id="result-home">返回标题</button><button class="primary" id="result-replay">再来一局</button>'});
   $('#result-home').addEventListener('click',()=>{
     closeModal();world=null;changeScreen('home');
@@ -2799,7 +2826,7 @@ if(coopBridge){
       counter.setAttribute('aria-label',counter.title+' '+counter.querySelector('small').textContent);
     }
     roomBadge.hidden=false;
-    $('#enter-match').textContent='确认英雄';
+    $('#enter-match').textContent='确认萌宠';
     $('#back-home').setAttribute('aria-label','退出房间');
     coopBridge.observeDifficulty?.((value,locked)=>showDifficulty(value,{locked}));
     coopBridge.observeDisplay?.(()=>{syncFullscreenButton();resize();});
