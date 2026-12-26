@@ -159,11 +159,11 @@ test('GAP-369 回城主副文、入场与五秒进度', () => {
 test('GAP-372 横屏常显战绩与补刀数并为双行控件留出播报间距', () => {
   const landscape = width => css.split(`@media(orientation:landscape) and (max-width:${width}px){`)[1]?.split('\n}')[0] || '';
   assert.match(html,/class="hud-cs"[^>]*>.*id="cs"/);
-  assert.match(landscape(920),/\.sb-team>span,\.hud-top-right \.icon-button small\{display:none/);
-  assert.match(landscape(920),/\.hud-top-right \.kda\{display:flex/);
-  assert.match(landscape(920),/\.hud-top-right \.hud-cs\{display:inline-flex/);
-  assert.match(landscape(920),/\.hud-cs #cs\{opacity:1;font-variant-numeric:tabular-nums\}/);
-  assert.doesNotMatch(landscape(920),/\.hud-cs:[^ ]+\s+#cs\{[^}]*opacity:/);
+  assert.match(landscape(1024),/\.sb-team>span,\.hud-top-right \.icon-button small\{display:none/);
+  assert.match(landscape(1024),/\.hud-top-right \.kda\{display:flex/);
+  assert.match(landscape(1024),/\.hud-top-right \.hud-cs\{display:inline-flex/);
+  assert.match(landscape(1024),/\.hud-cs #cs\{opacity:1;font-variant-numeric:tabular-nums\}/);
+  assert.doesNotMatch(landscape(1024),/\.hud-cs:[^ ]+\s+#cs\{[^}]*opacity:/);
   assert.match(landscape(760),/\.scorebar \.sb-icon\{display:none/);
   assert.match(landscape(760),/\.scorebar \.sb-wave\{font-size:10px;padding:1px 6px/);
   assert.doesNotMatch(landscape(760),/\.sb-wave\{[^}]*display:none/);
