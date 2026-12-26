@@ -1,18 +1,13 @@
-// Regression tests for Round 24: Cheng Yaojin (fighter) refinement + 3D/2D/Portrait same-source convergence & HeroStage showcases.
+import { checkColors } from './pet-appearance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import { M, Q, VERTEX_STRIDE, MAT } from '../dist/glkit.js';
-import {
-  HERO_BUILDERS, HERO_SPECS, TANK_PALETTE, FIGHTER_PALETTE, MAGE_PALETTE, MARKSMAN_PALETTE, ASSASSIN_PALETTE,
-  FIGHTER_AXE_SPEC,
-} from '../dist/models3d.js';
+import { HERO_BUILDERS, FIGHTER_AXE_SPEC } from '../dist/models3d.js';
 import {
   HERO_GAIT, HERO_STAGE_PRESETS, HERO_PORTRAIT_CAMERA, evaluateHeroPose,
 } from '../dist/render3d.js';
 import { PORTRAIT_CAST, portraitSVG, portraitURL } from '../dist/portraits.js';
-import { ROOT, serveDist, launch, openGame, startFrozen } from './browser-harness.mjs';
+import { serveDist, launch, openGame, startFrozen } from './browser-harness.mjs';
 
 const DEG = Math.PI / 180;
 const HERO_IDS = ['tank', 'fighter', 'mage', 'marksman', 'assassin'];
@@ -31,23 +26,7 @@ function computePoseFK(model, pose) {
   return W;
 }
 
-function geoBounds(geo, mat = null) {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (let i = 0; i < geo.n; i += VERTEX_STRIDE) {
-    let x = geo.buf[i], y = geo.buf[i + 1], z = geo.buf[i + 2];
-    if (mat) {
-      const p = M.project(mat, x, y, z);
-      x = p[0]; y = p[1]; z = p[2];
-    }
-    if (x < minX) minX = x; if (x > maxX) maxX = x;
-    if (y < minY) minY = y; if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
-  }
-  return { minX, maxX, minY, maxY, minZ, maxZ, dx: maxX - minX, dy: maxY - minY, dz: maxZ - minZ };
-}
-
-// ---- 1. Cheng Yaojin (fighter): kU proportions, worldH ~3.44 (2nd tallest), Xuan-Tie armor + dual 3D brass mirrors, helmet cheek/neck guards + flexible plume, toothy grin + 9-tuft reddish beard, multi-plate skirt, 1.86m Bagua axe + blazing edge + red tassel ----
-test('r24 Cheng Yaojin (fighter): worldH ~3.44, kU proportions, Xuan-Tie armor + dual brass mirrors, cheek/neck helmet + flexible plume, grin + 9-tuft beard, 1.86m axe + tassel', () => {
+test('小元宝 (fighter): proportions, coral headband and twin bottle hammers', () => {
   const cyj = HERO_BUILDERS.fighter('blue');
   const tank = HERO_BUILDERS.tank('blue');
   const mage = HERO_BUILDERS.mage('blue');
@@ -55,12 +34,12 @@ test('r24 Cheng Yaojin (fighter): worldH ~3.44, kU proportions, Xuan-Tie armor +
   const jk = HERO_BUILDERS.assassin('blue');
 
   // World height ~3.44, strictly 2nd tallest: tank > fighter > mage ≈ marksman > assassin
-  assert.ok(cyj.worldHeight >= 3.38 && cyj.worldHeight <= 3.50, `Cheng Yaojin worldHeight ~3.44 (${cyj.worldHeight.toFixed(3)})`);
+  assert.ok(cyj.worldHeight >= 3.38 && cyj.worldHeight <= 3.50, `小元宝 worldHeight ~3.44 (${cyj.worldHeight.toFixed(3)})`);
   assert.ok(tank.worldHeight > cyj.worldHeight && cyj.worldHeight > mage.worldHeight,
     `Height gradient tank(${tank.worldHeight.toFixed(2)}) > fighter(${cyj.worldHeight.toFixed(2)}) > mage(${mage.worldHeight.toFixed(2)})`);
   assert.ok(cyj.worldHeight > lg.worldHeight && cyj.worldHeight > jk.worldHeight);
-  assert.ok(Math.abs(cyj.spec.shoulderX - 0.34) < 0.008, `Cheng Yaojin half-shoulder ~0.34 (${cyj.spec.shoulderX})`);
-  assert.ok(Math.abs(cyj.spec.hipX - 0.15) < 0.008, `Cheng Yaojin hipX ~0.15 (${cyj.spec.hipX})`);
+  assert.ok(Math.abs(cyj.spec.shoulderX - 0.34) < 0.008, `小元宝 half-shoulder ~0.34 (${cyj.spec.shoulderX})`);
+  assert.ok(Math.abs(cyj.spec.hipX - 0.15) < 0.008, `小元宝 hipX ~0.15 (${cyj.spec.hipX})`);
   const headRatio = cyj.height / cyj.headHeight;
   const legRatio = cyj.legHeight / cyj.height;
   assert.ok(headRatio >= 3.8 && headRatio <= 4.1, `head-body ratio ${headRatio.toFixed(2)} in [3.8, 4.1]`);
@@ -75,81 +54,20 @@ test('r24 Cheng Yaojin (fighter): worldH ~3.44, kU proportions, Xuan-Tie armor +
       if (k !== 'weaponL' && k !== 'weaponR') minY = Math.min(minY, geo.buf[i + 1]);
     }
   }
-  assert.ok(Math.abs(minY) < 0.005, `Cheng Yaojin grounded at minY=${minY.toFixed(4)}`);
+  assert.ok(Math.abs(minY) < 0.005, `小元宝 grounded at minY=${minY.toFixed(4)}`);
   for (const m of [MAT.cloth, MAT.skin, MAT.leather, MAT.metal, MAT.crystal, MAT.fur]) {
-    assert.ok(mats.has(m), `Cheng Yaojin uses material ${m}`);
+    assert.ok(mats.has(m), `小元宝 uses material ${m}`);
   }
 
-  // De-mismatch: Torso main armor is Xuan-Tie dark iron (NOT golden saint!), with TWO symmetric protruding 3D brass mirrors on front chest
-  let xuanTieTorso = 0, mirrorL = 0, mirrorR = 0, goldenBackTorso = 0;
-  for (let i = 0; i < cyj.groups.torso.n; i += VERTEX_STRIDE) {
-    const x = cyj.groups.torso.buf[i], y = cyj.groups.torso.buf[i + 1], z = cyj.groups.torso.buf[i + 2];
-    const r = cyj.groups.torso.buf[i + 6], g = cyj.groups.torso.buf[i + 7], b = cyj.groups.torso.buf[i + 8];
-    const mat = Math.round(cyj.groups.torso.buf[i + 10]);
-    if (mat === MAT.metal) {
-      const isDarkIron = Math.abs(r - b) < 0.08 && r < 0.55;
-      const isBrass = r > 0.55 && g > 0.35 && b < 0.52 && (r - b) > 0.25;
-      if (isDarkIron) xuanTieTorso++;
-      if (isBrass && y > 1.15 && y < 1.36 && z > 0.20) {
-        if (x < -0.02) mirrorL++;
-        if (x > 0.02) mirrorR++;
-      }
-      if (isBrass && z < 0.0) goldenBackTorso++; // Back of cuirass must be dark iron, not golden saint!
-    }
+  checkColors(cyj, 'head', 'ffcea4', 'ff5143', '542e39');
+  for (const hand of ['weaponL', 'weaponR']) {
+    checkColors(cyj, hand, 'ff5143', 'fff5cd', '16bdb8', 'ffbc40');
   }
-  assert.ok(xuanTieTorso > 500, `Torso cuirass is predominantly Xuan-Tie dark iron (${xuanTieTorso} verts)`);
-  assert.ok(mirrorL > 100 && mirrorR > 100, `Dual symmetric 3D brass round chest mirrors (L=${mirrorL}, R=${mirrorR})`);
-  assert.equal(goldenBackTorso, 0, 'Back of torso cuirass has ZERO golden-saint bright gold metal');
-
-  // Head: iron helmet with dual cheek guards & rear neck guard, wide grinning teeth, reddish-brown 9-tuft beard, NO rigid red balls on head
-  let ironCheekL = 0, ironCheekR = 0, ironNeckRear = 0, teethVerts = 0, redBeard = 0, rigidRedBall = 0;
-  const hBase = cyj.spec.headBaseY, hH = cyj.spec.headH;
-  for (let i = 0; i < cyj.groups.head.n; i += VERTEX_STRIDE) {
-    const x = cyj.groups.head.buf[i], y = cyj.groups.head.buf[i + 1], z = cyj.groups.head.buf[i + 2];
-    const r = cyj.groups.head.buf[i + 6], g = cyj.groups.head.buf[i + 7], b = cyj.groups.head.buf[i + 8];
-    const mat = Math.round(cyj.groups.head.buf[i + 10]), line = cyj.groups.head.buf[i + 12];
-    if (mat === MAT.metal && Math.abs(r - b) < 0.08 && r < 0.58) {
-      if (y < hBase + hH * 0.62 && x < -0.18) ironCheekL++;
-      if (y < hBase + hH * 0.62 && x > 0.18) ironCheekR++;
-      if (y < hBase + hH * 0.60 && z < -0.20) ironNeckRear++;
-    }
-    if (mat === MAT.cloth && line <= 0.01 && r > 0.90 && g > 0.88 && b > 0.82 && y < hBase + hH * 0.35 && z > 0.16) teethVerts++;
-    if (mat === MAT.fur && y < hBase + hH * 0.42 && r > g * 1.4 && r > b * 1.8) redBeard++;
-    if (mat === MAT.fur && y > hBase + hH + 0.06 && z < -0.10) rigidRedBall++;
-  }
-  assert.ok(ironCheekL > 40 && ironCheekR > 40, `Iron helmet has dual cheek guards (L=${ironCheekL}, R=${ironCheekR})`);
-  assert.ok(ironNeckRear > 40, `Iron helmet has rear neck guard (${ironNeckRear})`);
-  assert.ok(teethVerts >= 18, `Wide toothy heroic grin present (${teethVerts} teeth verts)`);
-  assert.ok(redBeard > 500, `9-tuft reddish-brown beard & curled mustache sculpted (${redBeard} verts)`);
-  assert.equal(rigidRedBall, 0, 'Old rigid trailing red helmet spheres completely removed from static head');
-
-  // Flexible multi-segment red helmet plume (plume0/1/2) & red axe tassel (tassel0/1) in model.extras
-  for (const key of ['plume0', 'plume1', 'plume2', 'tassel0', 'tassel1']) {
-    assert.ok(cyj.extras?.[key]?.count > 150, `Flexible chain extra '${key}' built (${cyj.extras?.[key]?.count} verts)`);
-  }
-
-  // Multi-plate war skirt (hips metal tassets + crimson swallowtail panels with team trim)
-  assert.ok(cyj.groups.hips.count > 1800, `Multi-plate war skirt replaces old 4 flat quads (${cyj.groups.hips.count} hips verts)`);
-
-  // 1.86m Bagua Xuanhua axe with blazing orange edge (#ffb057) & brass Bagua medallion
-  const axeB = geoBounds(cyj.groups.weaponR);
-  assert.ok(Math.abs(axeB.dy - FIGHTER_AXE_SPEC.length) < 0.08, `Xuanhua axe length ~1.86 (${axeB.dy.toFixed(3)})`);
-  let blazingEdge = 0, baguaBrass = 0;
-  for (let i = 0; i < cyj.groups.weaponR.n; i += VERTEX_STRIDE) {
-    const r = cyj.groups.weaponR.buf[i + 6], g = cyj.groups.weaponR.buf[i + 7], b = cyj.groups.weaponR.buf[i + 8];
-    const mat = Math.round(cyj.groups.weaponR.buf[i + 10]), line = cyj.groups.weaponR.buf[i + 12];
-    if (mat === MAT.crystal && line <= 0.01 && r > 0.90 && g > 0.55 && b < 0.72) blazingEdge++;
-    if (mat === MAT.metal && line <= 0.01 && r > 0.75 && g > 0.50 && b < 0.55) baguaBrass++;
-  }
-  assert.ok(blazingEdge > 100, `Xuanhua axe has blazing orange glowing edge (${blazingEdge} verts)`);
-  assert.ok(baguaBrass > 150, `Xuanhua axe has brass Bagua medallion (${baguaBrass} verts)`);
-  assert.equal(FIGHTER_PALETTE.ironDark, '#2c2729');
-  assert.equal(FIGHTER_PALETTE.brass, '#e2a13a');
-  assert.equal(FIGHTER_PALETTE.edge, '#ffb057');
+  assert.equal(cyj.groups.weaponL.n, cyj.groups.weaponR.n);
 });
 
-// ---- 2. Cheng Yaojin bespoke poses: shoulder-carry run, axe-propped idle, two-handed combo (left-hand IK on shaft), s1/s2, ult horizontal axe 2.4 rev/s spin ----
-test('r24 Cheng Yaojin poses: shoulder-carry run, TU stance-carry idle, two-handed atkA/atkB combo with left-hand IK, s1/s2 & ult horizontal axe spin', () => {
+// ---- 2. 小元宝 bespoke poses: shoulder-carry run, axe-propped idle, two-handed combo (left-hand IK on shaft), s1/s2, ult horizontal axe 2.4 rev/s spin ----
+test('r24 小元宝 poses: shoulder-carry run, TU stance-carry idle, two-handed atkA/atkB combo with left-hand IK, s1/s2 & ult horizontal axe spin', () => {
   const cyj = HERO_BUILDERS.fighter('blue');
   const s = cyj.spec, A = FIGHTER_AXE_SPEC;
   const gripErr = (pose, gY = A.gripLY) => {
@@ -218,60 +136,20 @@ test('r24 Cheng Yaojin poses: shoulder-carry run, TU stance-carry idle, two-hand
   assert.ok(ultErr < 0.08, `ult grips axe with both hands (left-hand IK err=${ultErr.toFixed(3)}m)`);
 });
 
-// ---- 3. 3D / 2D / Portrait SVG fallback same-source convergence (zero legacy mismatches across all 5 heroes) ----
-test('r24 3D/2D/Portrait same-source convergence: render.js & portraits.js aligned with 3D *_PALETTE, HeroStage presets & portrait cameras', () => {
-  // 2D render.js Cheng Yaojin sync: Xuan-Tie dark iron + dual brass mirrors + iron helmet + red plume + blazing axe edge + red tassel
-  const renderSrc = fs.readFileSync(path.join(ROOT, 'dist', 'render.js'), 'utf8');
-  assert.match(renderSrc, /fighter:\s*\{[^}]*cloth:\s*'#cc3a26'[^}]*metal:\s*'#e2a13a'[^}]*dark:\s*'#2c2729'/, 'render.js HERO_STYLE.fighter matches FIGHTER_PALETTE');
-  assert.match(renderSrc, /#ffb057/, 'render.js draws Cheng Yaojin blazing orange axe edge');
-  assert.match(renderSrc, /flowing flexible red plume/i, 'render.js draws Cheng Yaojin red-plume iron helmet');
-
-  // Fallback SVG portraits.js: all 5 heroes match upgraded 3D palettes & signature props, zero legacy mismatches
-  assert.equal(PORTRAIT_CAST.tank.color, TANK_PALETTE.bronze);
-  assert.equal(PORTRAIT_CAST.fighter.color, FIGHTER_PALETTE.red);
-  assert.equal(PORTRAIT_CAST.fighter.dark, FIGHTER_PALETTE.ironDark);
-  assert.equal(PORTRAIT_CAST.mage.color, MAGE_PALETTE.cloak);
-  assert.equal(PORTRAIT_CAST.marksman.color, MARKSMAN_PALETTE.robe);
-  assert.equal(PORTRAIT_CAST.assassin.dark, ASSASSIN_PALETTE.suit);
-
-  const svgTank = portraitSVG('tank', { full: true });
-  assert.match(svgTank, /data-part="tank-mane"/);
-  assert.match(svgTank, /data-part="tank-headband"/);
-  assert.match(svgTank, /data-part="tank-lacquer-shield"/);
-  assert.match(svgTank, /data-part="tank-han-sword"/);
-
-  const svgFighter = portraitSVG('fighter', { full: true });
-  assert.match(svgFighter, /data-part="fighter-helmet"/);
-  assert.match(svgFighter, /data-part="fighter-plume"/);
-  assert.match(svgFighter, /data-part="fighter-brass-mirrors"/);
-  assert.match(svgFighter, /data-part="fighter-grin"/);
-  assert.match(svgFighter, /data-part="fighter-axe-tassel"/);
-  assert.match(svgFighter, /#ffb057/);
-
-  const svgMage = portraitSVG('mage', { full: true });
-  assert.match(svgMage, /data-part="mage-crimson-cloak"/);
-  assert.match(svgMage, /data-part="mage-fur-collar"/);
-  assert.match(svgMage, /data-part="mage-fur-brim"/);
-  assert.match(svgMage, /data-part="mage-huadian"/);
-  assert.match(svgMage, /data-part="mage-pipa"/);
-  assert.doesNotMatch(svgMage, /#8bdaf4|#a4dce7|#b8f1ef/i, 'Wang Zhaojun SVG completely purged of old ice-blue crystal crown colors');
-
-  const svgMarksman = portraitSVG('marksman', { full: true });
-  assert.match(svgMarksman, /data-part="marksman-cap-feathers"/);
-  assert.match(svgMarksman, /data-part="marksman-frosted-sideburns"/);
-  assert.match(svgMarksman, /data-part="marksman-left-pauldron"/);
-  assert.match(svgMarksman, /data-part="marksman-recurve-bow"/);
-  assert.doesNotMatch(svgMarksman, /#91c992|#779a75/i, 'Li Guang SVG completely purged of old grass-green palette');
-
-  const svgAssassin = portraitSVG('assassin', { full: true });
-  assert.match(svgAssassin, /data-part="assassin-topknot"/);
-  assert.match(svgAssassin, /data-part="assassin-bare-face"/);
-  assert.match(svgAssassin, /data-part="assassin-ink-scarf"/);
-  assert.match(svgAssassin, /data-part="assassin-scroll-tube"/);
-  assert.match(svgAssassin, /data-part="assassin-main-dagger"/);
-  assert.doesNotMatch(svgAssassin, /-hood\)/, 'Jing Ke SVG completely purged of western purple hood');
-
+test('five pet names, SVG accessories, stage presets and cameras', () => {
+  const pets = {
+    tank: ['大耳狗', /data-part="cinnamon-shield"/g, 1],
+    fighter: ['小元宝', /data-part="bottle-hammer"/g, 2],
+    mage: ['美乐蒂', /href="#[^"]+-flower"/g, 5],
+    marksman: ['小黄鸭', /data-part="water-gun"/g, 1],
+    assassin: ['库洛米', /data-part="skull-pin"/g, 1],
+  };
   for (const id of HERO_IDS) {
+    const [name, part, count] = pets[id];
+    assert.equal(PORTRAIT_CAST[id].name, name);
+    const svg = portraitSVG(id, { full: true });
+    assert.equal(svg.match(part)?.length, count, name);
+    assert.ok(svg.includes(PORTRAIT_CAST[id].skin), name);
     assert.ok(portraitURL(id).startsWith('data:image/svg+xml'), `${id} fallback portraitURL valid`);
     assert.ok(HERO_STAGE_PRESETS[id]?.actions?.length >= 3, `${id} HeroStage preset defines >=3 rotating showcase actions`);
     assert.ok(HERO_PORTRAIT_CAMERA[id]?.dist > 2.0, `${id} offscreen 3D portrait camera configured`);
@@ -333,7 +211,7 @@ test('r24 WebGL2 offscreen 3D portraits, HeroStage 5-hero showcase & select/HUD 
       assert.notEqual(r.act0, r.act1, `${id} HeroStage cycles between distinct showcase actions (${r.act0} -> ${r.act1})`);
     }
 
-    // Enter battle as Cheng Yaojin and verify HUD portrait src === select screen portrait src (100% same-source!)
+    // Enter battle as 小元宝 and verify HUD portrait src === select screen portrait src (100% same-source!)
     const selectFighterSrc = selectCheck.imgs.find(i => i.id === 'fighter').src;
     await startFrozen(page, { heroId: 'fighter', seed: 1122, seconds: 2, clock: 1.5 });
     const hudCheck = await page.evaluate(() => ({
@@ -350,8 +228,8 @@ test('r24 WebGL2 offscreen 3D portraits, HeroStage 5-hero showcase & select/HUD 
   }
 });
 
-// ---- 5. WebGL2 Cheng Yaojin combat runtime: shoulder-carry run, combo, s1/s2/ult spin & 10-hero mirror match readability smoke ----
-test('r24 WebGL2 Cheng Yaojin combat poses (s1/s2/ult spin) & 10-hero mirror team readability smoke', async t => {
+// ---- 5. WebGL2 小元宝 combat runtime: shoulder-carry run, combo, s1/s2/ult spin & 10-hero mirror match readability smoke ----
+test('r24 WebGL2 小元宝 combat poses (s1/s2/ult spin) & 10-hero mirror team readability smoke', async t => {
   const { browser, skip } = await launch();
   if (skip) { t.skip(skip); return; }
   const server = await serveDist();
@@ -394,15 +272,15 @@ test('r24 WebGL2 Cheng Yaojin combat poses (s1/s2/ult spin) & 10-hero mirror tea
       };
     });
 
-    assert.equal(combat.c1, true, 'Cheng Yaojin s1 cast succeeded');
-    assert.equal(combat.c2, true, 'Cheng Yaojin s2 cast succeeded');
-    assert.equal(combat.c3, true, 'Cheng Yaojin ult cast succeeded');
-    assert.equal(combat.spinActive, true, 'Cheng Yaojin ult spin aura & spin pose active');
+    assert.equal(combat.c1, true, '小元宝 s1 cast succeeded');
+    assert.equal(combat.c2, true, '小元宝 s2 cast succeeded');
+    assert.equal(combat.c3, true, '小元宝 ult cast succeeded');
+    assert.equal(combat.spinActive, true, '小元宝 ult spin aura & spin pose active');
     assert.equal(combat.heroCount, 10, 'All 10 heroes (blue 5 + red 5) rendered together');
     assert.equal(combat.blueCount, 5);
     assert.equal(combat.redCount, 5);
     assert.ok(combat.drawCalls > 150, `10-hero teamfight rendered full articulated meshes + outlines (${combat.drawCalls} drawCalls)`);
-    assert.deepEqual(errors, [], 'Zero WebGL2/page errors during Cheng Yaojin skill combat & 10-hero teamfight');
+    assert.deepEqual(errors, [], 'Zero WebGL2/page errors during 小元宝 skill combat & 10-hero teamfight');
     await context.close();
   } finally {
     await browser.close();
