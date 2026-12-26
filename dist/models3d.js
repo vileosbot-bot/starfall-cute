@@ -692,7 +692,7 @@ function plate(geo, pts, thick, m) {
 
 // Plush heroes share the animation skeleton. Only the mesh extends past the
 // anatomical head spec. Tilt facial features up toward the lane camera.
-function plush(geo, color, mat = MAT.fur, line = 1, team = 0) {
+function plush(geo, color, mat = MAT.fur, line = .78, team = 0) {
   return geo.style({ mat, line, team, ao: 1 }).color(color);
 }
 
@@ -701,12 +701,19 @@ function plushBody(s, coat, suit, trim, feet = coat) {
   plush(g.hips, suit, MAT.cloth).sphere(w+.04,.32,w*.82,0,.74,0,14,8);
   plush(g.torso, suit, MAT.cloth).sphere(w+.025,.43,w*.84,0,1.04,0,10,6);
   plush(g.torso, coat).sphere(w*.74,.31,w*.43,0,1.015,w*.52,8,5);
-  plush(g.torso, trim, MAT.metal).sphere(.078,.078,.045,0,1.21,w*.89,8,5);
+  const clasp = plush(g.torso, trim, MAT.metal, 0), center = [0,1.19,w*.92];
+  fieldFacet(clasp, trim, '#fff2b8', center, [.092,0,0],[0,.104,0],[0,0,.058]);
+  fieldFacet(clasp, trim, trim, center, [-.092,0,0],[0,.104,0],[0,0,-.09]);
   for (const side of [-1,1]) {
     const suffix = side < 0 ? 'L' : 'R', x = side*w, leg = side*s.hipX;
     const arm = g['arm'+suffix], fore = g['fore'+suffix], shin = g['shin'+suffix];
     plush(arm, suit, MAT.cloth).sphere(r*1.32,.237,r*1.32,x,(s.shoulderY+s.elbowY)/2,0,8,5);
-    plush(arm, '#ffffff', MAT.cloth, 1, 1).sphere(r*1.45,.115,r*1.45,x,s.shoulderY-.015,0,8,5);
+    // Echo the eight-sided minion helmets, with a soft crown and a gold hem.
+    const cap = {seg:8, x, y:s.shoulderY-.035, caps:false};
+    lathe(plush(arm, '#ffffff', MAT.cloth, .78, 1),
+      [[r*1.60,-.067],[r*1.65,.005],[r*1.39,.087],[0,.126]],cap);
+    lathe(plush(arm, '#e2b64e', MAT.metal, 0),
+      [[0,-.103],[r*1.46,-.103],[r*1.64,-.087],[r*1.60,-.067]],cap);
     plush(fore, coat).sphere(r,.21,r,x,(s.elbowY+s.handY)/2,.02,8,5);
     fore.sphere(r*1.33,r*1.35,r*1.35,x,s.handY,.04,8,5);
     plush(fore, trim, MAT.leather).sphere(r*1.19,.055,r*1.19,x,s.handY+.115,.03,8,5);
