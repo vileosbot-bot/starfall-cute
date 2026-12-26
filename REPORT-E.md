@@ -55,3 +55,10 @@ node --test --test-name-pattern='^1 ·|^announce banner:' tests/r305-gaps.test.m
 - Node 22 下 `npm run check`、`git diff --check` 通过。首轮 `node --test --test-concurrency=3 tests/{r305-gaps,r244-gaps,r308-loading-percent,r331-loading,r333-loading,select-result-settings-style}.test.mjs` 通过 58/61，未跳过。最终整理 CSS 后选人样式套件单跑 5/5。
 - 首轮失败均在 r331 入场可见时长与进度采样检查。单独复跑三项时 390×844 通过，1280×720 和 768×884（2D）均进入战斗，但最后采到的进度分别为 80% 与 48%，未采到 100%。
 - 对照复测使用 `node --test --test-name-pattern='1280x720|768x884' tests/r331-loading.test.mjs`。先在临时副本使用三轮提交 814a5b3 的两份 CSS，再测本轮。两组均通过 768×884，均未通过 1280×720。桌面两组均进入 3D 战斗且采样无断层，末次采样分别为 83% 和 84%，无法确认 100% 帧可见。合计 60/61 项有通过记录。未修改入场计时或测试阈值。
+
+## 五轮 · 战斗播报终审
+
+- 按仓库实际路径仅修改 `dist/hud.css` 与本报告。播报标题、边线和爱心共用友方樱粉、敌方珊瑚红、中立浅蓝三色，光晕沿用阵营色。合并重复的底板渐变，保持中心透明度、布局尺寸、动画和事件逻辑。
+- Chromium 使用 Noto CJK、2D 冻结开局、减少动态效果，注入三杀事件并固定预览时间。逐张复核 `~/reports/cute-E5/{1280,390,844,320}.png` 的顶部截图。四种视口下标题和副文案均在屏内，未遮挡小地图或比分。844×390 下底部副文案与场景塔名有局部重叠，保留原定位。未做真机或 3D 长局验证。
+- Node 22 下 `npm run check`、`git diff --check` 通过。最终样式执行 `node --test tests/hud-polish-r129.test.mjs tests/hud-responsive.test.mjs` 通过 5/5，无跳过。
+- `tests/visual.test.mjs` 的 killfeed portraits 用例通过。announce banner 综合用例首轮和单独复跑均在输出结果前以 143 退出，未确认通过。未重跑旧版截图基准。
