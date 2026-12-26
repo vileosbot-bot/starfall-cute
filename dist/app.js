@@ -413,7 +413,7 @@ const SLOT_NAMES=['一技能','二技能','大招'];
 function skillTags(s,label){
   const v=s.values||{},tags=[];
   tags.push(label);if(label!=='位移' && (v.dashSpeed||v.leapTime||v.vanish))tags.push('位移');if(v.slow)tags.push('减速');if(v.knockup||v.stun)tags.push('控制');if(v.shield&&label!=='护盾')tags.push('护盾');if(v.haste||v.asBonus)tags.push('加速');if(v.reduction)tags.push('减伤');
-  tags.push({cone:'面前一片扇形',direction:'直线方向',position:'指定区域',self:'身边一圈',target:'指定敌方英雄'}[s.castType]||'');
+  tags.push({cone:'面前一片扇形',direction:'直线方向',position:'指定区域',self:'身边一圈',target:'指定敌方萌宠'}[s.castType]||'');
   return tags.filter(Boolean);
 }
 const span=a=>Array.isArray(a)?(a[0]===a[a.length-1]?`${a[0]}`:`${a[0]}~${a[a.length-1]}`):`${a}`;
@@ -1680,7 +1680,7 @@ function updateAutoBuy(model,now=performance.now()){
     autoBuyButton.dataset.id=item.id;
     autoBuyButton.innerHTML=`${iconSVG(item.id,{color:item.color})}<strong>${escape(item.name)}</strong><span></span>`;
   }
-  const label=autoBuyButton.querySelector('span'), text=`${tag} · ◈ ${price}`;
+  const label=autoBuyButton.querySelector('span'), text=`${tag} · ● ${price}`;
   if(label.textContent!==text)label.textContent=text;
 }
 
@@ -1917,7 +1917,7 @@ function updateHUD(){
 }
 
 const tutorialSteps=[
-  {key:'move',title:'移动',text:'按 W A S D 移动，或鼠标右键点地面。',touchText:'拖动左下角摇杆移动英雄，松开摇杆停止。'},
+  {key:'move',title:'移动',text:'按 W A S D 移动，或鼠标右键点地面。',touchText:'拖动左下角摇杆移动萌宠，松开摇杆停止。'},
   {key:'attack',title:'普攻',text:'右键点敌人，或按空格 / 右下角普攻键攻击最近目标。',touchText:'轻点敌方单位或右下角普攻按钮，攻击最近的目标。'},
   {key:'skill',title:'技能',text:'按 Q / E / R 进入技能瞄准，再点击释放。',touchText:'轻点技能按钮施放；按住并拖动技能按钮可调整瞄准方向。'},
   {key:'shop',title:'装备',text:'点击小地图下方的钱袋（P）打开商店，购买装备。',touchText:'点击小地图下方的钱袋打开商店，选择装备购买。'},
@@ -2114,7 +2114,7 @@ function showQuit(){
 function openHelp(tab='keys'){
   if(!['keys','touch','win'].includes(tab))tab='keys';
   clickSound();showModal('help',`<div class="help-tabs"><button data-help="keys" class="${tab==='keys'?'active':''}">键盘鼠标</button><button data-help="touch" class="${tab==='touch'?'active':''}">触屏操作</button><button data-help="win" class="${tab==='win'?'active':''}">怎么赢</button></div><div id="help-content"></div>`,{title:'操作说明',pause:screen==='battle'});
-  const tables={keys:[['W A S D','移动英雄'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭团子商店'],['Tab','按住查看双方战况'],['C','镜头回到英雄'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制英雄移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到英雄'],['商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
+  const tables={keys:[['W A S D','移动萌宠'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭团子商店'],['Tab','按住查看双方战况'],['C','镜头回到萌宠'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制萌宠移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到萌宠'],['商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
   // GAP-447: orig-ref sf-howto @1522697 has a figure and numbered instructions.
   // The diagrams use only existing control labels; no original artwork is copied.
   const figures={
@@ -2122,7 +2122,7 @@ function openHelp(tab='keys'){
     touch:`<figure class="help-figure help-touch" aria-hidden="true"><div class="help-touch-field"><div class="help-stick"><i></i></div><div class="help-touch-skills"><i>Q</i><i>E</i><i>R</i><b>攻</b></div></div><figcaption>左侧摇杆 · 右侧技能与攻击键</figcaption></figure>`,
     win:`<figure class="help-figure help-win" aria-hidden="true"><div class="help-win-path"><span>兵线</span><b>↓</b><span>防御塔</span><b>↓</b><span>水晶</span></div><figcaption>发育 · 推塔 · 摧毁水晶</figcaption></figure>`
   };
-  const instructions=tab==='win'?'<ol class="help-objectives"><li class="objective-step"><span>Ⅰ</span><div><h3>跟随兵线，获得成长</h3><p>每 30 秒生成一波小兵。补刀、击败敌人、参与团战和打野都能获得金币与经验。升级解锁更强技能。</p></div></li><li class="objective-step"><span>Ⅱ</span><div><h3>推塔需要一步一步</h3><p>每路三座塔依次解锁。敌塔优先攻击小兵，但你攻击塔下敌方英雄会引来塔的仇恨。没有己方小兵时，防御塔会获得减伤。</p></div></li><li class="objective-step"><span>Ⅲ</span><div><h3>攻破高地，摧毁水晶</h3><p>摧毁任意一路高地塔，即可攻击敌方水晶。摧毁水晶获得胜利。阵亡后会在泉水复活，回城也能恢复生命与法力。</p></div></li></ol>':`<ol class="help-steps">${tables[tab].map(([a,b])=>`<li><strong>${escape(a)}</strong><span>${escape(b)}</span></li>`).join('')}</ol>`;
+  const instructions=tab==='win'?'<ol class="help-objectives"><li class="objective-step"><span>Ⅰ</span><div><h3>跟随兵线，获得成长</h3><p>每 30 秒生成一波小兵。补刀、击败敌方萌宠、参与团战和打野都能获得金币与经验。升级解锁更强技能。</p></div></li><li class="objective-step"><span>Ⅱ</span><div><h3>推塔需要一步一步</h3><p>每路三座塔依次解锁。敌塔优先攻击小兵，但你攻击塔下敌方萌宠会引来塔的仇恨。没有己方小兵时，防御塔会获得减伤。</p></div></li><li class="objective-step"><span>Ⅲ</span><div><h3>攻破高地，摧毁水晶</h3><p>摧毁任意一路高地塔，即可攻击敌方水晶。摧毁水晶获得胜利。你的萌宠阵亡后会在泉水复活，回城也能恢复生命与法力。</p></div></li></ol>':`<ol class="help-steps">${tables[tab].map(([a,b])=>`<li><strong>${escape(a)}</strong><span>${escape(b)}</span></li>`).join('')}</ol>`;
   $('#help-content').innerHTML=`<div class="help-layout">${figures[tab]}${instructions}</div>`;
   $$('[data-help]').forEach(btn=>btn.addEventListener('click',()=>openHelp(btn.dataset.help)));
 }
@@ -2139,7 +2139,7 @@ function journalHeroName(record){
 }
 function openJournal(){
   clickSound();const records=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);const rows=Array.isArray(records)?records.slice(0,20):[];
-  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(journalHeroName(r))}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">✦</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
+  showModal('journal',rows.length?rows.map(r=>`<div class="history-row ${r.won?'win':'loss'}"><strong>${r.won?'胜利':'失败'}</strong><span>${escape(journalHeroName(r))}<br><small>${escape(r.kda)} · ${escape(r.duration)}</small></span><span class="history-meta">${escape(r.date)}<br>${escape(r.difficulty)}</span></div>`).join(''):'<div class="history-empty"><span style="font-size:40px;color:#c3a65d">★</span><strong>你的传奇，由此开始</strong>完成一场对局后，可在这里查看结果与战绩。</div>',{title:'对战记录'});
 }
 $$('[data-action]').forEach(btn=>btn.addEventListener('click',()=>({settings:openSettings,help:openHelp,journal:openJournal,saves:()=>openSaveSlots()}[btn.dataset.action])()));
 $('#pause-button').addEventListener('click',openSettings);
@@ -2175,7 +2175,7 @@ function updateQuickBuy(){
   if(quickButton.dataset.id===item.id && Number(quickButton.dataset.price)===price)return;
   quickButton.dataset.id=item.id;
   quickButton.dataset.price=price;
-  quickButton.innerHTML=`${iconSVG(item.id,{color:item.color})}<strong>${escape(item.name)}</strong><span>${tag} · ◈ ${price}</span>`;
+  quickButton.innerHTML=`${iconSVG(item.id,{color:item.color})}<strong>${escape(item.name)}</strong><span>${tag} · ● ${price}</span>`;
 }
 quickButton.addEventListener('click',()=>{
   const offer=quickPurchase(world,modalType);
@@ -2229,7 +2229,7 @@ function renderShopCard(item,steps){
   return `<button class="item-card ${card.owned?'owned':''} ${!shopSellSelection&&item.id===shopItemId?'selected':''}" data-item="${item.id}">
     <span class="item-meta">${number}${shoes}<span class="item-status">${card.status}</span></span>
     <span class="item-art">${iconSVG(item.id,{color:item.color})}</span><strong>${escape(item.name)}</strong>
-    <span class="item-use">${escape(card.use)}</span><small>◈ ${card.price}</small></button>`;
+    <span class="item-use">${escape(card.use)}</span><small>${card.price} 金币</small></button>`;
 }
 function renderShop(){
   if(modalType!=='shop'||!world)return;
@@ -2241,7 +2241,7 @@ function renderShop(){
   if(!sale)shopSellSelection=null;
   shopInventoryKey=player.items.join();
   const done=steps.filter(s=>s.done).length;
-  const hint=next?`下一件 · ${next.item.name} ◈ ${shopOffer(player,next.item).price}`:done===steps.length?'出装完成':'装备栏已满';
+  const hint=next?`下一件 · ${next.item.name} · ${shopOffer(player,next.item).price} 金币`:done===steps.length?'出装完成':'装备栏已满';
   $('#shop-prog').innerHTML=`<strong>推荐出装 ${done}/${steps.length}</strong><span class="steps">${steps.map(s=>
     `<i class="${s.done?'is-done':s.next?'is-next':''}" title="${escape(s.item.name)}">${s.done?'✓':s.number}</i>`).join('')}</span><span>${escape(hint)}</span>`;
   const items=shopCategory==='推荐'?steps.map(s=>s.item):ITEMS.filter(i=>shopCategory==='全部'||i.category===shopCategory);
@@ -2268,16 +2268,16 @@ function updateShopMoney(){
   if(modalType!=='shop'||!world)return;
   const player=world.player, steps=buildSteps(player);
   lastShopBalance=Math.floor(player.gold);
-  $('#shop-balance').textContent=`◈ ${lastShopBalance}`;
+  $('#shop-balance').textContent=`${lastShopBalance} 金币`;
   if(shopSellSelection){
     const sale=selectedShopSale(player);
     if(!sale){shopSellSelection=null;renderShop();return;}
-    $('#item-price').textContent=`◈ +${sale.value}`;
+    $('#item-price').textContent=`+${sale.value} 金币`;
     $('#sell-warning').hidden=!sale.warn;
     $('#sell-item').disabled=!!(world.paused||world.winner);
   }else{
     const {price,ratio,reason}=shopOffer(player,getItem(shopItemId));
-    $('#item-price').textContent=`◈ ${price}`;
+    $('#item-price').textContent=`${price} 金币`;
     $('.dt-save').value=ratio;
     $('#buy-item').disabled=!!reason||!!(world.paused||world.winner);
     $('#buy-item').innerHTML=reason?escape(reason):'购买装备 <kbd>回车</kbd>';
@@ -2297,7 +2297,7 @@ function boardHTML(live=true){
   const myTeam=world.player?.team||'blue';
   const head=live?`<div class="sb-head"><time>${fmt(world.time)}</time><small class="sb-hint">松开 Tab 关闭</small></div>`:'';
   return head+['blue','red'].map(team=>{const heroes=world.entities.filter(e=>e.type==='hero'&&e.team===team);const gold=heroes.reduce((sum,h)=>sum+(h.goldEarned||h.gold),0);const towers=world.entities.filter(e=>e.type==='tower'&&e.team!==team&&!e.alive).length;
-    return `<div class="team-heading ${team}"><strong>${team==='blue'?'蓝方':'红方'} · ${team===myTeam?'我方':'敌方'}　${world.score[team]}</strong><span>团队经济 ${Math.round(gold).toLocaleString()}　推塔 ${towers}</span></div><table class="score-table" data-team="${team}"><thead><tr><th>英雄</th><th>等级</th><th><span class="sb-long">击杀 / 阵亡 / 助攻</span><span class="sb-short">K/D/A</span></th><th>补刀</th><th>装备</th><th>经济</th></tr></thead><tbody>${heroes.map(h=>{
+    return `<div class="team-heading ${team}"><strong>${team==='blue'?'蓝方':'红方'} · ${team===myTeam?'我方':'敌方'}　${world.score[team]}</strong><span>团队经济 ${Math.round(gold).toLocaleString()}　推塔 ${towers}</span></div><table class="score-table" data-team="${team}"><thead><tr><th>萌宠</th><th>等级</th><th><span class="sb-long">击杀 / 阵亡 / 助攻</span><span class="sb-short">K/D/A</span></th><th>补刀</th><th>装备</th><th>经济</th></tr></thead><tbody>${heroes.map(h=>{
       const state=scoreboardRowState(h);
       const isLocal=world.player?.id!=null?h.id===world.player.id:h.isPlayer;
       const roleIcon=roleIcons[h.role];
@@ -2339,7 +2339,7 @@ function resultModel(match){
 }
 function resultBoardHTML(match){
   const teams=resultModel(match), [blue,red]=teams;
-  const labels=['对英雄伤害','承受伤害','推塔伤害'];
+  const labels=['对萌宠伤害','承受伤害','推塔伤害'];
   return `<div class="result-stats">
     <div><small>击杀</small><strong><b>${blue.kills}</b> VS <b>${red.kills}</b></strong></div>
     <div><small>对战时长</small><strong>${fmt(match.time)}</strong></div>
@@ -2360,7 +2360,7 @@ function resultBoardHTML(match){
       #overlay #modal.result-modal .result-count::before{content:attr(data-label);display:block;color:#a7bdda;font-size:10.5px}
     }
   </style>
-  <table class="result-table" aria-label="对战数据"><thead><tr><th>英雄</th><th>装备</th><th>K / D / A</th>
+  <table class="result-table" aria-label="对战数据"><thead><tr><th>萌宠</th><th>装备</th><th>K / D / A</th>
     ${labels.map(label=>`<th>${label}</th>`).join('')}<th>补刀</th><th>经济</th><th>胜负</th></tr></thead>
     ${teams.map(({team,rows})=>`<tbody class="${team}" aria-label="${team==='blue'?'蓝方':'红方'}">
       ${rows.map(row=>`<tr class="${row.player?'you':''}">
@@ -2404,7 +2404,7 @@ function showResult(){
   $('#tutorial').hidden=true;
   if(settings.tutorial){settings.tutorial=false;saveSettings();}
   const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,heroId:p.heroId,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
-  showModal('result',`<div class="result-hero ${won?'':'defeat'}"><div class="result-symbol">✦</div><h2>${won?'胜利':'失败'}</h2><p>${won?'VICTORY':'DEFEAT'}</p></div>${boardHTML(false)}`,{wide:'result-modal',footer:'<button class="secondary" id="result-home">返回标题</button><button class="primary" id="result-replay">再来一局</button>'});
+  showModal('result',`<div class="result-hero ${won?'':'defeat'}"><div class="result-symbol">★</div><h2>${won?'胜利':'失败'}</h2><p>${won?'VICTORY':'DEFEAT'}</p></div>${boardHTML(false)}`,{wide:'result-modal',footer:'<button class="secondary" id="result-home">返回标题</button><button class="primary" id="result-replay">再来一局</button>'});
   $('#result-home').addEventListener('click',()=>{
     closeModal();world=null;changeScreen('home');
   });

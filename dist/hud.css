@@ -1212,7 +1212,7 @@
 .loading-role{margin-top:-.45em;position:relative;padding:.14em .36em;border-radius:2em;background:#a9cfff;color:#071326;font-style:normal;font-weight:800;text-shadow:none;box-shadow:0 0 0 1px #040817}
 .role-fighter{background:#ffb180}.role-mage{background:#b1a5ff}.role-marksman{background:#8ce6b5}.role-assassin{background:#d5a4ff}
 .loading-role::before,.loading-lane::before{content:"◆";font-size:.8em;margin-right:.23em}
-.role-tank::before{content:"⬟"}.role-fighter::before{content:"✕"}.role-mage::before{content:"✦"}.role-marksman::before{content:"➤"}
+.role-tank::before{content:"⬟"}.role-fighter::before{content:"✕"}.role-mage::before{content:"★"}.role-marksman::before{content:"➤"}
 .loading-name{font-weight:800;font-size:1.35em;line-height:1.5;letter-spacing:.04em}
 .is-player .loading-name{color:#ffe6a2}
 .loading-title{color:#e4d6f6;font-size:.94em}

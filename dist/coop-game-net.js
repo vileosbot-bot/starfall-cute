@@ -247,7 +247,7 @@ function acceptPick(hero, seat, autoBuy = false) {
   return result;
 }
 function rejectPick(reason) {
-  const error = new Error(reason === 'taken-pick' ? '这名英雄已被' + peerLabel() + '选中，请换一位。' :
+  const error = new Error(reason === 'taken-pick' ? '这位萌宠已被' + peerLabel() + '选中，请换一位。' :
     reason === 'disconnected' ? peerLabel() + '已断开。' : '未能确认出战萌宠。');
   if (pickWait) { pickWait.reject(error); pickWait = null; }
   requested = null;

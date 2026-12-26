@@ -353,7 +353,7 @@ test('host-only mode and AI difficulty reach both seats; joining needs only the 
       assert.equal(await home.locator('[data-difficulty="normal"]').isEnabled(),false);
       if(mode==='coop'){
         await away.locator('#enter-match').click();
-        await away.getByText('这名英雄已被队友选中，请换一位。',{exact:true}).waitFor();
+        await away.getByText('这位萌宠已被队友选中，请换一位。',{exact:true}).waitFor();
         assert.equal(await away.locator('[data-hero="marksman"]').isEnabled(),true, 'a rejected pick allows a new choice');
         assert.equal(await home.locator('[data-hero="marksman"]').isEnabled(),false, 'host confirmation is still locked');
         await away.locator('[data-hero="marksman"]').click();

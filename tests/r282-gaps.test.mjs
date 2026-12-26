@@ -45,7 +45,7 @@ test('GAP-555: result HTML has ten avatar-level badges and labeled CS/economy ce
     const w=fixture(winner), html=resultBoardHTML(w), teams=resultModel(w);
     const headers=[...html.matchAll(/<thead>[\s\S]*?<\/thead>/g)][0][0];
     assert.deepEqual([...headers.matchAll(/<th>([^<]+)<\/th>/g)].map(m=>m[1]),
-      ['英雄','装备','K / D / A','对英雄伤害','承受伤害','推塔伤害','补刀','经济','胜负']);
+      ['萌宠','装备','K / D / A','对萌宠伤害','承受伤害','推塔伤害','补刀','经济','胜负']);
     const rows=[...html.matchAll(/<tr class="[^"]*">([\s\S]*?)<\/tr>/g)].map(m=>m[1]);
     assert.equal(rows.length,10);
     for (const [i,row] of rows.entries()) {
@@ -57,7 +57,7 @@ test('GAP-555: result HTML has ten avatar-level badges and labeled CS/economy ce
       assert.match(cells[1],/class="score-slots"/);
       assert.equal((cells[1].match(/class="score-slot(?: is-empty)?"/g)||[]).length,6);
       assert.equal(cells[2],`<td>${model.kda}</td>`); // portraits.js observeResultMvp reads cells[2].
-      assert.deepEqual(cells.slice(3,6).map(c=>c.match(/data-label="([^"]+)"/)[1]),['对英雄伤害','承受伤害','推塔伤害']);
+      assert.deepEqual(cells.slice(3,6).map(c=>c.match(/data-label="([^"]+)"/)[1]),['对萌宠伤害','承受伤害','推塔伤害']);
       assert.equal(cells[6],`<td class="result-count result-cs" data-label="补刀">${model.cs}</td>`);
       assert.equal(cells[7],`<td class="result-count result-gold" data-label="经济">${model.gold.toLocaleString('zh-CN')}</td>`);
       assert.ok(cells[8].includes(`class="result-badge ${model.won?'win':'loss'}"`));

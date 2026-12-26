@@ -1223,8 +1223,14 @@ test('settings: objectiveHints toggle hides/restores #objective cleanly across 5
     }));
     assert.deepEqual(match1Tut, { hidden: false, steps: '1/6', title: '移动', objHidden: false }, 'tutorial displays normally on first match start');
 
-    // Mid-match quit must NOT turn off tutorial
+    // Confirm on the visible button text, not just its ID or accessible name.
     await page.click('#pause-button');
+    await page.click('#quit-match');
+    await page.waitForSelector('#confirm-quit', { state: 'visible', timeout: 3000 });
+    assert.equal(await page.locator('#confirm-quit').innerText(), '再点一次确认退出');
+    await page.waitForSelector('#quit-match', { state: 'visible' });
+    assert.equal(await page.locator('#quit-match').innerText(), '返回标题');
+    // A fresh pair of clicks after expiry still exits without turning off the tutorial.
     await page.click('#quit-match');
     await page.click('#confirm-quit');
     await page.waitForFunction(() => window.__starfall.screen === 'home', null, { timeout: 10000 });

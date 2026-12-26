@@ -552,7 +552,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "三瓣花开",
-      "desc": "技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非英雄最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。",
+      "desc": "技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。",
       "tags": [
         "control"
       ],
@@ -618,7 +618,7 @@ export const HEROES = [
       {
         "name": "高压呲水枪",
         "key": "Q",
-        "description": "水柱穿过小兵，对沿途敌人造成伤害并减速，击中敌方英雄后停止。",
+        "description": "水柱穿过小兵，对沿途敌人造成伤害并减速，击中敌方萌宠后停止。",
         "cooldown": 8,
         "mana": 50,
         "range": 14,
@@ -800,7 +800,7 @@ export const HEROES = [
       {
         "name": "小鬼突刺",
         "key": "Q",
-        "description": "化作鬼影向前突刺。刺中敌方英雄时，缩短本技能的冷却时间。",
+        "description": "化作鬼影向前突刺。刺中敌方萌宠时，缩短本技能的冷却时间。",
         "cooldown": 7,
         "mana": 40,
         "range": 6.5,
@@ -888,7 +888,7 @@ export const HEROES = [
       {
         "name": "小恶魔追击",
         "key": "R",
-        "description": "锁定敌方英雄，闪到身边送上一刀。目标已损失的生命越多，追加伤害越高。",
+        "description": "锁定敌方萌宠，闪到身边送上一刀。目标已损失的生命越多，追加伤害越高。",
         "cooldown": 40,
         "mana": 100,
         "range": 8,
@@ -921,7 +921,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "捣蛋连击",
-      "desc": "捣蛋还没完！对生命值低于 40% 的敌人增伤 18%（建筑除外），对野怪额外增伤 25%。击杀敌方英雄或拿到助攻后，立即刷新一、二技能冷却，并回复自身最大生命的 8%。",
+      "desc": "捣蛋还没完！对生命值低于 40% 的敌人增伤 18%（建筑除外），对野怪额外增伤 25%。击杀敌方萌宠或拿到助攻后，立即刷新一、二技能冷却，并回复自身最大生命的 8%。",
       "tags": [
         "burst"
       ],
@@ -3756,7 +3756,7 @@ export class World {
         if (rejection) return rejection;
         const range = HERO_BY_ID.get(h.heroId).skills[slot].range;
         const aim = movementAim(this, slot, command.x, command.y, range);
-        if (!aim) return { ok: false, message: '移动方向上没有敌方英雄' };
+        if (!aim) return { ok: false, message: '移动方向上没有敌方萌宠' };
         return this._cast(h, slot, aim.x, aim.y);
       }
       case 'recall': return this._recall(h, 2.1, '#81d7ff');
@@ -3984,7 +3984,7 @@ export class World {
     } else if (!Number.isFinite(x) || !Number.isFinite(y)) {
       if (def.castType === 'target') {
         chosen = this._autoCastTarget(h, def.range + .5, true);
-        if (!chosen) return { ok: false, message: '瞄准范围内没有敌方英雄' };
+        if (!chosen) return { ok: false, message: '瞄准范围内没有敌方萌宠' };
         x = chosen.x; y = chosen.y;
       } else if (['direction', 'cone', 'position'].includes(def.castType)) {
         const target = this._autoCastTarget(h, def.aimRange ?? (def.range + .5));
@@ -4016,7 +4016,7 @@ export class World {
         if (e.type !== 'hero' || !this._validTarget(h, e) || distance(h, e) > def.range + e.radius) continue;
         const d = Math.hypot(e.x - x, e.y - y); if (d < best) { chosen = e; best = d; }
       }
-      if (!chosen) return { ok: false, message: '瞄准范围内没有敌方英雄' };
+      if (!chosen) return { ok: false, message: '瞄准范围内没有敌方萌宠' };
     }
     if (h._basicWindup) this._cancelBasicWindup(h);
     h.mp -= cost; h.cooldowns[slot] = def.cooldowns[rank - 1] * (1 - h.cdr); this._cancelRecall(h);

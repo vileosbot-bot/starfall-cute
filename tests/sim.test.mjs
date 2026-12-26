@@ -41,7 +41,7 @@ test('all five passive descriptions and mechanic values match the original roste
       values: { damage: 80, adRatio: 0.5, healHpRatio: 0.05, window: 4 },
     },
     mage: {
-      desc: '技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非英雄最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。',
+      desc: '技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。',
       values: { stacks: 3, duration: 5, hpRatio: 0.06, cap: 300, stun: 0.75 },
     },
     marksman: {
@@ -49,7 +49,7 @@ test('all five passive descriptions and mechanic values match the original roste
       values: { maxStacks: 5, duration: 3, asPerStack: 0.06, haste: 0.1, bonus: 20, bonusPerLevel: 4 },
     },
     assassin: {
-      desc: '捣蛋还没完！对生命值低于 40% 的敌人增伤 18%（建筑除外），对野怪额外增伤 25%。击杀敌方英雄或拿到助攻后，立即刷新一、二技能冷却，并回复自身最大生命的 8%。',
+      desc: '捣蛋还没完！对生命值低于 40% 的敌人增伤 18%（建筑除外），对野怪额外增伤 25%。击杀敌方萌宠或拿到助攻后，立即刷新一、二技能冷却，并回复自身最大生命的 8%。',
       values: { threshold: 0.4, bonus: 0.18, healHpRatio: 0.08, monsterBonus: 0.25 },
     },
   };

@@ -155,7 +155,7 @@ test('GAP-472: mobility command validates unlock, cooldown and mana before missi
   h.cooldowns[2]=0;
   assert.deepEqual(w.command(cmd),{ok:false,message:'法力不足'});
   h.mp=h.maxMp;
-  assert.deepEqual(w.command(cmd),{ok:false,message:'移动方向上没有敌方英雄'});
+  assert.deepEqual(w.command(cmd),{ok:false,message:'移动方向上没有敌方萌宠'});
   assert.equal(h.mp,h.maxMp); assert.equal(h.cooldowns[2],0);assert.ok(!h._pendingCast);
   e.x=4;w._buildGrid();assert.equal(w.command(cmd).ok,true);assert.ok(h.cooldowns[2]>0);
 });

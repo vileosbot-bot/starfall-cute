@@ -203,7 +203,7 @@ function buildResultModalDom(doc, won = true) {
   const modal = makeNode('div', { id: 'modal', classes: ['modal', 'result-modal'] }, doc);
   const body = makeNode('div', { classes: ['modal-body'] }, doc);
   const hero = makeNode('div', { classes: won ? ['result-hero'] : ['result-hero', 'defeat'] }, doc);
-  const sym = makeNode('div', { classes: ['result-symbol'] }, doc); sym.textContent = '✦';
+  const sym = makeNode('div', { classes: ['result-symbol'] }, doc); sym.textContent = '★';
   const h2 = makeNode('h2', {}, doc); h2.textContent = won ? '胜利' : '失败';
   const p = makeNode('p', {}, doc); p.textContent = won ? 'VICTORY' : 'DEFEAT';
   hero.append(sym, h2, p);

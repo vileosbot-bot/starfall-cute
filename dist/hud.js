@@ -1008,7 +1008,7 @@ function guideLesson(world, step, goals, touch) {
   switch (step) {
     case 0:
       return {
-        text: touch ? '拖动左下角摇杆移动英雄。' : '按 W A S D 移动，或鼠标右键点地面。',
+        text: touch ? '拖动左下角摇杆移动萌宠。' : '按 W A S D 移动，或鼠标右键点地面。',
         target: '#joystick',
         done: dist(player, goals.origin) > 2
       };
@@ -1484,7 +1484,7 @@ export function decorateScoreboardModal(modal, world, { animate = false } = {}) 
     if (header) {
       const damage = doc.createElement('th');
       damage.className = 'sb-damage';
-      damage.textContent = '对英雄伤害';
+      damage.textContent = '对萌宠伤害';
       header.insertBefore(damage, header.lastElementChild);
     }
     const trs = [...table.querySelectorAll('tbody tr')];

@@ -35,7 +35,7 @@ function fixture() {
   const buy = node('#hud-autobuy'), quick = node('#quick-buy');
   quick.hidden = true;
   buy.children.set('strong', node('buy-name', '神速之靴'));
-  buy.children.set('span', node('buy-label', '推荐 · ◈ 250'));
+  buy.children.set('span', node('buy-label', '推荐 · ● 250'));
   const objectiveStatus = node('#objective-status'), tutorialStatus = node('#tutorial-status'), buyStatus = node('#autobuy-status');
   const world = { nextWaveIn: 10, player: { team: 'blue' }, entities: [], winner: null };
   const window = { __starfall: { world, screen: 'battle' } };
@@ -120,7 +120,7 @@ test('GAP-557 separate polite statuses only publish distinct visible messages an
   assert.match(css, /\.r244-status\{[^}]*position:absolute[^}]*clip-path:inset\(50%\)[^}]*pointer-events:none/);
   assert.equal(f.objectiveStatus.textContent, '当前目标：回到上路');
   assert.equal(f.tutorialStatus.textContent, '1/6 · 移动 · 向目标前进');
-  assert.equal(f.buyStatus.textContent, '神速之靴 · 推荐 · ◈ 250');
+  assert.equal(f.buyStatus.textContent, '神速之靴 · 推荐 · ● 250');
   const initial = [f.objectiveStatus.writes, f.tutorialStatus.writes, f.buyStatus.writes];
   for (let i = 0; i < 8; i++) f.publish(f.clock);
   assert.deepEqual([f.objectiveStatus.writes, f.tutorialStatus.writes, f.buyStatus.writes], initial);

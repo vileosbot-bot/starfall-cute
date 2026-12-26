@@ -142,7 +142,7 @@ async function checkLobby(page, base, expect, evidence) {
   if (await page.locator('#lobby').isVisible()) fail('ROOM_PANEL', 'Room panel must not be visible before the click');
   await link.click(); // Playwright actionability and trusted input; no force/JS click.
   const panel = page.locator('main#lobby');
-  await panel.getByRole('heading', { name: '正式联机房间' }).waitFor({ state: 'visible' });
+  await panel.getByRole('heading', { name: '萌宠双人房间' }).waitFor({ state: 'visible' });
   for (const name of ['新建房间', '加入房间']) {
     const button = panel.getByRole('button', { name, exact: true });
     if (!await button.isVisible() || !await button.isEnabled()) fail('ROOM_PANEL', `${name} is missing or disabled`);
