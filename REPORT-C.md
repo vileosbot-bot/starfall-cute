@@ -66,3 +66,10 @@
 - 润色五位萌宠共 9 条主动技能说明。小黄鸭 Q 写明水柱穿过小兵、击中敌方英雄后停止。E 按现有 critWindow 和建筑判定补上「落地后 4 秒内，下一次普攻必定暴击（建筑除外）」，实战建议同步提示反击时机。库洛米 E 写明每把飞刃只击中首个敌人。
 - 对照 cc5b55f 检查三个运行时文件，仅修改文案。Chromium 中逐个点选 15 个主动技能，说明均与配置一致，三档难度切换正常，无页面错误。未重跑整页截图基线，独立联机页旧名仍待集成。
 - Node 22.24.0 下 npm run check 和 git diff --check 通过。运行 sim、app-display、passive-detail、skill-timing、r302-gaps、select-result-settings-style、skill-vfx-jingke-liguang 共 87 项。首跑 84 项通过，小黄鸭建议缺少「必暴」一词，导致两项移动端检查及其父用例失败。补回关键词后重跑 r302-gaps，6 项全通过。合并复测结果为 87 项通过，0 跳过。
+
+## 七轮 · 被动技能文案终审
+
+- 对照普攻命中、伤害、花印和击杀结算逻辑，补齐被动触发条件。大耳狗攻击建筑不计入第三击，小元宝攻击建筑不消耗奶瓶重锤，小黄鸭攻击建筑能叠连射但没有满层额外伤害，库洛米对低生命目标的增伤不适用于建筑。
+- 美乐蒂的花印说明区分非英雄伤害上限与史诗野怪眩晕免疫。小元宝和小黄鸭的额外伤害改用中文说明加成，库洛米的两种增伤放在一起，方便对照。
+- 对比 `5cb38de`，`dist/sim.js` 仅改五条被动说明，`tests/sim.test.mjs` 同步五条预期。逐条核对数字与百分比，未改技能数值和玩法。独立联机页旧名仍待集成，本轮未重跑整页截图基线。
+- Node 22.24.0 下 `npm run check` 和 `git diff --check` 通过。启用 Chromium 串行运行 sim、app-display、passive-detail、skill-timing、r302-gaps、select-result-settings-style、skill-vfx-jingke-liguang，共 87 项通过，0 失败，0 跳过。
