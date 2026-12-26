@@ -69,7 +69,7 @@ function bodyFighter(skin,h) {
       <rect x="37" y="268" width="64" height="76" rx="17" fill="#fffbeb" stroke-width="5"/>
       ${path('M47 266Q43 253 60 249C50 218 88 218 78 249Q95 253 91 266Z',h.accent)}
       <rect x="34" y="260" width="70" height="20" rx="9" fill="#16bdb8" stroke-width="5"/>
-      ${path('M48 295H69M48 309H60M48 323H69','none',5,'#f79368')}
+      ${path('M49 293H74M49 306H61M49 319H63','none',7,'#db603d')}
       ${path('M65 239L66 235','none',4,'white')}
       <rect x="37" y="329" width="64" height="15" rx="7" fill="${h.color}" stroke-width="4"/>
       ${oval(86,332,21,17,skin,5)}</g>`);
@@ -108,7 +108,7 @@ function bodyMarksman(skin,h) {
       <rect x="95" y="290" width="114" height="41" rx="20" fill="${h.color}" stroke-width="5"/>
       <rect x="229" y="309" width="33" height="60" rx="9" fill="#ff8b21" stroke-width="5"/>
       ${path('M117 302H159','none',7,'white')}
-      ${sparkle(150,342,9)}
+      ${path('M143 330L147 338L156 342L147 346L143 354L139 346L130 342L139 338Z','white',0)}
       ${oval(81,339,28,23,skin,5)}${oval(193,358,29,20,skin,5)}</g>` +
     oval(277,240,6,6,'#80efff',3) + oval(290,227,4,4,'white') +
     path('M269 276Q283 236 294 255Q301 271 269 276Z','#80efff',4);
