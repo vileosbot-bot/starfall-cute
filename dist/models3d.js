@@ -1841,10 +1841,23 @@ function drawRanged(renderer, model, root, st, material) {
 // that first traversal, after each joint is posed and before its children.
 function plushPose(model, st, world, rot, offset) {
   const {id, pivots, joints} = model;
-  const move = clamp(st.move || 0,0,1);
-  const phase = st.atk ?? -1;
+  // Match the renderer's 1.2 s kneel, fall and settle. The plush heads
+  // need more clearance than the original rig when lying on their backs.
+  const dead = st.dead > 0 || st.action === 'dead';
+  if (!dead && (st.stunned || st.airborne || st.skill || st.guard || st.channel ||
+      (st.action && !['idle','run','attack'].includes(st.action)))) return model;
+  const p = dead ? (st.dead || 0)/1.2 : 0;
+  const curl = dead ? smooth(.4,.78,p) : 0;
+  const tuck = dead ? smooth(0,.36,p)*(1-smooth(.4,.68,p)) : 0;
+  const bounce = dead ? smooth(.78,.87,p)*(1-smooth(.87,1,p)) : 0;
+  // hitAmp decays quadratically. Let the head follow the initial recoil
+  // with a delayed tip and a smaller counter-swing.
+  const hit = !dead && st.hitAmp > 0 ? Math.sqrt(Math.min(1,st.hitAmp)) : 0;
+  const flinch = hit ? Math.sin(TAU*(1-hit))*hit : 0;
+  const move = dead ? 0 : clamp(st.move || 0,0,1);
+  const phase = dead ? -1 : st.atk ?? -1;
   const attacking = phase >= 0;
-  const rest = attacking ? 0 : 1-move;
+  const rest = dead || attacking ? 0 : 1-move;
   const t = (st.t || 0)*2.65;
   const breath = rest*Math.sin(t);
   const waddle = id === 'marksman' && !attacking
@@ -1852,7 +1865,7 @@ function plushPose(model, st, world, rot, offset) {
   const strike = attacking ? smooth(.28,.62,phase)*(1-smooth(.65,1,phase)) : 0;
   const swing = id === 'fighter' && attacking
     ? strike - .55*smooth(0,.23,phase)*(1-smooth(.35,.58,phase)) : 0;
-  if (!rest && !waddle && !strike && !swing) return model;
+  if (!rest && !waddle && !strike && !swing && !flinch && !tuck && !curl) return model;
   const horizontal = st.atkVariant % 3 === 1;
   let posed = false;
   return { ...model, joints: {
@@ -1863,11 +1876,16 @@ function plushPose(model, st, world, rot, offset) {
         yield j;
         const m = world[j];
         if (j === 'torso') {
-          if (breath) M.mul(m,M.translate(0,.011*breath,0,offset),m);
+          const lift = .011*breath - .048*flinch - .044*tuck;
+          if (lift) M.mul(m,M.translate(0,lift,0,offset),m);
+          if (curl) {
+            const support = id === 'tank' || id === 'fighter' ? .16 : .205;
+            M.mul(m,M.pivot(pivots[j],M.rotX(support*curl+.055*bounce,rot),offset),m);
+          }
           if (waddle) M.mul(m,M.pivot(pivots[j],M.rotZ(.065*waddle,rot),offset),m);
         } else if (j === 'head') {
-          const nod = .081*strike - .021*rest*Math.sin(t-.5);
-          const tilt = .019*rest*Math.sin(.62*t) - .026*waddle;
+          const nod = .081*strike - .021*rest*Math.sin(t-.5) + .14*curl - .08*bounce + .09*flinch;
+          const tilt = .019*rest*Math.sin(.62*t) - .026*waddle + .15*flinch + .16*tuck;
           if (nod || tilt) {
             M.mul(M.rotX(nod,rot),M.rotZ(tilt,offset),rot);
             M.mul(m,M.pivot(pivots[j],rot,offset),m);
@@ -1917,9 +1935,7 @@ export function enableBattleAnimations(renderer) {
         !st.skill && !st.action && !st.dead && !st.stunned && !st.airborne) {
       st={...st,move:0};
     }
-    if (model.rig === 'humanoid16' && this._jointMats && !st.dead && !st.stunned &&
-        !st.airborne && !st.skill && !st.guard && !st.channel &&
-        (!st.action || ['idle','run','attack'].includes(st.action))) {
+    if (model.rig === 'humanoid16' && this._jointMats) {
       model = plushPose(model,st,this._jointMats,poseRotation,poseOffset);
     }
     return draw.call(this,model,root,st,...material);
