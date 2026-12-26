@@ -2,13 +2,13 @@
 // render.js (see CONTRACT.md), so app.js can fall back to it when WebGL2 is unavailable.
 // All geometry, textures and shaders are generated procedurally at start-up.
 import { CAPES, plumeRig, tasselRig, clothRig, clothSpheres, copyClothHistory, solveCloth } from './cloth3d.js';
-import { HEROES, MAP } from './sim.js';
+import { MAP } from './sim.js';
 import { resolveDisplayEffects, resolveDisplayTier } from './display.js';
 import { addJungleWall } from './glkit.js';
 import { campTerrain, Geo, VERTEX_STRIDE, MAT, M, Q, TAU, clamp, lerp, smooth, hex, shade, rng, preparePrograms, program, mesh, canvasTexture, noiseTexture, stoneTextureJob, dataTexture, SUN_DIR, computeShadowVP, createDummyShadowTex, createShadowTarget, disposeShadowTarget, createPostTarget, disposePostTarget, MESH_VS, MESH_FS, SHADOW_VS, SHADOW_FS, OUTLINE_VS, OUTLINE_FS, OUTLINE_DEFAULTS, GROUND_VS, GROUND_FS, CLOUD_FS, FX_VS, FX_FS, POST_VS, BLOOM_EXTRACT_FS, BLOOM_BLUR_FS, BLOOM_COMPOSITE_FS } from './glkit.js';
 import { HERO_BUILDERS, HERO_JOINTS, HERO_SPECS, TEAM_MAIN, TANK_STANCE_ARM_L, MAGE_CRADLE_POSE, ASSASSIN_SCROLL_SPEC, MARKSMAN_BOW_SPEC, FIGHTER_AXE_SPEC, computeHeroWorldScale, buildFieldUnit, fieldUnitScale, fieldUnitPose, standardPose, fieldPartMatrix, tower, core, addTree, addRock, addMushroom, addGrassTuft, addLilyPad, addWall, addSpawnDais, addCampMark, TEAM } from './models3d.js';
 import { drawMinimap, relativeTeam } from './minimap.js';
-import { VfxController, EnvFxTracker, aimGeometry, prepareFloatingTexts, VFX_PALETTES, groundRingPlan, RING_TICK_R, RING_TICK_HALF, RING_TICK_WIDTH, rewardFloatSpec, DECAL_XRAY_ALPHA, xrayPlan, shieldBodyPlan, ATTACH_POINTS, MODEL_ATTACH_POINTS, prewarmPlan, classifyDecalCue, telegraphReadabilityPlan, VFX_CUE_PRIORITY, viewerEffectColor } from './vfx.js';
+import { VfxController, EnvFxTracker, aimGeometry, prepareFloatingTexts, PET_PALETTES, groundRingPlan, RING_TICK_R, RING_TICK_HALF, RING_TICK_WIDTH, rewardFloatSpec, DECAL_XRAY_ALPHA, xrayPlan, shieldBodyPlan, ATTACH_POINTS, MODEL_ATTACH_POINTS, prewarmPlan, classifyDecalCue, telegraphReadabilityPlan, VFX_CUE_PRIORITY, viewerEffectColor } from './vfx.js';
 function drawUnitTriangles(gl, mesh, count) {
   if (mesh.indexBuf) gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
   else gl.drawArrays(gl.TRIANGLES, 0, count);
@@ -1553,7 +1553,11 @@ export function evaluateHeroPose(model, st) {
 }
 
 const HERO_SCALE = 1.12, HERO_HEIGHT = 2.5 * HERO_SCALE, EXTENT = 72, DAIS_R = 5.6, DAIS_H = .28, EDGE = 2.6; // EDGE: the perimeter wall sits this far outside the walkable bound
-const HERO_COLOR = Object.fromEntries(HEROES.map(h => [h.id, h.color]));
+const HERO_COLOR = {
+  tank: PET_PALETTES.tank.glow, fighter: PET_PALETTES.fighter.glow,
+  mage: PET_PALETTES.mage.glow, marksman: PET_PALETTES.marksman.accent,
+  assassin: PET_PALETTES.assassin.glow,
+};
 const pt = p => [p.x, p.y];
 function segDist(x, y, a, b) { const dx = b.x - a.x, dy = b.y - a.y, t = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - a.x - dx * t, y - a.y - dy * t); }
 function polyDist(x, y, pts) { let d = Infinity; for (let i = 1; i < pts.length; i++) d = Math.min(d, segDist(x, y, pts[i - 1], pts[i])); return d; }
@@ -2636,12 +2640,12 @@ export const PROJECTILE_MAX_ANCHOR_HEIGHT = 3.2; // orig @888936: a.y + min(heig
 // GAP-561/562 (orig projectiles @881434, @881496, @888936): per-type echoes and dual ribbon.
 // These local visual tiers tune density and width; they are not projectile simulation values.
 export const PROJECTILE_DEFS = Object.freeze({
-  arrow:  Object.freeze({ id: 'arrow',  mesh: 'arrow',  scale: 1.00, arc: 0.18, yawSpin: 0.0,  rollSpeed: 10.0, glowScale: 0.90, trailW: 0.14, echoes: 3, echoGap: .045, ribbonWidth: .14, tail: '#ffc36a', tail2: '#fff2cf' }),
-  orb:    Object.freeze({ id: 'orb',    mesh: 'orb',    scale: 1.00, arc: 0.12, yawSpin: 5.5,  rollSpeed: 3.5,  glowScale: 1.35, trailW: 0.22, echoes: 2, echoGap: .075, ribbonWidth: .22, tail: '#55c4fa', tail2: '#d8f6ff' }),
+  arrow:  Object.freeze({ id: 'arrow',  mesh: 'arrow',  scale: 1.00, arc: 0.18, yawSpin: 0.0,  rollSpeed: 10.0, glowScale: 0.90, trailW: 0.14, echoes: 3, echoGap: .045, ribbonWidth: .14, tail: PET_PALETTES.marksman.glow, tail2: PET_PALETTES.marksman.accent }),
+  orb:    Object.freeze({ id: 'orb',    mesh: 'orb',    scale: 1.00, arc: 0.12, yawSpin: 5.5,  rollSpeed: 3.5,  glowScale: 1.35, trailW: 0.22, echoes: 2, echoGap: .075, ribbonWidth: .22, tail: PET_PALETTES.mage.glow, tail2: PET_PALETTES.mage.hot }),
   tower:  Object.freeze({ id: 'tower',  mesh: 'tower',  scale: 1.25, arc: 0.15, yawSpin: 4.0,  rollSpeed: 6.0,  glowScale: 1.50, trailW: 0.28, echoes: 1, echoGap: .12,  ribbonWidth: .28, tail: '#dba84e', tail2: '#fff4d4' }),
   core:   Object.freeze({ id: 'core',   mesh: 'core',   scale: 1.55, arc: 0.20, yawSpin: 4.5,  rollSpeed: 5.0,  glowScale: 1.80, trailW: 0.36, echoes: 1, echoGap: .14,  ribbonWidth: .36, tail: '#a480df', tail2: '#f9e9ff' }),
   siege:  Object.freeze({ id: 'siege',  mesh: 'siege',  scale: 1.20, arc: 0.55, yawSpin: 3.0,  rollSpeed: 7.5,  glowScale: 1.15, trailW: 0.24, echoes: 2, echoGap: .09,  ribbonWidth: .24, tail: '#e38448', tail2: '#ffd8a1' }),
-  dagger: Object.freeze({ id: 'dagger', mesh: 'dagger', scale: 0.95, arc: 0.08, yawSpin: 14.0, rollSpeed: 0.0,  glowScale: 0.95, trailW: 0.14, echoes: 4, echoGap: .035, ribbonWidth: .14, tail: '#9a68ed', tail2: '#f1cdff' }),
+  dagger: Object.freeze({ id: 'dagger', mesh: 'dagger', scale: 0.95, arc: 0.08, yawSpin: 14.0, rollSpeed: 0.0,  glowScale: 0.95, trailW: 0.14, echoes: 4, echoGap: .035, ribbonWidth: .14, tail: PET_PALETTES.assassin.glow, tail2: PET_PALETTES.assassin.hot }),
   bolt:   Object.freeze({ id: 'bolt',   mesh: 'bolt',   scale: 0.85, arc: 0.14, yawSpin: 0.0,  rollSpeed: 8.0,  glowScale: 1.05, trailW: 0.16, echoes: 0, echoGap: 0,    ribbonWidth: .16, tail: '#b89060', tail2: '#fff0c7' }),
 });
 
@@ -3512,10 +3516,32 @@ function atlasCanvas() { // 5x5 procedural VFX atlas (25 cells of 204px on a 102
     gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, R * .48, 0, TAU); g.fill();
   });
-  // 22: GRASS (slender curved grass blade)
+  // Four small particle sprites share slot 22. Keep the existing atlas and batches.
   cell(22, R => {
+    g.scale(.5, .5);
+    g.translate(-S / 2, -S / 2);
     g.fillStyle = '#fff';
     g.beginPath(); g.moveTo(-R * .86, R * .26); g.quadraticCurveTo(-R * .05, -R * .44, R * .88, -R * .14); g.quadraticCurveTo(R * .02, R * .12, -R * .86, R * .26); g.closePath(); g.fill();
+
+    g.translate(S, 0);
+    g.beginPath(); g.moveTo(0, 82);
+    g.bezierCurveTo(-150, -12, -69, -122, 0, -53);
+    g.bezierCurveTo(69, -122, 150, -12, 0, 82);
+    g.fill();
+
+    g.translate(-S, S);
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const angle = i * Math.PI / 5, radius = i % 2 ? 44 : 82;
+      g.lineTo(Math.sin(angle) * radius, -Math.cos(angle) * radius);
+    }
+    g.closePath(); g.lineWidth = 12; g.stroke(); g.fill();
+
+    g.translate(S, 0);
+    g.beginPath(); g.arc(0, 0, 77, 0, TAU);
+    g.globalAlpha = .26; g.fill(); g.globalAlpha = 1;
+    g.lineWidth = 15; g.stroke();
+    g.beginPath(); g.arc(0, 0, 48, 3.6, 4.35); g.lineWidth = 20; g.stroke();
   });
   // 23: SILK (wavy fluttering pale silk scrap)
   cell(23, R => {
@@ -3542,6 +3568,14 @@ const ATLAS_STEP = 204 / 1024;
 const CELL = i => { const u = (i % 5) * ATLAS_STEP, v = Math.floor(i / 5) * ATLAS_STEP, e = .0025; return [u + e, v + e, u + ATLAS_STEP - e, v + ATLAS_STEP - e]; };
 const UV = Array.from({ length: 25 }, (_, i) => CELL(i));
 const BLOB = 0, RING = 1, CRACKS = 2, SPARK = 3, CRESCENT = 4, SHIELD_MARK = 5, SHIELD_PLATE = 6, MOON = 7, SWIRL = 8, GOOSE = 9, PLUME = 10, DUST = 11, STREAK = 12, DEBRIS = 13, RECT_GUIDE = 14, LOCK_RING = 15, INK_STROKE = 16, INK_BLOT = 17, SCROLL = 18, DAGGER = 19, ARROW = 20, GLINT = 21, GRASS = 22, SILK = 23, BOW_ARC = 24;
+
+const CHARM_SPRITES = { heart: 25, star: 26, bubble: 27 };
+[GRASS, CHARM_SPRITES.heart, CHARM_SPRITES.star, CHARM_SPRITES.bubble].forEach((id, i) => {
+  const half = ATLAS_STEP / 2, inset = .0025;
+  const u = (GRASS % 5) * ATLAS_STEP + (i % 2) * half;
+  const v = Math.floor(GRASS / 5) * ATLAS_STEP + Math.floor(i / 2) * half;
+  UV[id] = [u + inset, v + inset, u + half - inset, v + half - inset];
+});
 
 function* maskCanvases(trees) {
   const S = 1024, k = S / (EXTENT * 2), X = v => (v + EXTENT) * k, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'lighter'; g.lineCap = g.lineJoin = 'round'; return [c, g]; };
@@ -3747,7 +3781,7 @@ export class Renderer3D extends GLBase {
     this._lensTarget = null;
     this.tallWant = 0; this.tallK = 0;
     this.cameraShake = { enabled: true, trauma: 0, time: 0, offset: { x: 0, y: 0, roll: 0 } };
-    this.state = new Map(); this.prevPos = new Map(); this._projPrev = new Map(); this._projDraws = []; this._projEchoDraws = []; this._projMeshes = new Map(); this.nameCache = new Map(); this._nameCacheDpr = 0; this.vfx = new VfxController(); this.fxWorld = null; this.envFx = new EnvFxTracker(); this._blessing = null; this._rimFlash = { blue: 0, red: 0 }; this._rimEventId = 0; this._rewardFloats = [];
+    this.state = new Map(); this.prevPos = new Map(); this._projPrev = new Map(); this._projDraws = []; this._projEchoDraws = []; this._projMeshes = new Map(); this.nameCache = new Map(); this._nameCacheDpr = 0; this.vfx = new VfxController(PET_PALETTES); this.fxWorld = null; this.envFx = new EnvFxTracker(); this._blessing = null; this._rimFlash = { blue: 0, red: 0 }; this._rimEventId = 0; this._rewardFloats = [];
     this.attachPoints = new Map(); this.vfx.attachResolver = id => this.attachPoints.get(id) || null;
     this._detailVec = new Float32Array(4);
     this._postOverrides = {
@@ -5804,8 +5838,8 @@ export class Renderer3D extends GLBase {
         const curLen = (d.length || 4) * unroll;
         const cx = (d.startX ?? d.x) + Math.cos(d.rot || 0) * curLen * .5;
         const cz = (d.startY ?? d.y) + Math.sin(d.rot || 0) * curLen * .5;
-        this._rectGround(fg, cx, cz, y + .014, curLen, d.width || 2.0, d.rot || 0, SCROLL, col(d.color || '#cdbf88', a * .95));
-        this._rectGround(fa, cx, cz, y + .022, curLen * .96, (d.width || 2.0) * .16, d.rot || 0, STREAK, col(VFX_PALETTES.assassin.hot, a * .45 * (1 - unroll * .5)));
+        this._rectGround(fg, cx, cz, y + .014, curLen, d.width || 2.0, d.rot || 0, SCROLL, col(PET_PALETTES.assassin.scrollTint, a * .95));
+        this._rectGround(fa, cx, cz, y + .022, curLen * .96, (d.width || 2.0) * .16, d.rot || 0, STREAK, col(PET_PALETTES.assassin.hot, a * .45 * (1 - unroll * .5)));
       } else if (d.kind === 'coneScorch') {
         const a = smooth(0, .06, t) * (1 - smooth(.55, 1, t));
         const half = (d.angle || 1.92) * .5, a0 = (d.yaw || 0) - half, a1 = (d.yaw || 0) + half;
@@ -5821,27 +5855,27 @@ export class Renderer3D extends GLBase {
     for (const aura of vfx.orbitShields.values()) {
       const y = groundY(aura.x, aura.y);
       const hostile = aura.team !== playerTeam;
-      const zoneCol = hostile ? VFX_PALETTES.common.teleEnemy : VFX_PALETTES.tank.accent;
+      const zoneCol = hostile ? PET_PALETTES.common.teleEnemy : PET_PALETTES.tank.accent;
       this._flat(fg, aura.x, aura.y, aura.radius * 1.11, RING, col(zoneCol, .5), 0, y + .05);
       const appear = clamp(aura.age * 5, 0, 1);
       for (let i = 0; i < aura.plates; i++) {
         const a = aura.phase + aura.age * aura.angularSpeed + i * TAU / aura.plates;
         const px = aura.x + Math.cos(a) * aura.orbitRadius, pz = aura.y + Math.sin(a) * aura.orbitRadius;
         const tx = -Math.sin(a) * .72 * appear, tz = Math.cos(a) * .72 * appear;
-        this._quad3d(fa, px, y + 1.05, pz, tx, 0, tz, 0, .92 * appear, 0, SHIELD_PLATE, col(VFX_PALETTES.tank.hot, .9));
-        this._quad3d(fg, px, y + 1.05, pz, tx * .88, 0, tz * .88, 0, .82 * appear, 0, SHIELD_PLATE, col(VFX_PALETTES.tank.deep, .45));
+        this._quad3d(fa, px, y + 1.05, pz, tx, 0, tz, 0, .92 * appear, 0, SHIELD_PLATE, col(PET_PALETTES.tank.hot, .9));
+        this._quad3d(fg, px, y + 1.05, pz, tx * .88, 0, tz * .88, 0, .82 * appear, 0, SHIELD_PLATE, col(PET_PALETTES.tank.deep, .45));
       }
     }
     for (const ca of vfx.critAuras.values()) {
       const y = groundY(ca.x, ca.y), pulse = 1 + Math.sin(ca.age * 8) * .08;
-      this._flat(fa, ca.x, ca.y, 1.38 * pulse, RING, col(VFX_PALETTES.marksman.accent, .72), ca.age * 2, y + .08);
-      this._bill(fa, ca.x, y + 1.45, ca.y, .72 * pulse, GLINT, col(VFX_PALETTES.marksman.hot, .55));
+      this._flat(fa, ca.x, ca.y, 1.38 * pulse, RING, col(PET_PALETTES.marksman.accent, .72), ca.age * 2, y + .08);
+      this._bill(fa, ca.x, y + 1.45, ca.y, .72 * pulse, GLINT, col(PET_PALETTES.marksman.hot, .55));
     }
     // Cheng Yaojin ult continuous 3s whirlwind: team zone ring + center inverted cone (h=2.1, 7 rad/s) + dual counter-rotating 12 rad/s axe halos
     for (const sa of vfx.spinAuras.values()) {
-      const y = groundY(sa.x, sa.y), PF = VFX_PALETTES.fighter;
+      const y = groundY(sa.x, sa.y), PF = PET_PALETTES.fighter;
       const hostile = sa.team !== playerTeam;
-      const zoneCol = hostile ? VFX_PALETTES.common.teleEnemy : PF.glow;
+      const zoneCol = hostile ? PET_PALETTES.common.teleEnemy : PF.glow;
       this._flat(fg, sa.x, sa.y, sa.radius * 1.11, RING, col(zoneCol, .84), 0, y + .05);
       this._flat(fg, sa.x, sa.y, sa.radius * .94, SWIRL, col(PF.dark, .34), -sa.age * 5, y + .04);
       // Center inverted-cone whirlwind (height 2.1, spin 7 rad/s)
@@ -5935,7 +5969,7 @@ export class Renderer3D extends GLBase {
         this._quad3d(fa, s.x, gy + (s.y || 1.12), s.z, cs * sc, 0, sn * sc, -sn * rollW, rollW * .65, cs * rollW, DAGGER, col(s.color, .98));
         this._bill(fa, s.x, gy + (s.y || 1.12), s.z, sc * .55, BLOB, col(s.color2, .5));
         const tx = lerp(s.startX, s.x, .32), tz = lerp(s.startY, s.z, .32);
-        this._ribbon3d(fa, tx, gy + 1.12, tz, s.x, gy + 1.12, s.z, .22, col(s.trailColor || VFX_PALETTES.assassin.glow, .72));
+        this._ribbon3d(fa, tx, gy + 1.12, tz, s.x, gy + 1.12, s.z, .22, col(s.trailColor || PET_PALETTES.assassin.glow, .72));
       } else if (s.kind === 'stuckDagger') {
         const sc = (s.scale || .86) * .82, fa0 = 1 - smooth(.65, 1, t);
         const cs = Math.cos(s.yaw || 0), sn = Math.sin(s.yaw || 0);
@@ -5949,7 +5983,7 @@ export class Renderer3D extends GLBase {
           const rot = s.age * (s.spin || 11) + lv * 1.1;
           this._flat(fg, s.x, s.z, rad, SWIRL, col(lv % 2 === 0 ? s.color : s.color2, va * .88), rot, ly);
         }
-        this._flat(fa, s.x, s.z, (s.radius || 1.45) * .9, SWIRL, col(s.edge || VFX_PALETTES.assassin.glow, va * .55), s.age * (s.spin || 11), gy + 1.2);
+        this._flat(fa, s.x, s.z, (s.radius || 1.45) * .9, SWIRL, col(s.edge || PET_PALETTES.assassin.glow, va * .55), s.age * (s.spin || 11), gy + 1.2);
       } else if (s.kind === 'vertSlash') {
         const sc = lerp(s.scale0 || 1.75, s.scale1 || 2.1, t);
         const cs = Math.cos(s.yaw || 0), sn = Math.sin(s.yaw || 0);
@@ -6021,12 +6055,14 @@ export class Renderer3D extends GLBase {
             || (decorationTier !== 'high' && (slash || ptc.tag === 'fighter_s2_end_spark')
                 && this._optionalSparkOffscreen(ptc.x, py, ptc.z, sz))) continue;
       }
-      if (ptc.kind === 'dust' || ptc.kind === 'sand') {
+      if (ptc.charm) {
+        this._bill(fg, ptc.x, py, ptc.z, sz * 1.45, CHARM_SPRITES[ptc.charm.shape], col(ptc.charm.color, a));
+      } else if (ptc.kind === 'dust' || ptc.kind === 'sand') {
         this._bill(fg, ptc.x, py, ptc.z, sz, DUST, col(ptc.color, a * .72));
       } else if (ptc.kind === 'inkSmoke') {
         this._bill(fg, ptc.x, py, ptc.z, sz, DUST, col(ptc.color || '#0e0a16', a * .85));
       } else if (ptc.kind === 'inkDot') {
-        this._bill(fg, ptc.x, py, ptc.z, sz, BLOB, col(ptc.color || '#0e0a16', a * .96));
+        this._bill(fg, ptc.x, py, ptc.z, sz, BLOB, col(ptc.cinnabar ? PET_PALETTES.assassin.splashTint : ptc.color || '#0e0a16', a * .96));
         if (ptc.cinnabar) this._bill(fa, ptc.x, py, ptc.z, sz * .85, SPARK, col(ptc.color2 || '#ff4a3a', a * .55));
       } else if (ptc.kind === 'debris' || ptc.kind === 'rock' || ptc.kind === 'stone') {
         this._bill(fg, ptc.x, py, ptc.z, sz, DEBRIS, col(ptc.color, a * .95));
@@ -6076,21 +6112,21 @@ export class Renderer3D extends GLBase {
         if (fx.zone === 'tank') {
           if (elapsed < (fx.leapTime || 0)) continue;
           const hostile = fx.team !== playerTeam;
-          this._flat(fg, fx.x, fx.y, (fx.radius || 4.5) * 1.11, RING, col(hostile ? VFX_PALETTES.common.teleEnemy : VFX_PALETTES.tank.glow, Math.min(1, fx.life * 2) * .72));
+          this._flat(fg, fx.x, fx.y, (fx.radius || 4.5) * 1.11, RING, col(hostile ? PET_PALETTES.common.teleEnemy : PET_PALETTES.tank.glow, Math.min(1, fx.life * 2) * .72));
           continue;
         }
         if (fx.zone === 'mage') {
           if (elapsed < (fx.delay || 0)) continue;
           const hostile = fx.team !== playerTeam, a = Math.min(1, fx.life * 2) * .8;
-          this._flat(fg, fx.x, fx.y, (fx.radius || 5.2) * 1.11, RING, col(hostile ? VFX_PALETTES.common.teleEnemy : VFX_PALETTES.mage.glow, a));
-          this._flat(fa, fx.x, fx.y, (fx.radius || 5.2) * .52, MOON, col(VFX_PALETTES.mage.hot, a * .38), 0, y + .06);
+          this._flat(fg, fx.x, fx.y, (fx.radius || 5.2) * 1.11, RING, col(hostile ? PET_PALETTES.common.teleEnemy : PET_PALETTES.mage.glow, a));
+          this._flat(fa, fx.x, fx.y, (fx.radius || 5.2) * .52, MOON, col(PET_PALETTES.mage.hot, a * .38), 0, y + .06);
           continue;
         }
         if (fx.zone === 'arrows') {
           if (elapsed < (fx.delay || 0)) continue;
           const hostile = fx.team !== playerTeam, a = Math.min(1, fx.life * 2) * .82;
-          this._flat(fg, fx.x, fx.y, (fx.radius || 5.0) * 1.02, BLOB, col(VFX_PALETTES.marksman.dark, a * .42), 0, y + .04);
-          this._flat(fg, fx.x, fx.y, (fx.radius || 5.0) * 1.11, RING, col(hostile ? VFX_PALETTES.common.teleEnemy : VFX_PALETTES.marksman.glow, a), 0, y + .055);
+          this._flat(fg, fx.x, fx.y, (fx.radius || 5.0) * 1.02, BLOB, col(PET_PALETTES.marksman.dark, a * .42), 0, y + .04);
+          this._flat(fg, fx.x, fx.y, (fx.radius || 5.0) * 1.11, RING, col(hostile ? PET_PALETTES.common.teleEnemy : PET_PALETTES.marksman.glow, a), 0, y + .055);
           continue;
         }
         if (fx.zone === 'spin') continue;
@@ -6540,11 +6576,11 @@ export const HERO_STAGE_PRESETS = {
 
 // Per-hero offscreen 3D bust portrait cameras (GAP-506, aligned with orig fB @1348101: fov 24, channel/attack poses, head attach).
 export const HERO_PORTRAIT_CAMERA = {
-  tank:     { drop: 0.30, dist: 3.80, yaw: -14 * DEG, x:  0.06, fov: 24, bgTop: '#243140', bgBot: '#0d131f', rim: '#d9a441', pose: { action: 'channel', guard: true, t: 1.3 } },
-  fighter:  { drop: 0.26, dist: 3.00, yaw: -12 * DEG, x: -0.08, fov: 24, bgTop: '#4a2020', bgBot: '#140b10', rim: '#e2a13a', pose: { t: 1.3 } },
-  mage:     { drop: 0.26, dist: 2.75, yaw: -18 * DEG, x:  0.04, fov: 24, bgTop: '#4e1830', bgBot: '#120a1a', rim: '#f0c060', pose: { t: 1.3 } },
-  marksman: { drop: 0.24, dist: 2.75, yaw:  26 * DEG, x:  0.06, fov: 24, bgTop: '#1b3a40', bgBot: '#0a161c', rim: '#c99a45', pose: { action: 'channel', t: 1.3 } },
-  assassin: { drop: 0.24, dist: 2.70, yaw: -22 * DEG, x:  0.00, fov: 24, bgTop: '#2a223e', bgBot: '#0c0a16', rim: '#9fc2c8', pose: { action: 'attack', atk: 0.17, atkVariant: 0, t: 1.3 } },
+  tank:     { drop: 0.30, dist: 3.80, yaw: -14 * DEG, x:  0.06, fov: 24, bgTop: '#5386b5', bgBot: '#1c365d', rim: HERO_COLOR.tank, pose: { action: 'channel', guard: true, t: 1.3 } },
+  fighter:  { drop: 0.26, dist: 3.00, yaw: -12 * DEG, x: -0.08, fov: 24, bgTop: '#b07146', bgBot: '#522c2b', rim: HERO_COLOR.fighter, pose: { t: 1.3 } },
+  mage:     { drop: 0.26, dist: 2.75, yaw: -18 * DEG, x:  0.04, fov: 24, bgTop: '#b25787', bgBot: '#502044', rim: HERO_COLOR.mage, pose: { t: 1.3 } },
+  marksman: { drop: 0.24, dist: 2.75, yaw:  26 * DEG, x:  0.06, fov: 24, bgTop: '#288bb1', bgBot: '#124563', rim: HERO_COLOR.marksman, pose: { action: 'channel', t: 1.3 } },
+  assassin: { drop: 0.24, dist: 2.70, yaw: -22 * DEG, x:  0.00, fov: 24, bgTop: '#8954aa', bgBot: '#321c50', rim: HERO_COLOR.assassin, pose: { action: 'attack', atk: 0.17, atkVariant: 0, t: 1.3 } },
 };
 
 // GAP-507 (orig N8 @1355722): 1.5x offscreen supersampling (192 -> 288) & composite layer parameters.

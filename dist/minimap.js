@@ -302,6 +302,15 @@ function drawCore(c, core, x, y, d, color) {
   }
 }
 
+// Small solid silhouettes inside the team discs, in units of 1/10 radius.
+const heroMarks = {
+  tank: ['#f4fcff', [0,-7, 6,-5, 5,2, 0,7, -5,2, -6,-5]],
+  fighter: ['#fff0ac', [-2,-7, 2,-7, 2,-4, 5,-3, 5,6, -5,6, -5,-3, -2,-4]],
+  mage: ['#ffd1e7', [0,-8, 3,-3, 8,-2, 4,2, 5,7, 0,4, -5,7, -4,2, -8,-2, -3,-3]],
+  marksman: ['#ffe45a', [0,-8, 5,0, 5,4, 2,7, -2,7, -5,4, -5,0]],
+  assassin: ['#341947', [0,-8, 3,-3, 7,0, 3,3, 0,8, -3,3, -7,0, -3,-3]],
+};
+
 function drawHero(c, hero, player, team, x, y, d, color) {
   const me = hero === player, ally = hero.team === team;
   const r = (me ? 7.4 : ally ? 6.2 : 5.4) * d;
@@ -311,6 +320,14 @@ function drawHero(c, hero, player, team, x, y, d, color) {
   c.fillStyle = color; c.fill();
   c.strokeStyle = me ? '#ffffff' : (HERO_RIMS[relativeTeam(hero.team, team)] || color);
   c.lineWidth = Math.max(1.2, (ally ? 1.7 : 1.4) * d); c.stroke();
+  const mark = heroMarks[hero.heroId];
+  if (mark) {
+    const [ink, points] = mark, unit = r / 10;
+    c.beginPath();
+    c.moveTo(x + points[0] * unit, y + points[1] * unit);
+    for (let i = 2; i < points.length; i += 2) c.lineTo(x + points[i] * unit, y + points[i + 1] * unit);
+    c.closePath(); c.fillStyle = ink; c.fill();
+  }
   if (me) {
     c.beginPath(); c.arc(x, y, r + 3 * d, 0, TAU);
     c.strokeStyle = 'rgba(120,255,140,.9)'; c.lineWidth = Math.max(1, 1.2 * d); c.stroke();

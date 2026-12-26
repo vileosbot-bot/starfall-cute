@@ -470,6 +470,12 @@ export function shouldResumeAudio(state,hidden){
 }
 
 export const ANNOUNCE_VOICE_TEXT=Object.freeze({first_blood:'First blood!',double_kill:'Double kill!',triple_kill:'Triple kill!',quadra_kill:'Quadra kill!',penta_kill:'Penta kill!',killing_spree:'Killing spree!',unstoppable:'Unstoppable!',legendary:'Legendary!',shutdown:'Shut down!',ace:'Ace!',victory:'Victory!',defeat:'Defeat.'});
+const PET_VOICE_TEXT=Object.freeze({
+  first_blood:'First boop!',double_kill:'Double boop!',triple_kill:'Triple boop!',
+  quadra_kill:'Quadra boop!',penta_kill:'High five!',
+  killing_spree:'Boop streak!',unstoppable:'Paws on fire!',legendary:'Super paws!',
+  shutdown:'Streak popped!',ace:'Team nap!',victory:'Paws up! We won!',defeat:'Aw, next time!'
+});
 export const ANNOUNCE_VOICE_NAMES=Object.freeze(['google uk english male','daniel','microsoft guy','microsoft david','microsoft ryan','microsoft george','alex','aaron','arthur','fred','male']);
 export const ANNOUNCE_VOICE_RATE=.92;
 export const ANNOUNCE_VOICE_DELAY_SEC=.12;
@@ -493,7 +499,8 @@ export function announceVoiceParams(key,team,volume){
 }
 
 export class AnnounceVoice {
-  constructor({synth,makeUtterance,setTimer,clearTimer}={}) {
+  constructor({synth,makeUtterance,setTimer,clearTimer,lines=ANNOUNCE_VOICE_TEXT}={}) {
+    this.lines=lines;
     this.synth=synth!==undefined?synth:(globalThis.speechSynthesis??null);
     const Utterance=globalThis.SpeechSynthesisUtterance;
     this.makeUtterance=makeUtterance??(Utterance?text=>new Utterance(text):null);
@@ -513,7 +520,7 @@ export class AnnounceVoice {
   say(key,team='blue',delaySec=0){
     if(!this.available||!announceVoiceParams(key,team,this.volume))return false;
     const speak=()=>{const params=announceVoiceParams(key,team,this.volume);if(!this.available||!params)return;try{
-      const utterance=this.makeUtterance(params.text);
+      const utterance=this.makeUtterance(this.lines[key]??params.text);
       utterance.lang=this.voice?.lang??'en-US';
       if(this.voice)utterance.voice=this.voice;
       utterance.rate=params.rate;utterance.pitch=params.pitch;utterance.volume=params.volume;
@@ -863,7 +870,7 @@ export class GameAudio {
     this.trimGain=null;
     this.waveshaper=null;
     this.outputGain=null;
-    this.voice=new AnnounceVoice();this._syncVoiceVolume();
+    this.voice=new AnnounceVoice({lines:PET_VOICE_TEXT});this._syncVoiceVolume();
   }
   _rand() {
     this.rngState=(Math.imul(this.rngState,1664525)+1013904223)>>>0;
