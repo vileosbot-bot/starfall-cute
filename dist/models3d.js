@@ -4,7 +4,7 @@
 //   legHeight, shoulderWidth, defScale, sizeMult, worldScale, worldHeight, spec, team,
 //   teamColor, teamBaked, style }.
 // Model space: +Y up, +Z forward, feet at y = 0.
-import { Geo, mesh, M, Q, TAU, VERTEX_STRIDE, MAT, clamp, lerp, hex, shade, rng } from './glkit.js';
+import { Geo, mesh, M, Q, TAU, VERTEX_STRIDE, MAT, clamp, lerp, smooth, hex, shade, rng } from './glkit.js';
 import { attachment, markCloth, clothWeights, clothRig, solveCloth, CAPES } from './cloth3d.js';
 const DEG = Math.PI / 180;
 
@@ -925,15 +925,24 @@ function ribbonStrip(geo, pts, widths, {
 }
 
 // Rescue spaniel with a caramel eye patch and a paw-print shield.
-function tank(team) {
+// Bind the whole ear, including its lining, in the tilted face frame.
+function softEar(head, start, root, tip) {
+  const points = [root,tip].map(y => head._p(0,y,0));
+  const floppy = tip < root;
+  markCloth(head,start,attachment('head',points,floppy ? 6 : 10,.86,1,floppy ? 7 : 4,6,[]));
+}
+
+function tank(team, animateEars = false) {
   const s = HERO_SPECS.tank, cream = '#fffbef', toffee = '#bd6d39', teal = '#19bcb3';
   const g = plushBody(s,cream,teal,'#ffbe35');
   const face = plushFace(g.head,s,cream,'#422936');
   plush(g.head,toffee, MAT.fur,0).sphere(.172,.19,.076,-.196,.048,.315,8,5);
   for (const side of [-1,1]) {
+    const start = g.head.count;
     g.head.at(M.chain(face,M.translate(side*.551,-.097,-.03),M.rotZ(side*.45)));
     plush(g.head,toffee).sphere(.177,.466,.196,0,0,0,10,6);
     g.head.color('#854637').sphere(.19,.217,.198,0,-.278,0,8,5);
+    if (animateEars) softEar(g.head,start,.31,-.49);
     g.head.at(face);
     plush(g.head,'#fff1d7',MAT.fur,0).sphere(.125,.098,.087,side*.072,-.091,.42,8,5);
   }
@@ -983,7 +992,7 @@ function plushHood(head, face, fabric, hem) {
 }
 
 // Garden rabbit with a petal hood and daisy wand.
-function mage(team) {
+function mage(team, animateEars = false) {
   const s = HERO_SPECS.mage, pink = '#ff659b', mint = '#54dcb1', white = '#fffdf6';
   const g = plushBody(s,white,pink,mint);
   const face = plushFace(g.head,s,white,'#66355f');
@@ -992,9 +1001,11 @@ function mage(team) {
   tube(g.head,[[-.067,-.112,.422],[0,-.15,.42],[.067,-.112,.422]],.011);
   plushHood(g.head,face,'#f34387','#ffa0bc');
   for (const side of [-1,1]) {
+    const start = g.head.count;
     g.head.at(M.chain(face,M.translate(side*.303,.53,-.035),M.rotZ(-side*.62)));
     plush(g.head,white).sphere(.136,.32,.116);
     g.head.color(pink).sphere(.077,.228,.057,0,.015,.075,8,5);
+    if (animateEars) softEar(g.head,start,-.22,.32);
   }
   g.head.at(face);
   for (const side of [-1,1]) {
@@ -1124,15 +1135,17 @@ function marksman(team) {
 }
 
 // Moonlight scout with a velvet hood and paired crystal blades.
-function assassin(team) {
+function assassin(team, animateEars = false) {
   const s = HERO_SPECS.assassin, violet = '#754bd4', night = '#17152a', rose = '#ff679d';
   const g = plushBody(s,'#cdc2ff',night,rose,violet);
   const face = plushFace(g.head,s,'#cdc2ff','#371533');
   plushHood(g.head,face,night,'#56339f');
   for (const side of [-1,1]) {
+    const start = g.head.count;
     g.head.at(M.chain(face,M.translate(side*.335,.432,-.12),M.rotZ(-side*.93)));
     plush(g.head,violet).sphere(.13,.348,.112);
     g.head.color(rose).sphere(.064,.222,.05,0,.019,.05,8,5);
+    if (animateEars) softEar(g.head,start,-.22,.348);
     g.head.at(face);
     plush(g.head,night,MAT.cloth,0).sphere(.177,.143,.071,side*.19,.034,.325,8,5);
     plush(g.head,'#ffe17c',MAT.metal,0).sphere(.038,.018,.016,side*.305,.064,.38,8,5);
@@ -1781,12 +1794,59 @@ function drawRanged(renderer, model, root, st, material) {
   return 3;
 }
 
+// The renderer walks joints parent-first, then reuses the matrices for
+// attachments, cloth, shading and outlines. Apply local offsets only on
+// that first traversal, after each joint is posed and before its children.
+function plushPose(model, st, world) {
+  const {id, pivots, joints} = model;
+  const move = clamp(st.move || 0,0,1);
+  const phase = st.atk ?? -1;
+  const attacking = phase >= 0;
+  const rest = attacking ? 0 : 1-move;
+  const t = (st.t || 0)*2.65;
+  const breath = rest*Math.sin(t);
+  const waddle = id === 'marksman' && !attacking
+    ? move*Math.sin(st.stride == null ? st.walk || 0 : st.stride*TAU) : 0;
+  const strike = smooth(.28,.62,phase)*(1-smooth(.65,1,phase));
+  const swing = strike - .55*smooth(0,.23,phase)*(1-smooth(.35,.58,phase));
+  const horizontal = st.atkVariant % 3 === 1;
+  let posed = false;
+  return { ...model, joints: {
+    *[Symbol.iterator]() {
+      if (posed) return yield* joints;
+      posed = true;
+      for (const j of joints) {
+        yield j;
+        const m = world[j];
+        if (j === 'torso') {
+          if (breath) M.mul(m,M.translate(0,.011*breath,0),m);
+          if (waddle) M.mul(m,M.pivot(pivots[j],M.rotZ(.065*waddle)),m);
+        } else if (j === 'head') {
+          const nod = .081*strike - .021*rest*Math.sin(t-.5);
+          const tilt = .019*rest*Math.sin(.62*t) - .026*waddle;
+          M.mul(m,M.pivot(pivots[j],M.chain(M.rotX(nod),M.rotZ(tilt))),m);
+        } else if (id === 'fighter' && swing && (j === 'weaponR' || j === 'weaponL')) {
+          const arc = swing*(j === 'weaponR' ? .095 : .062);
+          M.mul(m,M.pivot(pivots[j],horizontal ? M.rotZ(-arc) : M.rotX(arc)),m);
+        }
+      }
+    }
+  }};
+}
+
 // Opt in once at renderer construction. Keep the original model cache,
 // shadow passes, attack poses and procedural fallback on the same instance.
 const animatedRenderers = new WeakSet();
 export function enableBattleAnimations(renderer) {
   if (animatedRenderers.has(renderer)) return;
   animatedRenderers.add(renderer);
+  // Prewarm may have already uploaded blue heads without ear weights.
+  // Cache the skinned variant separately from those static meshes.
+  const hero = renderer._hero;
+  renderer._hero = function(id, team = 'blue') {
+    if (id !== 'tank' && id !== 'mage' && id !== 'assassin') return hero.call(this,id,team);
+    return this._model(`hero:${id}:${team || 'blue'}:ears`, () => HERO_BUILDERS[id](team || 'blue',true), {outline:true});
+  };
   renderer._rangedMinionAsset = function(team) {
     const faction=team==='red' ? 'red' : 'blue';
     const key='minion:ranged:boots:'+faction;
@@ -1807,6 +1867,11 @@ export function enableBattleAnimations(renderer) {
     if (model.id==='fighter' && st.move>.005 && st.move<=.12 && st.atk<0 &&
         !st.skill && !st.action && !st.dead && !st.stunned && !st.airborne) {
       st={...st,move:0};
+    }
+    if (model.rig === 'humanoid16' && this._jointMats && !st.dead && !st.stunned &&
+        !st.airborne && !st.skill && !st.guard && !st.channel &&
+        (!st.action || ['idle','run','attack'].includes(st.action))) {
+      model = plushPose(model,st,this._jointMats);
     }
     return draw.call(this,model,root,st,...material);
   };
