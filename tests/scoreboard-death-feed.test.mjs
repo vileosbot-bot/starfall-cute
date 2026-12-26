@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lastDeath, deathLines, respawnRingProgress, feedObjectiveModel, scoreboardRowState } from '../dist/hud.js';
+import { lastDeath, deathLines, respawnRingProgress, feedObjectiveModel, objectiveDisplayText, scoreboardRowState } from '../dist/hud.js';
 
 const read = file => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
 const app = read('app.js'), css = read('hud.css'), html = read('index.html');
 const board = app.slice(app.indexOf('function boardHTML('), app.indexOf('function openScoreboard('));
 const auto = '阵亡期间金币照涨，自动出装照买。';
-const manual = '阵亡期间金币照涨，可以打开商店买装备。';
+const manual = '阵亡期间金币照涨，可以打开团子商店买装备。';
 
 test('GAP-290 最近一次死亡保留击杀字段，按序取四名有效助攻的快照', () => {
   const heroes = Array.from({ length: 7 }, (_, id) => ({ type:'hero', id, heroId:'h'+id, name:'英雄'+id }));
@@ -32,7 +32,7 @@ test('GAP-290 最近一次死亡保留击杀字段，按序取四名有效助攻
 test('GAP-290 非英雄击杀、缺事件与自动出装默认值', () => {
   const world = { player:{ id:1, autoBuy:true }, events:[{ type:'kill', victimId:1, assists:'bad' }] };
   assert.deepEqual(deathLines(world, false), {
-    banner:'你被防御塔或野怪拍倒', killer:'击杀者 防御塔 / 野怪',
+    banner:'你被团子塔或野怪拍倒', killer:'击杀者 团子塔 / 野怪',
     first:false, killerHeroId:null, assists:[], tip:manual
   });
   world.events = [];
@@ -59,20 +59,35 @@ test('GAP-290 死亡界面接入提示、助攻与进度环', () => {
 
 test('GAP-291 塔以摧毁方判断敌我，按塔名、路与级别、文本依次回退', () => {
   const tower = fields => feedObjectiveModel({ type:'tower', team:'red', ...fields }, 'red');
-  assert.deepEqual(tower({ lane:'top', tier:1 }), { kind:'tower', side:'我方摧毁', name:'下路一塔', icon:'tower', deadIcon:true });
+  assert.deepEqual(tower({ lane:'top', tier:1 }), { kind:'tower', side:'我方摧毁', name:'下路一阶团子塔', icon:'tower', deadIcon:true });
   assert.equal(tower({ team:'blue' }).side, '敌方摧毁');
-  assert.equal(tower({ lane:'mid', tier:2 }).name, '中路二塔');
-  assert.equal(tower({ lane:'bot', tier:3 }).name, '上路高地塔');
+  assert.equal(tower({ lane:'mid', tier:2 }).name, '中路二阶团子塔');
+  assert.equal(tower({ lane:'bot', tier:3 }).name, '上路高地团子塔');
+  const original = Object.freeze({ type:'tower', team:'red', lane:'top', tier:1, towerName:'上路1塔' });
+  assert.equal(feedObjectiveModel(original, 'red').name, '下路一阶团子塔');
+  assert.equal(feedObjectiveModel(original, 'blue').name, '上路一阶团子塔');
+  assert.equal(original.towerName, '上路1塔');
+  assert.equal(tower({ towerName:'上路1塔纪念馆' }).name, '上路1塔纪念馆');
   assert.equal(tower({ towerName:'指定塔', lane:'mid', tier:1 }).name, '指定塔');
-  assert.equal(tower({ text:'敌方摧毁上路二塔' }).name, '上路二塔');
-  assert.equal(tower({ text:'我方摧毁' }).name, '防御塔');
-  assert.equal(tower({}).name, '防御塔');
+  assert.equal(tower({ text:'敌方摧毁上路二塔' }).name, '上路二阶团子塔');
+  assert.equal(tower({ text:'我方摧毁' }).name, '团子塔');
+  assert.equal(tower({}).name, '团子塔');
+});
+
+test('旧播报只在显示时改名，保留自定义原文', () => {
+  const neutral = Object.freeze({ type:'tower', team:'neutral', text:'摧毁防御塔' });
+  assert.equal(feedObjectiveModel(neutral, 'red'), null);
+  assert.equal(objectiveDisplayText(neutral.text), '摧毁团子塔');
+  assert.equal(neutral.text, '摧毁防御塔');
+  assert.equal(objectiveDisplayText('失败 · 我方水晶已摧毁'), '失败 · 我方守护星晶已摧毁');
+  assert.equal(objectiveDisplayText('超级兵已加入兵线'), '超级兵已加入小兵队列');
+  assert.equal(objectiveDisplayText('我的上路1塔纪念馆'), '我的上路1塔纪念馆');
 });
 
 test('GAP-291 仅有文本的塔和野怪事件剥离蓝红方动作前缀，保留目标阵营', () => {
   for (const [type, team, text, expected] of [
-    ['tower', 'blue', '蓝方摧毁红方中路一塔', '我方摧毁红方中路一塔'],
-    ['tower', 'red', '红方摧毁蓝方上路二塔', '敌方摧毁蓝方上路二塔'],
+    ['tower', 'blue', '蓝方摧毁红方中路一塔', '我方摧毁红方中路一阶团子塔'],
+    ['tower', 'red', '红方摧毁蓝方上路二塔', '敌方摧毁蓝方上路二阶团子塔'],
     ['monster', 'blue', '蓝方击败河道泡泡龙', '我方击败河道泡泡龙'],
     ['monster', 'red', '红方击败星星团子王', '敌方击败星星团子王'],
   ]) {

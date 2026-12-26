@@ -117,7 +117,7 @@ for (const mode of ['pk','coop']) for (const seat of ['host','guest']) {
     // Label rotates, coordinates and authoritative lane IDs remain identical.
     const t=MAP.towers.find(e=>e.team===team&&e.lane==='top'&&e.tier===1);
     const goal=objectiveTarget({player:{...p,lane:'top'}, wave:0, entities:[{...t,type:'tower',alive:true}]});
-    const laneTitle=team==='red'?'下路一塔':'上路一塔';
+    const laneTitle=team==='red'?'下路一阶团子塔':'上路一阶团子塔';
     assert.deepEqual(goal,{x:t.x,y:t.y,kind:'tower',label:laneTitle});
     assert.equal(feedObjectiveModel({team,type:'tower',lane:'top',tier:1},team).name,laneTitle);
     const victim={id:999,team:enemy,name:'对手',heroId:'mage'};

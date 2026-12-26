@@ -176,7 +176,7 @@ test('r113 loading and six-step guide work through the match UI', { timeout: 900
       game.world._teams.blue.phase = 'late';
       game.hud();
     });
-    await text(page, '#tutorial-text', '等己方小兵进塔再打塔，塔下没兵就退出来。');
+    await text(page, '#tutorial-text', '等己方小兵走到团子塔下再出手，没小兵扛塔就退开。');
     await page.evaluate(() => {
       const game = window.__starfall;
       game.world.entities.find(unit => unit.type === 'tower' && unit.team === 'blue').alive = false;
@@ -189,7 +189,7 @@ test('r113 loading and six-step guide work through the match UI', { timeout: 900
       game.hud();
     });
     await text(page, '#tutorial-steps', '6/6');
-    assert.match(await page.textContent('#tutorial-text'), /高地塔.*敌方水晶.*获胜/);
+    assert.match(await page.textContent('#tutorial-text'), /高地团子塔.*敌方守护星晶.*获胜/);
     await page.click('#tutorial-next');
     await page.locator('#tutorial').waitFor({ state: 'hidden' });
     assert.deepEqual(errors, []);

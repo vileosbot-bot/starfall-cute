@@ -88,8 +88,8 @@ test('GAP-447: all three help tabs pair a decorative diagram with a numbered, co
   ctx.openHelp();
   for (const [tab, count, expected] of [
     ['keys', 10, ['W A S D', '右键', 'Space', 'Q / E / R', 'F / G / B', 'P', 'Tab', 'C', 'V', 'Esc']],
-    ['touch', 7, ['左侧摇杆', '攻击键', '技能键', '闪现 / 疗伤 / 回城', '小地图', '商店 / 金币', '右上角暂停']],
-    ['win', 3, ['跟随兵线，获得成长', '推塔需要一步一步', '攻破高地，摧毁水晶']]
+    ['touch', 7, ['左侧摇杆', '攻击键', '技能键', '闪现 / 疗伤 / 回城', '小地图', '团子商店 / 金币', '右上角暂停']],
+    ['win', 3, ['跟随小兵队列，获得成长', '拆团子塔需要一步一步', '攻破高地，摧毁守护星晶']]
   ]) {
     buttons.find(x => x.dataset.help === tab).handlers.click();
     const markup = $('#help-content').innerHTML;
@@ -181,7 +181,7 @@ test('r331 selected hero and both teams are populated before world creation', ()
     const cards = h.find('#loading-'+side).children;
     assert.deepEqual(cards.map(card => card.firstChild.src), expected.map(hero => hero.id));
     assert.equal(cards.length, 5);
-    const lanes = { top: '上路', mid: '中路', bot: '下路', jungle: '打野' };
+    const lanes = { top: '上路', mid: '中路', bot: '下路', jungle: '巡林清怪' };
     cards.forEach((card, i) => {
       const hero = expected[i];
       assert.deepEqual(card.children.slice(1).map(el => el.textContent),

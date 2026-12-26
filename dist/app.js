@@ -11,7 +11,7 @@ import { PORTRAIT_CAST, portraitSVG, portraitURL, iconSVG, enableHeroShowcase } 
 import { GameAudio, skillSoundName, planAnnounceBatch, scheduleAnnounces, ANNOUNCE_MAX_PER_BATCH, ANNOUNCE_MAX_WAIT_SEC, ANNOUNCE_VOICE_DELAY_SEC } from './audio.js';
 import { pickEntityAt, nearestAimTarget, pointerPan, minimapMoveCommand, discardCoopGestures } from './controls.js';
 import { createJoystick, bindPress } from './touch.js';
-import { autoBuyModel, skillManaState, buildSteps, shopCard, shopOffer, quickPurchase, renderCombatRecord, primaryOffenseStat, objectiveText, waveCountdown, deathLines, respawnRingProgress, feedObjectiveModel, scoreboardRowState, refreshScoreboard, localTowerName, killBanner, healthBarModel, stepHealthTrail, objectiveTarget, guideArrowModel, isAimCancelDrag, aimCancelState, TOAST_LEAVE_MS, TOAST_ICONS, pushToast, removeToast, buffModel, buffTooltip, LEVEL_UP_MS, NEW_ITEM_MS, xpTooltip, itemTooltip, levelUpTriggered, newItemSlots, autoBuyNote, statsTooltip, hudState } from './hud.js';
+import { autoBuyModel, skillManaState, buildSteps, shopCard, shopOffer, quickPurchase, renderCombatRecord, primaryOffenseStat, objectiveText, waveCountdown, deathLines, respawnRingProgress, feedObjectiveModel, scoreboardRowState, refreshScoreboard, localTowerName, objectiveDisplayText, killBanner, healthBarModel, stepHealthTrail, objectiveTarget, guideArrowModel, isAimCancelDrag, aimCancelState, TOAST_LEAVE_MS, TOAST_ICONS, pushToast, removeToast, buffModel, buffTooltip, LEVEL_UP_MS, NEW_ITEM_MS, xpTooltip, itemTooltip, levelUpTriggered, newItemSlots, autoBuyNote, statsTooltip, hudState } from './hud.js';
 
 
 // Use the roster names for portrait labels and radar comparisons.
@@ -92,7 +92,7 @@ const skillDisplay = {
   marksman: [['bow','水柱'], ['dash','位移'], ['volley','大招']],
   assassin: [['dash','位移'], ['fan','飞刃'], ['dagger','大招']]
 };
-const lanes = {top:'上路',mid:'中路',bot:'下路',jungle:'打野'};
+const lanes = {top:'上路',mid:'中路',bot:'下路',jungle:'巡林清怪'};
 const selectionLane = lane => lanes[typeof coopBridge!=='undefined'&&coopBridge?.team==='red'?viewedLane(lane,'red'):lane] || '';
 const storage = {read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key));return v ?? fallback;}catch{return fallback;}},write(key,v){try{localStorage.setItem(key,JSON.stringify(v));}catch{}}};
 const DEFAULT_SETTINGS = {masterVolume:.8,sfxVolume:.9,musicVolume:.5,music:true,muted:false,quality:'high',showFps:false,cameraShake:true,cameraDistance:'medium',autoBuy:true,tutorial:true,objectiveHints:true};
@@ -445,19 +445,19 @@ const SELECTION_GUIDANCE = {
   },
   fighter: {
     roleBrief:'擅长近战，边路换血时用奶瓶重锤回复生命。',
-    tip:'用 E 滚近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌塔。'
+    tip:'用 E 滚近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌方团子塔。'
   },
   mage: {
     roleBrief:'用花环聚敌，再用范围法术控制整片战场。',
-    tip:'站在队友身后，用 E 聚敌再放 R。隔着兵线也能用 Q 补花印，叠满三层就能眩晕敌人。'
+    tip:'站在队友身后，用 E 聚敌再放 R。隔着小兵队列也能用 Q 补花印，叠满三层就能眩晕敌人。'
   },
   marksman: {
     roleBrief:'用水枪从远距离提供持续火力，翻跃躲开追击。',
     tip:'连续普攻叠加攻速。用 E 拉开距离，落地后 4 秒内反击追兵，首发普攻必暴。再用 R 封路。'
   },
   assassin: {
-    roleBrief:'从野区绕到侧面，瞄准落单的对手打出爆发。',
-    tip:'先在野区升级，等对手交出控制技能再突袭低血量目标。击杀或助攻后，Q、E 立即刷新。'
+    roleBrief:'从爪印林绕到侧面，瞄准落单的对手打出爆发。',
+    tip:'先在爪印林升级，等对手交出控制技能再突袭低血量目标。击杀或助攻后，Q、E 立即刷新。'
   }
 };
 function renderSelected(){
@@ -474,7 +474,7 @@ function renderSelected(){
   const description = isPassive
     ? `<h4>被动 · ${escape(h.passive.name)}</h4><p>${escape(h.passive.desc)}</p>`
     : `<h4>${escape(s.name)} <kbd>${s.key}</kbd> <em>${SLOT_NAMES[detailSkill]}</em></h4><div class="skill-tags">${skillTags(s,skillDisplay[h.id][detailSkill][1]).map(t=>`<i>${t}</i>`).join('')}</div><div class="skill-meta"><span>冷却 ${span(s.cooldowns||s.cooldown)} 秒</span><span>消耗 ${span(s.manaCosts||s.mana)}</span><span>${s.castType==='self'?'半径':'距离'} ${s.range} 米</span></div><p>${escape(s.description)}${skillNumbers(h,s)?'<br>'+escape(skillNumbers(h,s)):''}</p><p class="passive-line">被动 · ${escape(h.passive?.name||'')}</p>`;
-  $('#hero-detail').innerHTML=`<div class="detail-eyebrow"><span>定位 <b class="role-tag">${escape(h.role)}</b></span><span>路线 <b>${selectionLane(h.lane)}</b></span><span><b>${h.attackType==='ranged'?'远程':'近战'}</b></span><span class="detail-stars">难度 ${'★'.repeat(h.difficulty||1)}${'☆'.repeat(3-(h.difficulty||1))}</span></div><p class="hero-description">${escape(h.description)}</p>${roleBrief}<h4 class="detail-h">技能</h4><div class="detail-skills">${h.skills.map((k,i)=>`<button class="detail-skill ${i===detailSkill?'selected':''}" data-detail-skill="${i}" aria-pressed="${i===detailSkill}" aria-label="${escape(k.name)}">${iconSVG(skillDisplay[h.id][i][0],{color:h.color})}<kbd>${k.key||['Q','E','R'][i]}</kbd></button>`).join('')}<button type="button" class="detail-skill passive ${isPassive?'selected':''}" data-detail-skill="passive" aria-pressed="${isPassive}" aria-label="被动：${escape(h.passive.name)}" title="被动：${escape(h.passive.name)}">${iconSVG('magic',{color:'#e7bd55'})}<kbd>被动</kbd></button><span class="detail-skill mini" title="闪现">${iconSVG('flash',{color:'#ffe09a'})}</span><span class="detail-skill mini" title="疗伤">${iconSVG('heal',{color:'#a0eab4'})}</span></div><div class="skill-description">${description}</div>${heroTip}<h4 class="detail-h">能力</h4><div class="ability">${radarSVG(ratings,['生存','输出','机动','控制'])}<div class="stat-grid"><span>生命<b>${st.hp}</b></span><span>法力<b>${st.mp}</b></span><span>物攻<b>${st.ad}</b></span><span>攻速<b>${st.attackSpeed.toFixed(2)}</b></span><span>护甲<b>${st.armor}</b></span><span>魔抗<b>${st.mr}</b></span><span>移速<b>${st.speed.toFixed(1)}</b></span><span>射程<b>${st.range.toFixed(1)}</b></span></div></div><p class="selection-note">2 级解锁二技能 · 4 级解锁大招 · 摧毁任意一路高地塔即可进攻敌方水晶。</p>`;
+  $('#hero-detail').innerHTML=`<div class="detail-eyebrow"><span>定位 <b class="role-tag">${escape(h.role)}</b></span><span>路线 <b>${selectionLane(h.lane)}</b></span><span><b>${h.attackType==='ranged'?'远程':'近战'}</b></span><span class="detail-stars">难度 ${'★'.repeat(h.difficulty||1)}${'☆'.repeat(3-(h.difficulty||1))}</span></div><p class="hero-description">${escape(h.description)}</p>${roleBrief}<h4 class="detail-h">技能</h4><div class="detail-skills">${h.skills.map((k,i)=>`<button class="detail-skill ${i===detailSkill?'selected':''}" data-detail-skill="${i}" aria-pressed="${i===detailSkill}" aria-label="${escape(k.name)}">${iconSVG(skillDisplay[h.id][i][0],{color:h.color})}<kbd>${k.key||['Q','E','R'][i]}</kbd></button>`).join('')}<button type="button" class="detail-skill passive ${isPassive?'selected':''}" data-detail-skill="passive" aria-pressed="${isPassive}" aria-label="被动：${escape(h.passive.name)}" title="被动：${escape(h.passive.name)}">${iconSVG('magic',{color:'#e7bd55'})}<kbd>被动</kbd></button><span class="detail-skill mini" title="闪现">${iconSVG('flash',{color:'#ffe09a'})}</span><span class="detail-skill mini" title="疗伤">${iconSVG('heal',{color:'#a0eab4'})}</span></div><div class="skill-description">${description}</div>${heroTip}<h4 class="detail-h">能力</h4><div class="ability">${radarSVG(ratings,['生存','输出','机动','控制'])}<div class="stat-grid"><span>生命<b>${st.hp}</b></span><span>法力<b>${st.mp}</b></span><span>物攻<b>${st.ad}</b></span><span>攻速<b>${st.attackSpeed.toFixed(2)}</b></span><span>护甲<b>${st.armor}</b></span><span>魔抗<b>${st.mr}</b></span><span>移速<b>${st.speed.toFixed(1)}</b></span><span>射程<b>${st.range.toFixed(1)}</b></span></div></div><p class="selection-note">2 级解锁二技能 · 4 级解锁大招 · 摧毁任意一路高地团子塔即可进攻敌方守护星晶。</p>`;
   $$('[data-detail-skill]').forEach(btn=>btn.addEventListener('click',()=>{
     const slot=btn.dataset.detailSkill;
     detailSkill=slot==='passive'?slot:Number(slot);
@@ -567,7 +567,7 @@ function beginSoloSelection(trusted){
 $('#start').addEventListener('click',event=>beginSoloSelection(event.isTrusted));
 $('#back-home').addEventListener('click',()=>{clickSound();changeScreen('home');});
 const difficultyNames={easy:'简单',normal:'普通',hard:'困难'};
-const difficultyDescriptions={easy:'初到星陨高原？先练练移动和放技能吧',normal:'对抗适中，适合练习对线和推塔',hard:'对手出击更果断，注意走位，跟紧队友'};
+const difficultyDescriptions={easy:'初到星陨高原？先练练移动和放技能吧',normal:'对抗适中，适合练习对线和拆团子塔',hard:'对手出击更果断，注意走位，跟紧队友'};
 function showDifficulty(value,{locked=false}={}){
   if(!Object.hasOwn(difficultyNames,value))return;
   difficulty=value;
@@ -1052,7 +1052,7 @@ function buildFeedRow(e){
       const deadIcon=obj.deadIcon?`<span class="feed-tower is-dead" aria-hidden="true">${iconSVG('tower',{size:15,color:'currentColor'})}</span>`:'';
       row.innerHTML=`<span class="feed-text">${obj.side}</span><span class="feed-ico" aria-hidden="true">${iconSVG(obj.icon,{size:15,color:'currentColor'})}</span><span class="feed-text feed-obj-name">${escape(obj.name)}</span>${deadIcon}`;
     }else{
-      row.textContent=e.text;
+      row.textContent=e.type==='tower'?objectiveDisplayText(e.text):e.text;
     }
   }
   return row;
@@ -1114,14 +1114,14 @@ const ANNOUNCE_BANNERS={
   legendary:{title:'星陨传说',tier:4,sound:'ann_legendary',streak:7},
   shutdown:{title:'终结',tier:2,sound:'ann_shutdown'},
   ace:{title:'团灭',tier:4,sound:'ann_ace'},
-  tower_destroyed:{title:'防御塔告破',tier:2,sound:'ann_tower_destroyed'},
+  tower_destroyed:{title:'团子塔告破',tier:2,sound:'ann_tower_destroyed'},
   match_start:{title:'对战开始',tier:1,sound:'ann_match_start'},
   minions_spawn:{title:'小兵出发',tier:1,sound:'ann_minions_spawn'},
   super_minions:{title:'超级兵出击',tier:1,sound:'ann_super_minions'},
   epic_spawn:{title:'大团子已刷新',tier:1,sound:'ann_epic_spawn'},
   epic_slain:{title:'大团子已被击败',tier:3,sound:'ann_epic_slain'},
-  victory:{title:'敌方水晶已摧毁',tier:4,sound:'ann_victory'},
-  defeat:{title:'我方水晶被摧毁',tier:4,sound:'ann_defeat'}
+  victory:{title:'敌方守护星晶已摧毁',tier:4,sound:'ann_victory'},
+  defeat:{title:'我方守护星晶被摧毁',tier:4,sound:'ann_defeat'}
 };
 const EPIC_MONSTER_NAMES={abyss_drake:'河道泡泡龙',star_colossus:'星星团子王'};
 function announceTone(team){
@@ -1141,7 +1141,7 @@ function extractActorName(text){
   return found?found.name:'';
 }
 function towerBannerLabel(e){
-  return localTowerName(e,world?.player?.team) || '防御塔';
+  return localTowerName(e,world?.player?.team) || '团子塔';
 }
 function epicVariantKey(e){
   if(e.variant&&EPIC_MONSTER_NAMES[e.variant])return e.variant;
@@ -1168,7 +1168,7 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
   switch(e.key){
     case 'match_start':
       title='对战开始';
-      subParts=['<span>萌宠集合，拆掉敌方水晶！</span>'];
+      subParts=['<span>萌宠集合，拆掉敌方守护星晶！</span>'];
       break;
     case 'minions_spawn':
       title='小兵出发';
@@ -1176,7 +1176,7 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
       break;
     case 'super_minions':
       title=isAlly?'我方超级兵出击':isFoe?'敌方超级兵出击':'超级兵出击';
-      subParts=[isAlly?'<span>敌方高地塔已破，跟上大块头！</span>':isFoe?'<span>我方高地塔被破，快回防！</span>':`<span class="is-dim">${escape(e.text||'超级兵已加入兵线')}</span>`];
+      subParts=[isAlly?'<span>敌方高地团子塔已破，跟上大块头！</span>':isFoe?'<span>我方高地团子塔被破，快回防！</span>':`<span class="is-dim">${escape(objectiveDisplayText(e.text)||'超级兵已加入小兵队列')}</span>`];
       break;
     case 'epic_spawn':{
       const monsterName=epicBannerName(e),variant=epicVariantKey(e);
@@ -1206,14 +1206,14 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
     }
     case 'ace':
       title='团灭';
-      subParts=[isAlly?'<span>敌方全回泉水啦，快推塔！</span>':isFoe?'<span>我方全员阵亡，复活后一起守！</span>':'<span class="is-dim">全员阵亡</span>'];
+      subParts=[isAlly?'<span>敌方全回泉水啦，快拆团子塔！</span>':isFoe?'<span>我方全员阵亡，复活后一起守！</span>':'<span class="is-dim">全员阵亡</span>'];
       break;
     case 'victory':
-      title='敌方水晶已摧毁';
+      title='敌方守护星晶已摧毁';
       subParts=['<span>我方获胜，伸爪击掌！</span>'];
       break;
     case 'defeat':
-      title='我方水晶被摧毁';
+      title='我方守护星晶被摧毁';
       subParts=['<span>敌方获胜，抱抱队友吧！</span>'];
       break;
     case 'tower_destroyed':{
@@ -1224,7 +1224,7 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
       }else if(isFoe){
         subParts=['<span class="is-dim">这路有缺口，快来补防！</span>'];
       }else{
-        subParts=[`<span class="is-dim">${escape(e.text||'防御塔已被摧毁')}</span>`];
+        subParts=[`<span class="is-dim">${escape(objectiveDisplayText(e.text)||'团子塔已被摧毁')}</span>`];
       }
       break;
     }
@@ -1810,7 +1810,7 @@ function updateHUD(){
   $('#recall').classList.toggle('channeling',p.recallTimer>0);
   $('#skill-controls').classList.toggle('dead',!p.alive);battle.classList.toggle('player-dead',!p.alive&&!world.winner);
   const fresh=new Set(newItemSlots(hudPrevItems,p.items));
-  $$('#inventory button').forEach((btn,i)=>{const id=p.items[i]||'';if(btn.dataset.item!==id){btn.dataset.item=id;btn.classList.toggle('filled',!!id);btn.innerHTML=id?iconSVG(id,{color:'#e6cc8b'}):'';btn.title=itemTooltip(getItem(id));btn.setAttribute('aria-label',id?`${getItem(id)?.name}，查看商店`:`空装备栏 ${i+1}`);
+  $$('#inventory button').forEach((btn,i)=>{const id=p.items[i]||'';if(btn.dataset.item!==id){btn.dataset.item=id;btn.classList.toggle('filled',!!id);btn.innerHTML=id?iconSVG(id,{color:'#e6cc8b'}):'';btn.title=itemTooltip(getItem(id));btn.setAttribute('aria-label',id?`${getItem(id)?.name}，查看团子商店`:`空装备栏 ${i+1}`);
     if(fresh.has(i)){btn.classList.remove('is-new');void btn.offsetWidth;btn.classList.add('is-new');clearTimeout(newItemTimers.get(i));newItemTimers.set(i,setTimeout(()=>btn.classList.remove('is-new'),NEW_ITEM_MS));}
     else{btn.classList.remove('is-new');clearTimeout(newItemTimers.get(i));}
   }});
@@ -1914,7 +1914,7 @@ function updateHUD(){
         const prio=ANNOUNCE_PRIORITY[displayEvent.key]??0;
         const paired=pairedAnnounceKill(world,displayEvent);
         pendingAnnounces.push({event:displayEvent,pairedKill:paired,prio});
-      }else if(e.text){announce(e.text);}
+      }else if(e.text){announce(objectiveDisplayText(e.text));}
     }
     if(e.type==='tower'){
       audio.play('tower');advanceTutorial('push');
@@ -1942,8 +1942,8 @@ const tutorialSteps=[
   {key:'move',title:'移动',text:'按 W A S D 移动，或鼠标右键点地面。',touchText:'拖动左下角摇杆移动萌宠，松开摇杆停止。'},
   {key:'attack',title:'普攻',text:'右键点敌人，或按空格 / 右下角普攻键攻击最近目标。',touchText:'轻点敌方单位或右下角普攻按钮，攻击最近的目标。'},
   {key:'skill',title:'技能',text:'按 Q / E / R 进入技能瞄准，再点击释放。',touchText:'轻点技能按钮施放；按住并拖动技能按钮可调整瞄准方向。'},
-  {key:'shop',title:'装备',text:'点击小地图下方的钱袋（P）打开商店，购买装备。',touchText:'点击小地图下方的钱袋打开商店，选择装备购买。'},
-  {key:'push',title:'推塔',text:'跟随小兵依次摧毁三座塔，破高地后拆水晶。B 回城、F 闪现、G 疗伤。',touchText:'跟随己方小兵推进，依次摧毁防御塔与水晶；使用右侧技能按钮作战。'}
+  {key:'shop',title:'装备',text:'点击小地图下方的钱袋（P）打开团子商店，购买装备。',touchText:'点击小地图下方的钱袋打开团子商店，选择装备购买。'},
+  {key:'push',title:'拆团子塔',text:'跟随小兵依次摧毁三座团子塔，破高地后拆守护星晶。B 回城、F 闪现、G 疗伤。',touchText:'跟随己方小兵推进，依次摧毁团子塔与守护星晶；使用右侧技能按钮作战。'}
 ];
 function resetTutorial(){
   tutorialStep=0;
@@ -2040,7 +2040,7 @@ function openSettings(){
     <section class="setting-section" aria-labelledby="setting-group-assist"><h3 id="setting-group-assist">对战辅助</h3><div class="setting-row"><div><strong>推荐出装</strong><small id="autobuy-note" aria-live="polite"></small></div><input id="setting-autobuy" aria-describedby="autobuy-note" type="checkbox" ${settings.autoBuy?'checked':''} aria-label="推荐出装"></div><div class="setting-row"><div><strong>当前目标提示</strong><small>在屏幕上方提示现在该做什么</small></div><input id="setting-objective-hints" type="checkbox" ${settings.objectiveHints?'checked':''} aria-label="当前目标提示"></div><div class="setting-row"><div><strong>新手引导</strong><small>开局一步步教操作；打完一局后自动关闭。</small></div>
     ${inMatch?'<button type="button" id="tutorial-replay" aria-live="polite">重看</button>':''}
     <input id="setting-tutorial" type="checkbox" ${settings.tutorial?'checked':''} aria-label="新手引导"></div></section>
-    <section class="setting-section" aria-labelledby="setting-group-display"><h3 id="setting-group-display">画面</h3><div class="setting-row"><div><strong>画面质量</strong><small id="setting-quality-note" aria-live="polite">${DISPLAY_QUALITY_HINTS[settings.quality]}</small><small id="setting-adaptive-note">3D 战场会随帧率自动降低或恢复分辨率。</small></div><select id="setting-quality" aria-label="画面质量" aria-describedby="setting-quality-note setting-adaptive-note"><option value="high" ${settings.quality==='high'?'selected':''}>高</option><option value="medium" ${settings.quality==='medium'?'selected':''}>中</option><option value="low" ${settings.quality==='low'?'selected':''}>低</option></select></div><div class="setting-row"><div><strong>显示帧率</strong><small>在战场上显示当前运行帧率</small></div><input id="setting-fps" type="checkbox" ${settings.showFps?'checked':''} aria-label="显示帧率"></div><div class="setting-row"><div><strong>镜头震动</strong><small>防御塔与水晶摧毁、玩家阵亡、大团子倒下及技能命中与暴击时轻微震动</small></div><input id="setting-camera-shake" type="checkbox" ${settings.cameraShake?'checked':''} aria-label="镜头震动"></div><div class="setting-row"><div><strong>屏幕方向</strong><small id="setting-screen-orientation-note">全屏入场或全屏选人时应用；设备不支持时可手动转动。</small></div><select id="setting-screen-orientation" aria-label="屏幕方向" aria-describedby="setting-screen-orientation-note"><option value="landscape" ${settings.screenOrientation!=='portrait'?'selected':''}>横屏（默认）</option><option value="portrait" ${settings.screenOrientation==='portrait'?'selected':''}>竖屏</option></select></div></section>
+    <section class="setting-section" aria-labelledby="setting-group-display"><h3 id="setting-group-display">画面</h3><div class="setting-row"><div><strong>画面质量</strong><small id="setting-quality-note" aria-live="polite">${DISPLAY_QUALITY_HINTS[settings.quality]}</small><small id="setting-adaptive-note">3D 战场会随帧率自动降低或恢复分辨率。</small></div><select id="setting-quality" aria-label="画面质量" aria-describedby="setting-quality-note setting-adaptive-note"><option value="high" ${settings.quality==='high'?'selected':''}>高</option><option value="medium" ${settings.quality==='medium'?'selected':''}>中</option><option value="low" ${settings.quality==='low'?'selected':''}>低</option></select></div><div class="setting-row"><div><strong>显示帧率</strong><small>在战场上显示当前运行帧率</small></div><input id="setting-fps" type="checkbox" ${settings.showFps?'checked':''} aria-label="显示帧率"></div><div class="setting-row"><div><strong>镜头震动</strong><small>团子塔与守护星晶摧毁、玩家阵亡、大团子倒下及技能命中与暴击时轻微震动</small></div><input id="setting-camera-shake" type="checkbox" ${settings.cameraShake?'checked':''} aria-label="镜头震动"></div><div class="setting-row"><div><strong>屏幕方向</strong><small id="setting-screen-orientation-note">全屏入场或全屏选人时应用；设备不支持时可手动转动。</small></div><select id="setting-screen-orientation" aria-label="屏幕方向" aria-describedby="setting-screen-orientation-note"><option value="landscape" ${settings.screenOrientation!=='portrait'?'selected':''}>横屏（默认）</option><option value="portrait" ${settings.screenOrientation==='portrait'?'selected':''}>竖屏</option></select></div></section>
     <section class="setting-section" aria-labelledby="setting-group-audio"><h3 id="setting-group-audio">声音</h3><div class="setting-row"><div><strong>主音量</strong><small>控制游戏全部声音的总音量</small></div><div class="setting-slider"><input id="setting-volume" type="range" min="0" max="100" value="${pct(settings.masterVolume)}" aria-label="主音量"><span class="setting-val" id="setting-volume-val">${pct(settings.masterVolume)}</span></div></div><div class="setting-row"><div><strong>音效</strong><small>技能、攻击、播报与界面音效</small></div><div class="setting-slider"><input id="setting-sfx-volume" type="range" min="0" max="100" value="${pct(settings.sfxVolume)}" aria-label="音效"><span class="setting-val" id="setting-sfx-volume-val">${pct(settings.sfxVolume)}</span></div></div><div class="setting-row"><div><strong>音乐</strong><small>背景音乐音量（需开启背景音乐）</small></div><div class="setting-slider"><input id="setting-music-volume" type="range" min="0" max="100" value="${pct(settings.musicVolume)}" aria-label="音乐"><span class="setting-val" id="setting-music-volume-val">${pct(settings.musicVolume)}</span></div></div><div class="setting-row"><div><strong>背景音乐</strong><small>默认开启的合成配乐，可随时关闭</small></div><input id="setting-music" type="checkbox" ${settings.music?'checked':''} aria-label="背景音乐"></div><div class="setting-row"><div><strong>静音</strong><small>关闭全部声音</small></div><input id="setting-muted" type="checkbox" ${settings.muted?'checked':''} aria-label="静音"></div></section>
     <p class="setting-note">电脑使用键鼠，手机使用摇杆。设置和对战记录保存在当前浏览器。</p>`,{title:inMatch?'暂停与设置':'设置',wide:'settings-modal',pause:!!inMatch,footer:`<button class="setting-reset" id="settings-reset" type="button">恢复默认</button>${inMatch?'<button class="quit-link" id="quit-match" type="button">返回标题</button>':''}<button class="primary" id="settings-done" type="button">${inMatch?'继续对战':'完成'}</button>`});
   const saveEntry=document.createElement('button');
@@ -2136,15 +2136,15 @@ function showQuit(){
 function openHelp(tab='keys'){
   if(!['keys','touch','win'].includes(tab))tab='keys';
   clickSound();showModal('help',`<div class="help-tabs"><button data-help="keys" class="${tab==='keys'?'active':''}">键盘鼠标</button><button data-help="touch" class="${tab==='touch'?'active':''}">触屏操作</button><button data-help="win" class="${tab==='win'?'active':''}">怎么赢</button></div><div id="help-content"></div>`,{title:'操作说明',pause:screen==='battle'});
-  const tables={keys:[['W A S D','移动萌宠'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭团子商店'],['Tab','按住查看双方战况'],['C','镜头回到萌宠'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制萌宠移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到萌宠'],['商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
+  const tables={keys:[['W A S D','移动萌宠'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭团子商店'],['Tab','按住查看双方战况'],['C','镜头回到萌宠'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制萌宠移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到萌宠'],['团子商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
   // GAP-447: orig-ref sf-howto @1522697 has a figure and numbered instructions.
   // The diagrams use only existing control labels; no original artwork is copied.
   const figures={
     keys:`<figure class="help-figure help-keys" aria-hidden="true"><div class="help-keypad"><kbd>W</kbd><div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div><div class="help-keypad"><div><kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd></div><kbd class="help-space">Space</kbd></div><figcaption>移动 · 技能 · 普攻</figcaption></figure>`,
     touch:`<figure class="help-figure help-touch" aria-hidden="true"><div class="help-touch-field"><div class="help-stick"><i></i></div><div class="help-touch-skills"><i>Q</i><i>E</i><i>R</i><b>攻</b></div></div><figcaption>左侧摇杆 · 右侧技能与攻击键</figcaption></figure>`,
-    win:`<figure class="help-figure help-win" aria-hidden="true"><div class="help-win-path"><span>兵线</span><b>↓</b><span>防御塔</span><b>↓</b><span>水晶</span></div><figcaption>发育 · 推塔 · 摧毁水晶</figcaption></figure>`
+    win:`<figure class="help-figure help-win" aria-hidden="true"><div class="help-win-path"><span>小兵队列</span><b>↓</b><span>团子塔</span><b>↓</b><span>守护星晶</span></div><figcaption>发育 · 拆团子塔 · 摧毁守护星晶</figcaption></figure>`
   };
-  const instructions=tab==='win'?'<ol class="help-objectives"><li class="objective-step"><span>Ⅰ</span><div><h3>跟随兵线，获得成长</h3><p>每 30 秒生成一波小兵。补刀、击败敌方萌宠、参与团战和打野都能获得金币与经验。升级解锁更强技能。</p></div></li><li class="objective-step"><span>Ⅱ</span><div><h3>推塔需要一步一步</h3><p>每路三座塔依次解锁。敌塔优先攻击小兵，但你攻击塔下敌方萌宠会引来塔的仇恨。没有己方小兵时，防御塔会获得减伤。</p></div></li><li class="objective-step"><span>Ⅲ</span><div><h3>攻破高地，摧毁水晶</h3><p>摧毁任意一路高地塔，即可攻击敌方水晶。摧毁水晶获得胜利。你的萌宠阵亡后会在泉水复活，回城也能恢复生命与法力。</p></div></li></ol>':`<ol class="help-steps">${tables[tab].map(([a,b])=>`<li><strong>${escape(a)}</strong><span>${escape(b)}</span></li>`).join('')}</ol>`;
+  const instructions=tab==='win'?'<ol class="help-objectives"><li class="objective-step"><span>Ⅰ</span><div><h3>跟随小兵队列，获得成长</h3><p>每 30 秒来一队小兵。给残血小兵最后一击，就是收尾爪。收尾爪、击败敌方萌宠、参与团战和巡林清怪都能获得金币与经验。升级解锁更强技能。</p></div></li><li class="objective-step"><span>Ⅱ</span><div><h3>拆团子塔需要一步一步</h3><p>每路三座团子塔依次解锁。敌塔优先攻击小兵，但你攻击塔下敌方萌宠会引来塔的仇恨。没有己方小兵时，团子塔会获得减伤。</p></div></li><li class="objective-step"><span>Ⅲ</span><div><h3>攻破高地，摧毁守护星晶</h3><p>摧毁任意一路高地团子塔，即可攻击敌方守护星晶。摧毁守护星晶获得胜利。你的萌宠阵亡后会在泉水复活，回城也能恢复生命与法力。</p></div></li></ol>':`<ol class="help-steps">${tables[tab].map(([a,b])=>`<li><strong>${escape(a)}</strong><span>${escape(b)}</span></li>`).join('')}</ol>`;
   $('#help-content').innerHTML=`<div class="help-layout">${figures[tab]}${instructions}</div>`;
   $$('[data-help]').forEach(btn=>btn.addEventListener('click',()=>openHelp(btn.dataset.help)));
 }
@@ -2319,7 +2319,7 @@ function boardHTML(live=true){
   const myTeam=world.player?.team||'blue';
   const head=live?`<div class="sb-head"><time>${fmt(world.time)}</time><small class="sb-hint">松开 Tab 关闭</small></div>`:'';
   return head+['blue','red'].map(team=>{const heroes=world.entities.filter(e=>e.type==='hero'&&e.team===team);const gold=heroes.reduce((sum,h)=>sum+(h.goldEarned||h.gold),0);const towers=world.entities.filter(e=>e.type==='tower'&&e.team!==team&&!e.alive).length;
-    return `<div class="team-heading ${team}"><strong>${team==='blue'?'蓝方':'红方'} · ${team===myTeam?'我方':'敌方'}　${world.score[team]}</strong><span>团队经济 ${Math.round(gold).toLocaleString()}　推塔 ${towers}</span></div><table class="score-table" data-team="${team}"><thead><tr><th>萌宠</th><th>等级</th><th><span class="sb-long">击杀 / 阵亡 / 助攻</span><span class="sb-short">K/D/A</span></th><th>补刀</th><th>装备</th><th>经济</th></tr></thead><tbody>${heroes.map(h=>{
+    return `<div class="team-heading ${team}"><strong>${team==='blue'?'蓝方':'红方'} · ${team===myTeam?'我方':'敌方'}　${world.score[team]}</strong><span>团队经济 ${Math.round(gold).toLocaleString()}　拆团子塔 ${towers}</span></div><table class="score-table" data-team="${team}"><thead><tr><th>萌宠</th><th>等级</th><th><span class="sb-long">击杀 / 阵亡 / 助攻</span><span class="sb-short">K/D/A</span></th><th>收尾爪</th><th>装备</th><th>经济</th></tr></thead><tbody>${heroes.map(h=>{
       const state=scoreboardRowState(h);
       const isLocal=world.player?.id!=null?h.id===world.player.id:h.isPlayer;
       const roleIcon=roleIcons[h.role];
@@ -2361,11 +2361,11 @@ function resultModel(match){
 }
 function resultBoardHTML(match){
   const teams=resultModel(match), [blue,red]=teams;
-  const labels=['对萌宠伤害','承受伤害','推塔伤害'];
+  const labels=['对萌宠伤害','承受伤害','拆塔伤害'];
   return `<div class="result-stats">
     <div><small>击杀</small><strong><b>${blue.kills}</b> VS <b>${red.kills}</b></strong></div>
     <div><small>对战时长</small><strong>${fmt(match.time)}</strong></div>
-    <div><small>推塔</small><strong><b>${blue.towers}</b> / <b>${red.towers}</b></strong></div>
+    <div><small>拆团子塔</small><strong><b>${blue.towers}</b> / <b>${red.towers}</b></strong></div>
   </div>
   <div class="result-team-economy"><small>团队经济</small><strong><b>${blue.earnedGold.toLocaleString('zh-CN')}</b> / <b>${red.earnedGold.toLocaleString('zh-CN')}</b></strong></div>
   <style>
@@ -2383,13 +2383,13 @@ function resultBoardHTML(match){
     }
   </style>
   <table class="result-table" aria-label="对战数据"><thead><tr><th>萌宠</th><th>装备</th><th>K / D / A</th>
-    ${labels.map(label=>`<th>${label}</th>`).join('')}<th>补刀</th><th>经济</th><th>胜负</th></tr></thead>
+    ${labels.map(label=>`<th>${label}</th>`).join('')}<th>收尾爪</th><th>经济</th><th>胜负</th></tr></thead>
     ${teams.map(({team,rows})=>`<tbody class="${team}" aria-label="${team==='blue'?'蓝方':'红方'}">
       ${rows.map(row=>`<tr class="${row.player?'you':''}">
         <th scope="row"><span class="score-avatar">${portrait(row.heroId)}<span class="result-level" aria-label="等级 ${row.level}">${row.level}</span></span>${escape(row.name)}${row.player?' · 你':''}</th>
         <td><span class="score-slots">${boardSlots(row.slots)}</span></td><td>${row.kda}</td>
         ${row.bars.map(({value,percent},i)=>`<td class="result-meter" data-label="${labels[i]}">${value.toLocaleString('zh-CN')}<span><i style="width:${percent}%"></i></span></td>`).join('')}
-        <td class="result-count result-cs" data-label="补刀">${row.cs}</td><td class="result-count result-gold" data-label="经济">${row.gold.toLocaleString('zh-CN')}</td>
+        <td class="result-count result-cs" data-label="收尾爪">${row.cs}</td><td class="result-count result-gold" data-label="经济">${row.gold.toLocaleString('zh-CN')}</td>
         <td><span class="result-badge ${row.won?'win':'loss'}">${row.won?'胜利':'失败'}</span></td>
       </tr>`).join('')}</tbody>`).join('')}
   </table>`;
@@ -2844,7 +2844,7 @@ if(coopBridge){
       const relation=team===side?'我方':'敌方', counter=$('#'+team+'-towers');
       const label=$('.sb-team.'+team+' > span');
       label.textContent=(team==='blue'?'蓝':'红')+'·'+relation;
-      counter.title=relation+'已推掉的塔';
+      counter.title=relation+'已拆掉的团子塔';
       counter.setAttribute('aria-label',counter.title+' '+counter.querySelector('small').textContent);
     }
     roomBadge.hidden=false;

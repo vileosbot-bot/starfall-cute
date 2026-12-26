@@ -43,21 +43,21 @@ test('audit: hero base stats and per-level growth match the original table', () 
 test('objective banner follows the match state', () => {
   const w = quiet(); advance(w, 4);
   assert.equal(waveCountdown(w), '6秒');
-  assert.equal(objectiveText(w), '小兵 6 秒后出发，先去上路一塔等着');
+  assert.equal(objectiveText(w), '小兵 6 秒后出发，先去上路一阶团子塔等着');
   w.wave = 1; w.player.x = 30; w.player.y = 30; // far from the top lane
   assert.equal(objectiveText(w), '回到上路，跟着小兵打');
   const lane = MAP.lanes.top[1]; w.player.x = lane.x; w.player.y = lane.y + 20;
-  assert.equal(objectiveText(w), '跟着小兵推掉敌方上路一塔');
+  assert.equal(objectiveText(w), '跟着小兵拆掉敌方上路一阶团子塔');
   const redTop = w.entities.filter(e => e.type === 'tower' && e.team === 'red' && e.lane === 'top');
   for (const t of redTop) t.alive = false;
-  assert.equal(objectiveText(w), '敌方高地已破，跟着小兵拆水晶');
+  assert.equal(objectiveText(w), '敌方高地已破，跟着小兵拆守护星晶');
   assert.doesNotMatch(objectiveText(w), /著/);
   const redCore = w.entities.find(e => e.type === 'core' && e.team === 'red');
   const savedCore = redCore.type; redCore.type = 'inactive_core';
-  assert.equal(objectiveText(w), '上路已打通，跟着小兵拆水晶');
+  assert.equal(objectiveText(w), '上路已打通，跟着小兵拆守护星晶');
   redCore.type = savedCore;
   w.player.hp = w.player.maxHp * .2; assert.match(objectiveText(w), /回城补给/);
-  const jungle = quiet({ heroId: 'assassin' }); advance(jungle, 1); assert.match(objectiveText(jungle), /秒后出发，先去野区打野怪/);
+  const jungle = quiet({ heroId: 'assassin' }); advance(jungle, 1); assert.match(objectiveText(jungle), /秒后出发，先去爪印林清野怪/);
 });
 
 test('death lines name the killer, class and level; first blood is flagged', () => {

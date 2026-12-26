@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { feedObjectiveModel } from '../dist/hud.js';
+import { feedObjectiveModel, objectiveDisplayText } from '../dist/hud.js';
 
 const load = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const app = load('../dist/app.js');
@@ -56,7 +56,7 @@ function scene(playerTeam = 'blue') {
     portrait: id => `<img alt="${id}">`,
     iconSVG: key => `<svg data-ico="${key}"></svg>`,
     escape: runInNewContext(section('const escape =', '\n') + '\nescape'),
-    feedObjectiveModel,
+    feedObjectiveModel, objectiveDisplayText,
     matchMedia: () => ({ matches: false }),
     setTimeout: (fn, delay) => scheduled.push({ fn, at: now + delay }),
   });
@@ -182,5 +182,8 @@ test('GAP-550: tower and epic objective text and icons do not become anonymous p
     assert.match(row.innerHTML, /feed-text.*feed-ico.*feed-text feed-obj-name/);
   }
   assert.match(tower.innerHTML, /data-ico="tower".*feed-tower is-dead/);
+  const neutral = Object.freeze({ type:'tower', team:'neutral', text:'摧毁防御塔' });
+  assert.equal(add(neutral).textContent, '摧毁团子塔');
+  assert.equal(neutral.text, '摧毁防御塔');
   assert.match(epic.innerHTML, /河道泡泡龙/);
 });

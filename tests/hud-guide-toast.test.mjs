@@ -108,16 +108,16 @@ test('objective target is hidden without player, at game end, on death or recall
 
 test('low health guides the player to the own core', () => {
   const w=fakeWorld(); w.player.hp=200;
-  assert.deepEqual(objectiveTarget(w),{x:-43,y:43,label:'我方水晶',kind:'home'});
+  assert.deepEqual(objectiveTarget(w),{x:-43,y:43,label:'我方守护星晶',kind:'home'});
   w.entities=w.entities.filter(e=>!(e.type==='core'&&e.team==='blue'));
   assert.equal(objectiveTarget(w),null);
 });
 
 test('opening wave points to the own lane tier-one tower', () => {
   const w=fakeWorld(); w.wave=0;
-  assert.deepEqual(objectiveTarget(w),{x:-12,y:12,label:'中路一塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:-12,y:12,label:'中路一阶团子塔',kind:'tower'});
   w.entities.find(e=>e.type==='tower'&&e.team==='blue'&&e.lane==='mid'&&e.tier===1).alive=false;
-  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一阶团子塔',kind:'tower'});
 });
 
 test('opening jungle points to the nearest own camp even before spawn', () => {
@@ -127,32 +127,32 @@ test('opening jungle points to the nearest own camp even before spawn', () => {
   w.wave=3;
   assert.deepEqual(objectiveTarget(w),{x:30,y:40,label:'野怪营地',kind:'camp'});
   w.camps=[];
-  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一阶团子塔',kind:'tower'});
 });
 
 test('objective target follows enemy lane towers then the core', () => {
   const w=fakeWorld();
   const mid=w.entities.filter(e=>e.type==='tower'&&e.team==='red'&&e.lane==='mid');
-  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:12,y:-12,label:'敌方中路一阶团子塔',kind:'tower'});
   mid[0].alive=false;
-  assert.deepEqual(objectiveTarget(w),{x:24,y:-24,label:'敌方中路二塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:24,y:-24,label:'敌方中路二阶团子塔',kind:'tower'});
   mid[1].alive=false;
-  assert.deepEqual(objectiveTarget(w),{x:36,y:-36,label:'敌方中路高地塔',kind:'tower'});
+  assert.deepEqual(objectiveTarget(w),{x:36,y:-36,label:'敌方中路高地团子塔',kind:'tower'});
   mid[2].alive=false;
-  assert.deepEqual(objectiveTarget(w),{x:43,y:-43,label:'敌方水晶',kind:'core'});
+  assert.deepEqual(objectiveTarget(w),{x:43,y:-43,label:'敌方守护星晶',kind:'core'});
 });
 
 test('defending the own core takes priority over an exposed enemy core', () => {
   const w=fakeWorld();
   for (const team of ['blue','red']) w.entities.find(e=>e.type==='tower'&&e.team===team&&e.lane==='top'&&e.tier===3).alive=false;
   w.entities.push({type:'hero',team:'red',x:-42,y:42,alive:true});
-  assert.deepEqual(objectiveTarget(w),{x:-43,y:43,label:'我方水晶',kind:'home'});
+  assert.deepEqual(objectiveTarget(w),{x:-43,y:43,label:'我方守护星晶',kind:'home'});
 });
 
 test('off-lane objective is the closest point on the mid lane', () => {
   const w=fakeWorld(); w.player.x=0; w.player.y=45;
   const target=objectiveTarget(w);
-  assert.equal(target.kind,'lane'); assert.equal(target.label,'中路兵线');
+  assert.equal(target.kind,'lane'); assert.equal(target.label,'中路小兵队列');
   approx(target.x,-22.5); approx(target.y,22.5);
 });
 

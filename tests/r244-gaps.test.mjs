@@ -79,11 +79,11 @@ test('GAP-168 scorebar uses live destroyed opposing towers, excludes other entit
   f.publish(f.clock);
   assert.equal(f.blue.querySelector('small').textContent, '2');
   assert.equal(f.red.querySelector('small').textContent, '1');
-  assert.equal(f.blue.title, '我方已推掉的塔');
-  assert.equal(f.red.getAttribute('aria-label'), '敌方已推掉的塔 1');
+  assert.equal(f.blue.title, '我方已拆掉的团子塔');
+  assert.equal(f.red.getAttribute('aria-label'), '敌方已拆掉的团子塔 1');
   f.world.player.team = 'red'; f.publish(f.clock);
-  assert.equal(f.blue.getAttribute('aria-label'), '敌方已推掉的塔 2');
-  assert.equal(f.red.title, '我方已推掉的塔');
+  assert.equal(f.blue.getAttribute('aria-label'), '敌方已拆掉的团子塔 2');
+  assert.equal(f.red.title, '我方已拆掉的团子塔');
   f.window.__starfall.world = { ...f.world, entities: [], player: { team: 'blue' } };
   f.publish(f.clock);
   assert.equal(f.blue.querySelector('small').textContent, '0');

@@ -72,12 +72,12 @@ export function autoBuyNote(enabled, player) {
     const affordable = build.map(id => ITEMS.find(item => item.id === id)).find(item =>
       item && item.price <= player.gold && !owned.includes(item) &&
       !(item.category === 'boots' && owned.some(i => i.category === 'boots')));
-    if (affordable) return { text: `自动出装已关闭，金币足够购买「${affordable.name}」，请到商店手动购买。`, warn: true };
+    if (affordable) return { text: `自动出装已关闭，金币足够购买「${affordable.name}」，请到团子商店手动购买。`, warn: true };
   }
-  return { text: '自动出装已关闭，请在商店手动购买装备。', warn: false };
+  return { text: '自动出装已关闭，请在团子商店手动购买装备。', warn: false };
 }
 
-export const LANE_NAMES = { top: '上路', mid: '中路', bot: '下路', jungle: '野区' };
+export const LANE_NAMES = { top: '上路', mid: '中路', bot: '下路', jungle: '爪印林' };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function laneDistance(p, lane) {
   const pts = MAP.lanes[lane]; let best = Infinity;
@@ -94,26 +94,26 @@ export function waveCountdown(world) { return `${Math.max(0, Math.ceil((world.ne
 export function objectiveText(world) {
   const p = world.player; if (!p) return '';
   const lane = p.lane === 'jungle' ? 'mid' : p.lane, name = LANE_NAMES[viewedLane(lane, p.team)] || '中路', enemy = p.team === 'blue' ? 'red' : 'blue';
-  if (world.winner) return world.winner === p.team ? '胜利！敌方水晶已摧毁' : '我方水晶被摧毁';
+  if (world.winner) return world.winner === p.team ? '胜利！敌方守护星晶已摧毁' : '我方守护星晶被摧毁';
   if (!p.alive) return '等待复活，先看看装备';
   if (p.recallTimer > 0) return '回城中，别动';
   if (p.hp / p.maxHp < .3) return '血量偏低，回城补给再出发';
   const towers = world.entities.filter(e => e.type === 'tower');
   const enemyCore = world.entities.find(e => e.type === 'core' && e.team === enemy), ownCore = world.entities.find(e => e.type === 'core' && e.team === p.team);
-  if (ownCore && world.entities.some(e => e.type === 'hero' && e.team === enemy && e.alive && dist(e, ownCore) < 16) && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === p.team && t.lane === l && t.tier === 3 && t.alive))) return '敌人打到家了，回防我方水晶';
-  if (enemyCore && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === enemy && t.lane === l && t.tier === 3 && t.alive))) return '敌方高地已破，跟着小兵拆水晶';
+  if (ownCore && world.entities.some(e => e.type === 'hero' && e.team === enemy && e.alive && dist(e, ownCore) < 16) && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === p.team && t.lane === l && t.tier === 3 && t.alive))) return '敌人打到家了，回防我方守护星晶';
+  if (enemyCore && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === enemy && t.lane === l && t.tier === 3 && t.alive))) return '敌方高地已破，跟着小兵拆守护星晶';
   if (world.wave === 0) {
     const n = Math.max(0, Math.ceil((world.nextWaveIn ?? 0) - 1e-6));
-    return p.lane === 'jungle' ? `小兵 ${n} 秒后出发，先去野区打野怪` : `小兵 ${n} 秒后出发，先去${name}一塔等着`;
+    return p.lane === 'jungle' ? `小兵 ${n} 秒后出发，先去爪印林清野怪` : `小兵 ${n} 秒后出发，先去${name}一阶团子塔等着`;
   }
   if (p.lane === 'jungle' && world.time < 390) {
     const camp = (world.camps || []).some(c => c.side === p.team && c.alive);
-    if (camp) return '清理我方野区的野怪，再去支援中路';
+    if (camp) return '清理我方爪印林的野怪，再去支援中路';
   }
   if (laneDistance(p, lane) > 13) return `回到${name}，跟着小兵打`;
   const next = towers.filter(t => t.team === enemy && t.lane === lane && t.alive).sort((a, b) => a.tier - b.tier)[0];
-  if (!next) return `${name}已打通，跟着小兵拆水晶`;
-  return `跟着小兵推掉敌方${name}${next.tier === 3 ? '高地塔' : ['一', '二'][next.tier - 1] + '塔'}`;
+  if (!next) return `${name}已打通，跟着小兵拆守护星晶`;
+  return `跟着小兵拆掉敌方${name}${towerTiers[next.tier]}`;
 }
 
 export function lastDeath(world) {
@@ -132,11 +132,11 @@ export function lastDeath(world) {
 export function deathLines(world, autoBuy = world.player.autoBuy) {
   const d = lastDeath(world), k = d?.killer;
   return {
-    banner: k ? `敌方${k.name} 拍倒了你` : '你被防御塔或野怪拍倒',
-    killer: k ? `击杀者 敌方 ${k.name} ${k.role} Lv.${k.level}` : '击杀者 防御塔 / 野怪',
+    banner: k ? `敌方${k.name} 拍倒了你` : '你被团子塔或野怪拍倒',
+    killer: k ? `击杀者 敌方 ${k.name} ${k.role} Lv.${k.level}` : '击杀者 团子塔 / 野怪',
     first: !!d?.first, killerHeroId: k?.heroId || null,
     assists: d?.assists || [],
-    tip: autoBuy ? '阵亡期间金币照涨，自动出装照买。' : '阵亡期间金币照涨，可以打开商店买装备。'
+    tip: autoBuy ? '阵亡期间金币照涨，自动出装照买。' : '阵亡期间金币照涨，可以打开团子商店买装备。'
   };
 }
 
@@ -146,16 +146,28 @@ export function respawnRingProgress(timer, total) {
 }
 
 const towerLanes = { top: '上路', mid: '中路', bot: '下路' };
-const towerTiers = { 1: '一塔', 2: '二塔', 3: '高地塔' };
+const towerTiers = { 1: '一阶团子塔', 2: '二阶团子塔', 3: '高地团子塔' };
 const epicNames = { abyss_drake: '河道泡泡龙', star_colossus: '星星团子王' };
 const cleanName = value => typeof value === 'string' ? value.trim() : '';
+
+// Only localize known objective labels at the display boundary. Never rewrite custom names or stored events.
+export function objectiveDisplayText(text) {
+  if (typeof text !== 'string') return text;
+  if (text === '超级兵已加入兵线') return '超级兵已加入小兵队列';
+  const terminal = /^((?:胜利 · |失败 · )?(?:我方|敌方))水晶(已摧毁|被摧毁)$/.exec(text);
+  if (terminal) return terminal[1] + '守护星晶' + terminal[2];
+  const tower = /^((?:(?:我方|敌方|蓝方|红方)?摧毁)?(?:我方|敌方|蓝方|红方)?(?:上路|中路|下路)?)([一1]塔|[二2]塔|高地塔|防御塔)(告破|失守|已被摧毁|已摧毁)?$/.exec(text);
+  if (!tower) return text;
+  const tier = {'一塔': 1, '1塔': 1, '二塔': 2, '2塔': 2, '高地塔': 3}[tower[2]];
+  return tower[1] + (towerTiers[tier] || '团子塔') + (tower[3] || '');
+}
 
 export function localTowerName(e, viewerTeam) {
   const named = cleanName(e.towerName);
   const lane = Object.hasOwn(towerLanes, e.lane) ? towerLanes[e.lane] : '',
     displayed = lane ? towerLanes[viewedLane(e.lane, viewerTeam)] : '';
   const tier = Object.hasOwn(towerTiers, e.tier) ? towerTiers[e.tier] : '';
-  if (named) return lane && displayed && named.startsWith(lane) ? displayed + named.slice(lane.length) : named;
+  if (named) return objectiveDisplayText(lane && displayed && named.startsWith(lane) ? displayed + named.slice(lane.length) : named);
   return displayed && tier ? displayed + tier : '';
 }
 
@@ -163,7 +175,7 @@ export function feedObjectiveModel(e, myTeam) {
   if (e?.team !== 'blue' && e?.team !== 'red') return null;
   const ally = e.team === myTeam;
   if (e.type === 'tower') {
-    const name = localTowerName(e, myTeam) || cleanName(e.text).replace(/^(我方|敌方|蓝方|红方)摧毁/, '').trim() || '防御塔';
+    const name = localTowerName(e, myTeam) || objectiveDisplayText(cleanName(e.text).replace(/^(我方|敌方|蓝方|红方)摧毁/, '').trim()) || '团子塔';
     return { kind: 'tower', side: ally ? '我方摧毁' : '敌方摧毁', name, icon: 'tower', deadIcon: true };
   }
   if (e.type === 'monster') {
@@ -265,16 +277,16 @@ export function objectiveTarget(world) {
   if (p.recallTimer > 0) return null;
   const towers = world.entities.filter(e => e.type === 'tower');
   const enemyCore = world.entities.find(e => e.type === 'core' && e.team === enemy), ownCore = world.entities.find(e => e.type === 'core' && e.team === p.team);
-  if (p.hp / p.maxHp < .3) return ownCore ? {x:ownCore.x,y:ownCore.y,label:'我方水晶',kind:'home'} : null;
-  if (ownCore && world.entities.some(e => e.type === 'hero' && e.team === enemy && e.alive && dist(e, ownCore) < 16) && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === p.team && t.lane === l && t.tier === 3 && t.alive))) return {x:ownCore.x,y:ownCore.y,label:'我方水晶',kind:'home'};
-  if (enemyCore && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === enemy && t.lane === l && t.tier === 3 && t.alive))) return {x:enemyCore.x,y:enemyCore.y,label:'敌方水晶',kind:'core'};
+  if (p.hp / p.maxHp < .3) return ownCore ? {x:ownCore.x,y:ownCore.y,label:'我方守护星晶',kind:'home'} : null;
+  if (ownCore && world.entities.some(e => e.type === 'hero' && e.team === enemy && e.alive && dist(e, ownCore) < 16) && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === p.team && t.lane === l && t.tier === 3 && t.alive))) return {x:ownCore.x,y:ownCore.y,label:'我方守护星晶',kind:'home'};
+  if (enemyCore && ['top', 'mid', 'bot'].some(l => !towers.some(t => t.team === enemy && t.lane === l && t.tier === 3 && t.alive))) return {x:enemyCore.x,y:enemyCore.y,label:'敌方守护星晶',kind:'core'};
   if (world.wave === 0) {
     if (p.lane === 'jungle') {
       const camp = (world.camps || []).filter(c => c.side === p.team).sort((a, b) => dist(p, a) - dist(p, b))[0];
       if (camp) return {x:camp.x,y:camp.y,label:'野怪营地',kind:'camp'};
     } else {
       const tower = towers.find(t => t.team === p.team && t.lane === lane && t.tier === 1 && t.alive);
-      if (tower) return {x:tower.x,y:tower.y,label:`${name}一塔`,kind:'tower'};
+      if (tower) return {x:tower.x,y:tower.y,label:`${name}一阶团子塔`,kind:'tower'};
     }
   }
   if (p.lane === 'jungle' && world.time < 390) {
@@ -283,11 +295,11 @@ export function objectiveTarget(world) {
   }
   if (laneDistance(p, lane) > 13) {
     const point = closestLanePoint(p, lane);
-    return point ? {x:point.x,y:point.y,label:`${name}兵线`,kind:'lane'} : null;
+    return point ? {x:point.x,y:point.y,label:`${name}小兵队列`,kind:'lane'} : null;
   }
   const next = towers.filter(t => t.team === enemy && t.lane === lane && t.alive).sort((a, b) => a.tier - b.tier)[0];
-  if (!next) return enemyCore ? {x:enemyCore.x,y:enemyCore.y,label:'敌方水晶',kind:'core'} : null;
-  return {x:next.x,y:next.y,label:`敌方${name}${next.tier === 3 ? '高地塔' : ['一', '二'][next.tier - 1] + '塔'}`,kind:'tower'};
+  if (!next) return enemyCore ? {x:enemyCore.x,y:enemyCore.y,label:'敌方守护星晶',kind:'core'} : null;
+  return {x:next.x,y:next.y,label:`敌方${name}${towerTiers[next.tier]}`,kind:'tower'};
 }
 
 // GAP-287: original safe-area ratios and relax distance.
@@ -999,7 +1011,7 @@ function installCombatFeedback(document, readGame, portraitURL) {
   };
 }
 
-const GUIDE_STEPS = ['移动', '普攻补兵', '放技能', '回城与出装', '推塔', '获胜'];
+const GUIDE_STEPS = ['移动', '普攻收尾爪', '放技能', '回城与出装', '拆团子塔', '获胜'];
 
 function guideLesson(world, step, goals, touch) {
   const { player } = world;
@@ -1018,7 +1030,7 @@ function guideLesson(world, step, goals, touch) {
       const attack = touch ? '轻点普攻键' : '按空格普攻';
       return {
         title: jungle ? '清理野怪' : GUIDE_STEPS[step],
-        text: jungle ? `${attack}，击杀野区营地的怪物。` : `${attack}，给残血小兵最后一击。`,
+        text: jungle ? `${attack}，击杀爪印林营地的怪物。` : `${attack}，给残血小兵最后一击。`,
         count: `${Math.min(count, total)}/${total}`,
         target: '#attack-button',
         done: count >= total
@@ -1033,8 +1045,8 @@ function guideLesson(world, step, goals, touch) {
     case 3: {
       const equipped = player.items.some(Boolean);
       const recall = touch ? '点回城按钮' : '按 B 回城';
-      const buy = player.autoBuy ? '金币够了会自动购买，钱袋可打开商店。'
-        : touch ? '点小地图下的钱袋购买装备。' : '按 P 打开商店购买装备。';
+      const buy = player.autoBuy ? '金币够了会自动购买，钱袋可打开团子商店。'
+        : touch ? '点小地图下的钱袋购买装备。' : '按 P 打开团子商店购买装备。';
       return {
         text: goals.recalled ? buy : `${recall}，站定 5 秒返回泉水。之后可购置装备。`,
         count: `${Number(goals.recalled) + Number(equipped)}/2`,
@@ -1044,11 +1056,11 @@ function guideLesson(world, step, goals, touch) {
     }
     case 4:
       return {
-        text: late ? '等己方小兵进塔再打塔，塔下没兵就退出来。' : '跟随己方兵线推进，等小兵承受塔的攻击再打塔。',
+        text: late ? '等己方小兵走到团子塔下再出手，没小兵扛塔就退开。' : '跟随己方小兵队列推进，等小兵吸引火力再拆团子塔。',
         done: world.entities.some(unit => unit.type === 'tower' && unit.team !== player.team && !unit.alive)
       };
     default:
-      return { text: '沿同一路拆掉一塔、二塔和高地塔，再摧毁敌方水晶即可获胜。' };
+      return { text: '沿同一路拆掉一阶团子塔、二阶团子塔和高地团子塔，再摧毁敌方守护星晶即可获胜。' };
   }
 }
 
@@ -1104,7 +1116,7 @@ export function computeMatchMvp(world) {
       (maxStruct > 0 ? (structureDamage / maxStruct) * 2.5 : 0);
     let tag = '全场焦点';
     if (maxDmg > 0 && heroDamage === maxDmg) tag = '输出最高';
-    else if (maxStruct > 0 && structureDamage === maxStruct) tag = '推塔先锋';
+    else if (maxStruct > 0 && structureDamage === maxStruct) tag = '拆塔小能手';
     else if (maxTaken > 0 && damageTaken === maxTaken) tag = '承伤之盾';
     else if (kp >= 65) tag = `参团 ${kp}%`;
     return {
@@ -1352,7 +1364,7 @@ function boardComparisons(cmp) {
   return [
     { key: 'kills', label: '击杀', data: cmp.kills, left: String(cmp.kills.blue), right: String(cmp.kills.red), note: '' },
     { key: 'gold', label: '团队经济', data: cmp.gold, left: formatCompactGold(cmp.gold.blue), right: formatCompactGold(cmp.gold.red), note: leadLabel },
-    { key: 'towers', label: '推塔', data: cmp.towers, left: String(cmp.towers.blue), right: String(cmp.towers.red), note: '' }
+    { key: 'towers', label: '拆团子塔', data: cmp.towers, left: String(cmp.towers.blue), right: String(cmp.towers.red), note: '' }
   ];
 }
 
@@ -1394,7 +1406,7 @@ export function refreshScoreboard(content, world, clock, boardSlots) {
   for (const table of tables) {
     const team = table.dataset.team, heading = table.previousElementSibling;
     boardText(heading.querySelector('strong'), `${team === 'blue' ? '蓝方' : '红方'} · ${team === (world.player?.team || 'blue') ? '我方' : '敌方'}　${cmp.kills[team]}`);
-    boardText(heading.querySelector('span'), `团队经济 ${cmp.gold[team].toLocaleString()}　推塔 ${cmp.towers[team]}`);
+    boardText(heading.querySelector('span'), `团队经济 ${cmp.gold[team].toLocaleString()}　拆团子塔 ${cmp.towers[team]}`);
     cmp.heroes[team].forEach((model, i) => {
       const hero = world.getEntity(model.id), state = scoreboardRowState(hero);
       const row = table.tBodies[0].rows[i];
@@ -1827,7 +1839,7 @@ export function installMatchHud(document, readGame, portraitURL) {
     if (value === 0 || !hasClock) paintProgress(value);
   };
 
-  const laneNames = { top: '上路', mid: '中路', bot: '下路', jungle: '打野' };
+  const laneNames = { top: '上路', mid: '中路', bot: '下路', jungle: '巡林清怪' };
   const redLaneNames = { ...laneNames, top: laneNames.bot, bot: laneNames.top };
   function renderMatchInfo(hero, difficulty) {
     const level = { easy: '简单', normal: '普通', hard: '困难' }[difficulty] || '普通';
@@ -1903,7 +1915,7 @@ export function installMatchHud(document, readGame, portraitURL) {
         cache.set(img, decoding);
         decoding.catch(() => cache.delete(img));
       }
-      setText(tip, '小贴士 · 等己方小兵进入塔下，再跟上打塔。');
+      setText(tip, '小贴士 · 等己方小兵走进团子塔下，再跟上拆塔。');
       setProgress(0);
       panel.hidden = false;
       if (hasClock) animateProgress();
@@ -1919,7 +1931,7 @@ export function installMatchHud(document, readGame, portraitURL) {
     if (panel.hidden) {
       panel.hidden = false;
       setProgress(0);
-      setText(tip, '小贴士 · 等己方小兵进入塔下，再跟上打塔。');
+      setText(tip, '小贴士 · 等己方小兵走进团子塔下，再跟上拆塔。');
     }
     const started = hasClock ? view.performance.now() : 0;
     const current = () => id === loadId && readGame().world === match && readGame().screen === 'battle' && !panel.hidden;

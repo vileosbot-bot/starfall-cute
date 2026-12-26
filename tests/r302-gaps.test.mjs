@@ -11,7 +11,7 @@ const concepts = {
   fighter: [/近战.*换血/, /E.*普攻.*回复.*R.*减伤/],
   mage: [/法术.*控制/, /E.*R.*Q.*三层.*眩晕/],
   marksman: [/远距离.*持续火力/, /攻速.*E.*必暴.*R/],
-  assassin: [/落单.*爆发/, /野区.*低血量.*击杀或助攻.*Q、E/]
+  assassin: [/落单.*爆发/, /爪印林.*低血量.*击杀或助攻.*Q、E/]
 };
 
 // Exercise the actual renderSelected template with the real hero data,

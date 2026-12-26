@@ -143,7 +143,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     assert.deepEqual(await page.evaluate(() => ['#flash', '#heal', '#recall', '.sk-skill[data-skill="1"]', '.sk-skill[data-skill="2"]', '.sk-skill[data-skill="0"]'].map(s => document.querySelector(s + ' small').textContent)), ['闪现', '疗伤', '回城', '位移', '大招', '爆发']);
     const hud = await page.evaluate(() => ({ time: document.querySelector('#match-time').textContent, wave: document.querySelector('#wave-time').textContent, objective: document.querySelector('#objective').textContent, gold: document.querySelector('#gold').textContent, stats: document.querySelector('.hc-stats').textContent, hp: document.querySelector('#health-text').textContent,
       locked: [...document.querySelectorAll('.sk-skill')].map(b => [b.dataset.skill, b.classList.contains('locked'), getComputedStyle(b.querySelector('.sk-lock')).display]), border: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopColor, round: getComputedStyle(document.querySelector('#flash .sk-face')).borderTopLeftRadius }));
-    assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一塔等着');
+    assert.equal(hud.time, '00:02'); assert.equal(hud.wave, '8秒'); assert.equal(hud.objective, '当前目标小兵 8 秒后出发，先去上路一阶团子塔等着');
     assert.equal(hud.gold, '50', '300 starting gold minus 250 for auto-bought boots');
     assert.match(hud.stats, /小元宝.*物攻 172.*护甲 104.*魔抗 55.*移速 6\.8/);
     assert.equal(hud.hp, '3450/3450');
@@ -213,7 +213,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     await page.evaluate(() => { const s = window.__starfall, w = s.world, p = w.player, k = w.entities.find(e => e.type === 'hero' && e.team === 'red' && e.heroId === 'mage'); p.x = 0; p.y = 0; k.x = 3; k.y = 0; w._buildGrid(); w._damage(k, p, 99999, 'true', 'skill'); s.advance(.4, 2); });
     const dead = await page.evaluate(() => ({ shown: !document.querySelector('#respawn').hidden, text: document.querySelector('#respawn').textContent, banner: document.querySelector('#kill-banner').textContent, bannerShown: !document.querySelector('#kill-banner').hidden, faces: document.querySelectorAll('#kill-banner img').length,
       filter: getComputedStyle(document.querySelector('#battlefield')).filter, cluster: document.querySelector('#skill-controls').classList.contains('dead'), bg: getComputedStyle(document.querySelector('#kill-banner')).backgroundImage }));
-    assert.equal(dead.shown, true); assert.match(dead.text, /你已阵亡\d+秒后复活击杀者 敌方 美乐蒂 法师 Lv\.\d+阵亡期间金币照涨，(?:自动出装照买|可以打开商店买装备)。/);
+    assert.equal(dead.shown, true); assert.match(dead.text, /你已阵亡\d+秒后复活击杀者 敌方 美乐蒂 法师 Lv\.\d+阵亡期间金币照涨，(?:自动出装照买|可以打开团子商店买装备)。/);
     assert.equal(dead.bannerShown, true); assert.match(dead.banner, /敌方美乐蒂 拍倒了你/); assert.equal(dead.faces, 2, 'both portraits in the banner'); assert.match(dead.bg, /rgba?\(216, 53, 44/, 'red banner');
     assert.match(dead.filter, /grayscale/); assert.equal(dead.cluster, true, 'skill buttons greyed out');
     // The baseline shows the sticky death banner after the wall-clock announcements expire.
@@ -509,7 +509,7 @@ test('killfeed portraits, assists, sword icon, tower plain row and announce wiri
       assert.ok(res.assistBoxes[1].left < res.assistBoxes[0].right, `assist portraits overlap with negative margin at ${tag}`);
       assert.equal(res.hasSword, true, `sword SVG icon rendered at ${tag}`);
       assert.ok(res.swordBox.w >= 10 && res.swordBox.h >= 10, `sword icon visible at ${tag}`);
-      assert.equal(res.towerText, '我方摧毁红方中路一塔', `tower row uses player perspective at ${tag}`);
+      assert.equal(res.towerText, '我方摧毁红方中路一阶团子塔', `tower row uses player perspective at ${tag}`);
       assert.equal(res.towerFaceCount, 2, `tower row counts one SVG in .feed-ico and one in .feed-tower.is-dead at ${tag}`);
       assert.equal(res.bannerHidden, false, `first-blood kill banner visible at ${tag}`);
       assert.ok(res.feed.left >= 0 && res.feed.right <= res.vw && res.feed.top >= 0 && res.feed.bottom <= res.vh, `killfeed inside viewport at ${tag}`);
@@ -804,25 +804,25 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
     expectCase(func.cases.legendary, { title: '星陨传说', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /连续拍倒了 7 人/ });
     expectCase(func.cases.legendary8, { title: '星陨传说·8连杀', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /连续拍倒了 8 人/ });
     expectCase(func.cases.shutdown_foe, { title: '终结', tone: 'foe', duration: 2000, sound: 'ann_shutdown', soundTeam: 'red', subMatch: /终结了.*连杀/ });
-    expectCase(func.cases.ace_ally, { title: '团灭', tone: 'ally', duration: 3000, sound: 'ann_ace', subMatch: /^敌方全回泉水啦，快推塔！$/ });
+    expectCase(func.cases.ace_ally, { title: '团灭', tone: 'ally', duration: 3000, sound: 'ann_ace', subMatch: /^敌方全回泉水啦，快拆团子塔！$/ });
     expectCase(func.cases.ace_foe, { title: '团灭', tone: 'foe', duration: 3000, sound: 'ann_ace', soundTeam: 'red', subMatch: /^我方全员阵亡，复活后一起守！$/ });
-    expectCase(func.cases.tower_ally, { title: '敌方中路一塔告破', tone: 'ally', duration: 2000, sound: 'ann_tower_destroyed', subMatch: /^我方小兵拆塔立功啦！$/ });
-    expectCase(func.cases.tower_ally_hero, { title: '敌方上路二塔告破', tone: 'ally', duration: 2000, sound: 'ann_tower_destroyed', subMatch: /敲掉了这座塔！$/ });
-    expectCase(func.cases.tower_foe, { key: 'tower_destroyed', title: '我方下路高地塔失守', tone: 'foe', duration: 2000, sound: 'ann_tower_destroyed', soundTeam: 'red', subMatch: /^这路有缺口，快来补防！$/ });
-    expectCase(func.cases.match_start, { key: 'match_start', title: '对战开始', tone: 'neutral', duration: 1600, sound: 'ann_match_start', subMatch: /^萌宠集合，拆掉敌方水晶！$/ });
+    expectCase(func.cases.tower_ally, { title: '敌方中路一阶团子塔告破', tone: 'ally', duration: 2000, sound: 'ann_tower_destroyed', subMatch: /^我方小兵拆塔立功啦！$/ });
+    expectCase(func.cases.tower_ally_hero, { title: '敌方上路二阶团子塔告破', tone: 'ally', duration: 2000, sound: 'ann_tower_destroyed', subMatch: /敲掉了这座塔！$/ });
+    expectCase(func.cases.tower_foe, { key: 'tower_destroyed', title: '我方下路高地团子塔失守', tone: 'foe', duration: 2000, sound: 'ann_tower_destroyed', soundTeam: 'red', subMatch: /^这路有缺口，快来补防！$/ });
+    expectCase(func.cases.match_start, { key: 'match_start', title: '对战开始', tone: 'neutral', duration: 1600, sound: 'ann_match_start', subMatch: /^萌宠集合，拆掉敌方守护星晶！$/ });
     expectCase(func.cases.minions_spawn, { key: 'minions_spawn', title: '小兵出发', tone: 'neutral', duration: 1600, sound: 'ann_minions_spawn', subMatch: /^小兵打头阵，跟上啦！$/ });
-    expectCase(func.cases.super_minions_ally, { key: 'super_minions', title: '我方超级兵出击', tone: 'ally', duration: 1600, sound: 'ann_super_minions', subMatch: /^敌方高地塔已破，跟上大块头！$/ });
-    expectCase(func.cases.super_minions_foe, { key: 'super_minions', title: '敌方超级兵出击', tone: 'foe', duration: 1600, sound: 'ann_super_minions', soundTeam: 'red', subMatch: /^我方高地塔被破，快回防！$/ });
+    expectCase(func.cases.super_minions_ally, { key: 'super_minions', title: '我方超级兵出击', tone: 'ally', duration: 1600, sound: 'ann_super_minions', subMatch: /^敌方高地团子塔已破，跟上大块头！$/ });
+    expectCase(func.cases.super_minions_foe, { key: 'super_minions', title: '敌方超级兵出击', tone: 'foe', duration: 1600, sound: 'ann_super_minions', soundTeam: 'red', subMatch: /^我方高地团子塔被破，快回防！$/ });
     expectCase(func.cases.epic_spawn_drake, { key: 'epic_spawn', title: '河道泡泡龙已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队每人 \+90 金币、\+160 经验.*喊上队友！/ });
     expectCase(func.cases.epic_spawn_colossus, { key: 'epic_spawn', title: '星星团子王已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /80 秒内伤害 \+15%.*喊上队友！/ });
     expectCase(func.cases.epic_spawn_fallback, { key: 'epic_spawn', title: '大团子已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队都有奖励.*喊上队友！/ });
     expectCase(func.cases.epic_slain_ally, { key: 'epic_slain', title: '我方击败河道泡泡龙', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /你拿下 ·全队 \+90 金币 \+160 经验/ });
     expectCase(func.cases.epic_slain_foe, { key: 'epic_slain', title: '敌方夺得星星团子王', tone: 'foe', duration: 2400, sound: 'ann_epic_slain', soundTeam: 'red', subMatch: /敌方全队 80 秒内更强，先避一避/ });
     expectCase(func.cases.epic_slain_fallback, { key: 'epic_slain', title: '我方击败大团子', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /^全队获得奖励$/ });
-    expectCase(func.cases.victory, { key: 'victory', title: '敌方水晶已摧毁', tone: 'ally', tier: 4, priority: 100, duration: 3000, sound: 'ann_victory', soundTeam: 'blue', subMatch: /^我方获胜，伸爪击掌！$/ });
+    expectCase(func.cases.victory, { key: 'victory', title: '敌方守护星晶已摧毁', tone: 'ally', tier: 4, priority: 100, duration: 3000, sound: 'ann_victory', soundTeam: 'blue', subMatch: /^我方获胜，伸爪击掌！$/ });
     assert.equal(func.cases.victory.banner.raysCount, 1, 'victory tier4 renders rays');
     assert.equal(func.cases.victory.banner.sparksCount, 4, 'victory tier4 renders 4 sparks');
-    expectCase(func.cases.defeat, { key: 'defeat', title: '我方水晶被摧毁', tone: 'foe', tier: 4, priority: 100, duration: 3000, sound: 'ann_defeat', soundTeam: 'red', subMatch: /^敌方获胜，抱抱队友吧！$/ });
+    expectCase(func.cases.defeat, { key: 'defeat', title: '我方守护星晶被摧毁', tone: 'foe', tier: 4, priority: 100, duration: 3000, sound: 'ann_defeat', soundTeam: 'red', subMatch: /^敌方获胜，抱抱队友吧！$/ });
     assert.equal(func.cases.defeat.banner.raysCount, 1, 'defeat tier4 renders rays');
     assert.equal(func.cases.defeat.banner.sparksCount, 4, 'defeat tier4 renders 4 sparks');
     expectCase(func.cases.neutral_tone, { key: 'first_blood', title: '首杀', tone: 'neutral', duration: 3000, sound: 'ann_first_blood', soundTeam: 'blue' });

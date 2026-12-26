@@ -209,7 +209,7 @@ function buildResultModalDom(doc, won = true) {
   hero.append(sym, h2, p);
 
   const stats = makeNode('div', { classes: ['result-stats'] }, doc);
-  for (const label of ['击杀', '对战时长', '推塔']) {
+  for (const label of ['击杀', '对战时长', '拆团子塔']) {
     const cell = makeNode('div', {}, doc);
     const sm = makeNode('small', {}, doc); sm.textContent = label;
     cell.append(sm);
@@ -284,7 +284,7 @@ test('r146: computeMatchMvp selects winning MVP, losing SVP, peaks and handles t
   assert.equal(res.mvp.id, 1, 'winning team top contributor wins MVP');
   assert.equal(res.mvp.team, 'blue');
   assert.equal(res.mvp.isMvp, true);
-  assert.equal(res.mvp.tag, '推塔先锋');
+  assert.equal(res.mvp.tag, '拆塔小能手');
   assert.equal(res.svp.id, 6, 'losing team top contributor wins SVP');
   assert.equal(res.svp.team, 'red');
   assert.equal(res.svp.isSvp, true);
