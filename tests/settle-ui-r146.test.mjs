@@ -47,7 +47,7 @@ function makeRichWorld(winner = 'blue') {
     makeHero({ id: 5, heroId: 'assassin', name: '库洛米', team: 'blue', kills: 1, deaths: 3, assists: 7, goldEarned: 8450, heroDamage: 15100, damageTaken: 11600, structureDamage: 3200 })
   ];
   const red = [
-    makeHero({ id: 6, heroId: 'fighter', name: '敌方小元宝', team: 'red', kills: 7, deaths: 4, assists: 5, goldEarned: 10680, heroDamage: 25400, damageTaken: 16900, structureDamage: 5120 }),
+    makeHero({ id: 6, heroId: 'fighter', name: '小元宝', team: 'red', kills: 7, deaths: 4, assists: 5, goldEarned: 10680, heroDamage: 25400, damageTaken: 16900, structureDamage: 5120 }),
     makeHero({ id: 7, heroId: 'mage', name: '敌方美乐蒂', team: 'red', kills: 4, deaths: 5, assists: 6, goldEarned: 9410, heroDamage: 21300, damageTaken: 11200, structureDamage: 3600 }),
     makeHero({ id: 8, heroId: 'marksman', name: '敌方小黄鸭', team: 'red', kills: 2, deaths: 5, assists: 7, goldEarned: 8620, heroDamage: 14750, damageTaken: 13400, structureDamage: 2890 }),
     makeHero({ id: 9, heroId: 'tank', name: '敌方大耳狗', team: 'red', kills: 0, deaths: 4, assists: 9, goldEarned: 7530, heroDamage: 8100, damageTaken: 28950, structureDamage: 1940 }),
@@ -363,7 +363,7 @@ test('r146: decorateResultModal adds layered banner, MVP/SVP badges, dual stat b
   const strip = modal.querySelector('.result-mvp-strip');
   assert.ok(strip, 'MVP highlight strip injected into banner');
   assert.equal(strip.querySelector('.result-mvp-crest').textContent, 'MVP');
-  assert.equal(strip.querySelector('.result-mvp-name').textContent, '小元宝 · 你');
+  assert.equal(strip.querySelector('.result-mvp-name').textContent, '我方 · 小元宝 · 你');
   assert.equal(strip.querySelector('.result-mvp-kda').textContent, '9 / 2 / 8');
 
   // Dual comparison bars in kills & towers summary cells
@@ -503,7 +503,7 @@ test('r146: installMatchHud synchronizes scoreboard refreshes and consecutive re
     trigger(overlay);
     assert.ok(modal.classList.contains('is-defeat'));
     assert.ok(!modal.classList.contains('is-victory'));
-    assert.equal(modal.querySelector('.result-mvp-name').textContent, '敌方小元宝');
+    assert.equal(modal.querySelector('.result-mvp-name').textContent, '敌方 · 小元宝');
   } finally {
     globalThis.MutationObserver = prevMO;
   }

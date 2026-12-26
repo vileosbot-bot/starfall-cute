@@ -24,7 +24,7 @@ test('GAP-290 最近一次死亡保留击杀字段，按序取四名有效助攻
   const assists = [5,3,2,6].map(id => ({ id, heroId:'h'+id, name:'英雄'+id }));
   assert.deepEqual(lastDeath(world), { killer:heroes[1], first:true, time:10, assists });
   assert.deepEqual(deathLines(world, true), {
-    banner:'敌方英雄1 击杀了你', killer:'击杀者 敌方 英雄1 法师 Lv.8',
+    banner:'敌方英雄1 拍倒了你', killer:'击杀者 敌方 英雄1 法师 Lv.8',
     first:true, killerHeroId:'h1', assists, tip:auto
   });
 });
@@ -32,7 +32,7 @@ test('GAP-290 最近一次死亡保留击杀字段，按序取四名有效助攻
 test('GAP-290 非英雄击杀、缺事件与自动出装默认值', () => {
   const world = { player:{ id:1, autoBuy:true }, events:[{ type:'kill', victimId:1, assists:'bad' }] };
   assert.deepEqual(deathLines(world, false), {
-    banner:'你被防御塔或野怪击杀', killer:'击杀者 防御塔 / 野怪',
+    banner:'你被防御塔或野怪拍倒', killer:'击杀者 防御塔 / 野怪',
     first:false, killerHeroId:null, assists:[], tip:manual
   });
   world.events = [];
@@ -73,8 +73,8 @@ test('GAP-291 仅有文本的塔和野怪事件剥离蓝红方动作前缀，保
   for (const [type, team, text, expected] of [
     ['tower', 'blue', '蓝方摧毁红方中路一塔', '我方摧毁红方中路一塔'],
     ['tower', 'red', '红方摧毁蓝方上路二塔', '敌方摧毁蓝方上路二塔'],
-    ['monster', 'blue', '蓝方击败河道巨龙', '我方击败河道巨龙'],
-    ['monster', 'red', '红方击败星陨巨灵', '敌方击败星陨巨灵'],
+    ['monster', 'blue', '蓝方击败河道泡泡龙', '我方击败河道泡泡龙'],
+    ['monster', 'red', '红方击败星星团子王', '敌方击败星星团子王'],
   ]) {
     const { side, name } = feedObjectiveModel({ type, team, text }, 'blue');
     assert.equal(side + name, expected, text);
@@ -83,13 +83,15 @@ test('GAP-291 仅有文本的塔和野怪事件剥离蓝红方动作前缀，保
 
 test('GAP-291 史诗名称与击败方，其他事件和非法队伍走纯文本', () => {
   const epic = fields => feedObjectiveModel({ type:'monster', team:'blue', ...fields }, 'blue');
-  assert.deepEqual(epic({ text:'我方击败河道巨龙' }), { kind:'epic', side:'我方击败', name:'河道巨龙', icon:'magic', deadIcon:false });
+  assert.deepEqual(epic({ text:'我方击败河道泡泡龙' }), { kind:'epic', side:'我方击败', name:'河道泡泡龙', icon:'magic', deadIcon:false });
   assert.equal(epic({ team:'red' }).side,'敌方击败');
-  assert.equal(epic({ text:'敌方击败星陨巨灵' }).name,'星陨巨灵');
-  assert.equal(epic({ variant:'abyss_drake' }).name,'河道巨龙');
-  assert.equal(epic({ variant:'star_colossus' }).name,'星陨巨灵');
+  assert.equal(epic({ text:'敌方击败星星团子王' }).name,'星星团子王');
+  assert.equal(epic({ variant:'abyss_drake' }).name,'河道泡泡龙');
+  assert.equal(epic({ variant:'star_colossus' }).name,'星星团子王');
+  assert.equal(epic({ monsterName:'河道巨龙' }).name,'河道泡泡龙', 'old saved explicit name');
+  assert.equal(epic({ text:'蓝方击败星陨巨灵' }).name,'星星团子王', 'old text-only event');
   assert.equal(epic({ monsterName:'指定名称', variant:'star_colossus' }).name,'指定名称');
-  assert.equal(epic({}).name,'史诗野怪');
+  assert.equal(epic({}).name,'大团子');
   for (const e of [null, {}, { type:'kill', team:'blue' }, { type:'tower' }, { type:'monster', team:'neutral' }])
     assert.equal(feedObjectiveModel(e,'blue'),null);
 });

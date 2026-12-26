@@ -446,7 +446,7 @@ browserTest('camera shake e2e: default on, live toggle, reset defaults, event of
         const towerRes = await measureEvent(() => w._kill(tower, p));
 
         p.x = 20; p.y = 24; w._buildGrid();
-        const epicRes = await measureEvent(() => w._event('announce', '我方击败星陨巨灵', 'blue', { key: 'epic_slain', variant: 'star_colossus', monsterName: '星陨巨灵' }), true);
+        const epicRes = await measureEvent(() => w._event('announce', '我方击败星星团子王', 'blue', { key: 'epic_slain', variant: 'star_colossus', monsterName: '星星团子王' }), true);
 
         const enemy = w.entities.find(e => e.type === 'hero' && e.team === 'red' && e.alive);
         p.x = 0; p.y = 0; enemy.x = 2; enemy.y = 0; w._buildGrid();

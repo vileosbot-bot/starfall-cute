@@ -1359,6 +1359,10 @@ body[data-coop-role] #selection .difficulty-row small{display:block}
   #overlay #modal.result-modal{
     max-height:calc(100dvh - 12px);
   }
+}
+
+@media(max-height:530px) and (orientation:landscape),
+      (min-width:681px) and (max-height:700px) and (orientation:landscape){
   #overlay #modal.result-modal .modal-body{
     padding:0 10px 6px;
   }
@@ -1654,7 +1658,7 @@ kbd{border-radius:7px}
   background:linear-gradient(115deg,#604570,#39335f);
 }
 #selection .stage-plate small,#selection .selection-header p{color:#ecdaf9}
-#selection:has(.hero-card[data-hero="assassin"][aria-selected="true"]) #stage-title{
+#selection #stage-title{
  width:fit-content;
  max-width:100%;
  margin-inline:auto;
@@ -3141,4 +3145,29 @@ body[data-coop-side=red] #app #overlay #modal.result-modal .result-table tbody.r
 #app #overlay #modal .modal-body::-webkit-scrollbar-thumb:hover,
 #app #overlay #modal.shop-modal .shop-grid::-webkit-scrollbar-thumb:hover{
   background:rgba(255,184,217,.85);
+}
+
+/* Keep the title, crest, subtitle and MVP visible together; wrap at narrow widths. */
+@media (orientation:landscape) and (min-width:681px) and (max-height:700px){
+  #overlay #modal.result-modal .result-hero{
+    flex-direction:row;
+    gap:4px 22px;
+  }
+}
+/* Keep the existing narrow-phone icon and type rules in hud.css. */
+.home-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:0;
+}
+.home-actions button .button-icon{margin-right:0}
+@media(min-width:541px){
+  .home-actions button{
+    flex-basis:auto;
+    padding-inline:4px;
+    font-size:clamp(14px,calc(16 * var(--u)),16px);
+  }
+  .home-actions .button-icon{font-size:15px}
 }

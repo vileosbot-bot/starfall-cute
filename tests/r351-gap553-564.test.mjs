@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import * as hud from '../dist/hud.js';
+import { epicDisplayName } from '../dist/sim.js';
 import * as models from '../dist/models3d.js';
 import { hex, MAT, VERTEX_STRIDE } from '../dist/glkit.js';
 
@@ -29,7 +30,7 @@ function announceFixture() {
   const wrap={hidden:true,get innerHTML(){return markup;},set innerHTML(value){markup=value;shown.clear();},
     querySelector:()=>banner};
   const world=worldFixture();
-  const ctx={world,screen:'battle',battle:{dataset:{}},HEROES:[],escape:String,
+  const ctx={world,screen:'battle',battle:{dataset:{}},HEROES:[],escape:String,epicDisplayName,
     announceBannerTimer:null,announceBannerOutTimer:null,activeAnnounce:null,fallbackKillPending:null,
     bannerTierTiming:hud.bannerTierTiming,markBannerOut:hud.markBannerOut,mergeKillBannerDeath:hud.mergeKillBannerDeath,
     localTowerName:hud.localTowerName,
@@ -58,6 +59,21 @@ function announceFixture() {
   return {ctx,world,wrap,banner,shown,go,push,result:()=>result,audioStops:()=>audioStops,
     pending:()=>JSON.parse(runInNewContext('JSON.stringify(pendingVisualAnnounces.map(b=>b.key))',ctx))};
 }
+
+test('旧回放中的史诗怪名和击杀动词只在显示时转译',()=>{
+  const {ctx}=announceFixture();
+  const oldSpawn=Object.freeze({key:'epic_spawn',monsterName:'河道巨龙'});
+  const spawn=ctx.buildAnnounceBannerSpec(oldSpawn);
+  assert.equal(spawn.title,'河道泡泡龙已刷新');
+  assert.match(spawn.subHTML,/90 金币/);
+  assert.equal(oldSpawn.monsterName,'河道巨龙');
+  const neutral=ctx.buildAnnounceBannerSpec({key:'epic_slain',text:'史诗野怪已被击败'});
+  assert.equal(neutral.title,'大团子已被击败');
+  assert.match(neutral.subHTML,/大团子已被击败/);
+  const oldKill=Object.freeze({key:'first_blood',text:'甲 击杀了 乙'});
+  assert.match(ctx.buildAnnounceBannerSpec(oldKill).subHTML,/甲 拍倒了 乙/);
+  assert.equal(oldKill.text,'甲 击杀了 乙');
+});
 
 test('GAP-553: shared tier timing preserves the four originals and uses importance consistently',()=>{
   assert.equal(typeof hud.bannerTierTiming,'function');

@@ -179,7 +179,7 @@ test('GAP-398/399 epicSlain: consumes structured epicSlain & real sim announce(e
   const world = new World({ heroId: 'fighter', noBots: true, noSpawns: true, autoBuy: false, seed: 1212 });
   const p = world.player;
   p.x = -14; p.y = -14;
-  const colossus = { id: 9010, type: 'monster', team: 'neutral', variant: 'star_colossus', name: '星陨巨灵', x: -16, y: -16, radius: 2.4, alive: true, hp: 100, maxHp: 16000, _damagers: new Map() };
+  const colossus = { id: 9010, type: 'monster', team: 'neutral', variant: 'star_colossus', name: '星星团子王', x: -16, y: -16, radius: 2.4, alive: true, hp: 100, maxHp: 16000, _damagers: new Map() };
   world.entities.push(colossus);
   const vfx = new VfxController();
   vfx.update(world, 0, 'high', 'blue');

@@ -1,5 +1,5 @@
 // Pure HUD text helpers (no DOM): objective banner, wave countdown, death and kill banners.
-import { MAP, ITEMS, HEROES, World, WORLD_SAVE_VERSION, saveChecksum } from './sim.js';
+import { MAP, ITEMS, HEROES, World, WORLD_SAVE_VERSION, saveChecksum, epicDisplayName } from './sim.js';
 import { relativeTeam, viewedLane } from './minimap.js';
 
 // Five fixed slots; use an explicit envelope version as well as a versioned key.
@@ -132,7 +132,7 @@ export function lastDeath(world) {
 export function deathLines(world, autoBuy = world.player.autoBuy) {
   const d = lastDeath(world), k = d?.killer;
   return {
-    banner: k ? `敌方${k.name} 击杀了你` : '你被防御塔或野怪击杀',
+    banner: k ? `敌方${k.name} 拍倒了你` : '你被防御塔或野怪拍倒',
     killer: k ? `击杀者 敌方 ${k.name} ${k.role} Lv.${k.level}` : '击杀者 防御塔 / 野怪',
     first: !!d?.first, killerHeroId: k?.heroId || null,
     assists: d?.assists || [],
@@ -147,7 +147,7 @@ export function respawnRingProgress(timer, total) {
 
 const towerLanes = { top: '上路', mid: '中路', bot: '下路' };
 const towerTiers = { 1: '一塔', 2: '二塔', 3: '高地塔' };
-const epicNames = { abyss_drake: '河道巨龙', star_colossus: '星陨巨灵' };
+const epicNames = { abyss_drake: '河道泡泡龙', star_colossus: '星星团子王' };
 const cleanName = value => typeof value === 'string' ? value.trim() : '';
 
 export function localTowerName(e, viewerTeam) {
@@ -167,8 +167,8 @@ export function feedObjectiveModel(e, myTeam) {
     return { kind: 'tower', side: ally ? '我方摧毁' : '敌方摧毁', name, icon: 'tower', deadIcon: true };
   }
   if (e.type === 'monster') {
-    const name = cleanName(e.monsterName) || cleanName(epicNames[e.variant]) || cleanName(e.text).replace(/^(我方|敌方|蓝方|红方)击败/, '').trim() || '史诗野怪';
-    return { kind: 'epic', side: ally ? '我方击败' : '敌方击败', name, icon: 'magic', deadIcon: false };
+    const name = cleanName(e.monsterName) || cleanName(epicNames[e.variant]) || cleanName(e.text).replace(/^(我方|敌方|蓝方|红方)击败/, '').trim() || '大团子';
+    return { kind: 'epic', side: ally ? '我方击败' : '敌方击败', name: epicDisplayName(name), icon: 'magic', deadIcon: false };
   }
   return null;
 }
@@ -199,7 +199,7 @@ function killBannerModel(world, e) {
   const p = world.player, killer = e.killerId != null ? world.getEntity(e.killerId) : null, victim = world.getEntity(e.victimId);
   if (!victim) return null;
   const mine = killer && killer.team === p.team, side = t => t === p.team ? '我方' : '敌方';
-  const text = victim.id === p.id ? (killer ? `敌方${killer.name} 击杀了你` : '你已阵亡') : killer?.id === p.id ? `你 击杀了 敌方${victim.name}` : killer ? `${side(killer.team)}${killer.name} 击杀了 ${side(victim.team)}${victim.name}` : `${side(victim.team)}${victim.name} 阵亡`;
+  const text = victim.id === p.id ? (killer ? `敌方${killer.name} 拍倒了你` : '你被拍倒了') : killer?.id === p.id ? `你 拍倒了 敌方${victim.name}` : killer ? `${side(killer.team)}${killer.name} 拍倒了 ${side(victim.team)}${victim.name}` : `${side(victim.team)}${victim.name} 被拍倒了`;
   return { text, tone: mine ? 'ally' : 'enemy', first: !!e.firstBlood, killerHeroId: killer?.heroId || null, victimHeroId: victim.heroId || null };
 }
 
@@ -932,8 +932,7 @@ function installCombatFeedback(document, readGame, portraitURL) {
       banner.className = `kill-banner${active.sticky ? '' : ' is-personal'} ${active.tone}${active.assist ? ' is-assist' : ''}${active.first ? ' first' : ''}`;
       banner.dataset.feedbackOwned = '1';
       banner.dataset.killEventId = String(active.eventId ?? '');
-      text.textContent = active.assist || active.kind === 'first'
-        ? active.text.replace(' 击杀了 ', ' 拍倒了 ') : active.text;
+      text.textContent = active.text;
       first.textContent = active.first ? '★ 首杀' : active.sticky ? '歇歇爪' : active.assist ? '♥ 助攻' : '★ 拍爪';
       if (first.style) {
         first.style.backgroundColor = active.first ? '#ffe37d' : active.sticky ? '#ffd4de' : active.assist ? '#ffbddc' : '#bcf4ff';
@@ -1256,7 +1255,8 @@ export function decorateResultModal(modal, world, portraitURL) {
   const compare = scoreboardCompareModel(world);
   if (mvpData.mvp && !heroBanner.querySelector('.result-mvp-strip')) {
     const strip = doc.createElement('div');
-    strip.className = `result-mvp-strip team-${relativeTeam(mvpData.mvp.team, world.player?.team)}`;
+    const paletteTeam = relativeTeam(mvpData.mvp.team, world.player?.team);
+    strip.className = `result-mvp-strip team-${paletteTeam}`;
     const crest = doc.createElement('span');
     crest.className = 'result-mvp-crest';
     crest.textContent = 'MVP';
@@ -1270,7 +1270,7 @@ export function decorateResultModal(modal, world, portraitURL) {
     }
     const name = doc.createElement('strong');
     name.className = 'result-mvp-name';
-    name.textContent = `${mvpData.mvp.name}${mvpData.mvp.isPlayer ? ' · 你' : ''}`;
+    name.textContent = `${paletteTeam === 'blue' ? '我方' : '敌方'} · ${mvpData.mvp.name}${mvpData.mvp.isPlayer ? ' · 你' : ''}`;
     const kda = doc.createElement('span');
     kda.className = 'result-mvp-kda';
     kda.textContent = mvpData.mvp.kda;

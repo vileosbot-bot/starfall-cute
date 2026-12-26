@@ -105,7 +105,7 @@ test('GAP-566 187-entry viewport/name/color workload stays cached; the next miss
     for (const name of ['大耳狗', '小元宝', '美乐蒂', '小黄鸭', '库洛米']) {
       for (const fill of ['#ffe9a6', '#cfe6ff', '#ffd0cb']) entries.push([name, size, fill]);
     }
-    for (const name of ['河道巨龙', '星陨巨灵']) entries.push([name, size, '#ffe9a6']);
+    for (const name of ['河道泡泡龙', '星星团子王']) entries.push([name, size, '#ffe9a6']);
   }
   const sprites = entries.map(args => r._nameSprite(...args));
   assert.equal(r.nameCache.size, 187);
@@ -146,14 +146,14 @@ test('GAP-566 real overlay uses the new sprite dimensions for heroes and both ep
   const player = unit(1, '小元宝', 'hero', 'blue', 100);
   const ally = unit(2, '美乐蒂', 'hero', 'blue', 230);
   const enemy = unit(3, '库洛米', 'hero', 'red', 360);
-  const dragon = unit(4, '河道巨龙', 'monster', 'neutral', 490, { variant: 'abyss_drake' });
+  const dragon = unit(4, '河道泡泡龙', 'monster', 'neutral', 490, { variant: 'abyss_drake' });
   const giant = unit(5, '', 'monster', 'neutral', 620, { variant: 'star_colossus' });
   const units = [player, ally, enemy, dragon, giant];
   for (const e of units) r.state.set(e.id, { x: e.x, y: e.y, gy: 0, fade: e === enemy ? .2 : 1 });
   r._overlay({ time: 0, effects: [] }, units, player, 'blue');
   assert.equal(images.length, 5);
   const expected = [
-    [dragon, '河道巨龙', '#ffe9a6', 273, 1], [giant, '星陨巨灵', '#ffe9a6', 273, 1],
+    [dragon, '河道泡泡龙', '#ffe9a6', 273, 1], [giant, '星星团子王', '#ffe9a6', 273, 1],
     [ally, ally.name, '#cfe6ff', 279, 1], [enemy, enemy.name, '#ffd0cb', 279, .5],
     [player, player.name, '#ffe9a6', 279, 1],
   ];

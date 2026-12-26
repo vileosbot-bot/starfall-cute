@@ -2,7 +2,7 @@
 // render.js (see CONTRACT.md), so app.js can fall back to it when WebGL2 is unavailable.
 // All geometry, textures and shaders are generated procedurally at start-up.
 import { CAPES, plumeRig, tasselRig, clothRig, clothSpheres, copyClothHistory, solveCloth } from './cloth3d.js';
-import { MAP } from './sim.js';
+import { MAP, epicDisplayName } from './sim.js';
 import { resolveDisplayEffects, resolveDisplayTier } from './display.js';
 import { addJungleWall } from './glkit.js';
 import { campTerrain, Geo, VERTEX_STRIDE, MAT, M, Q, TAU, clamp, lerp, smooth, hex, shade, rng, preparePrograms, program, mesh, canvasTexture, noiseTexture, stoneTextureJob, dataTexture, SUN_DIR, computeShadowVP, createDummyShadowTex, createShadowTarget, disposeShadowTarget, createPostTarget, disposePostTarget, MESH_VS, MESH_FS, SHADOW_VS, SHADOW_FS, OUTLINE_VS, OUTLINE_FS, OUTLINE_DEFAULTS, GROUND_VS, GROUND_FS, CLOUD_FS, FX_VS, FX_FS, POST_VS, BLOOM_EXTRACT_FS, BLOOM_BLUR_FS, BLOOM_COMPOSITE_FS } from './glkit.js';
@@ -6408,7 +6408,7 @@ export class Renderer3D extends GLBase {
       } else if (e.type === 'minion') bar(sx, sy, 30 * k, 4 * k, frac, color, health);
       else if (epic) {
         const w = 96 * k, h = 8 * k;
-        const name = e.name || (e.variant === 'abyss_drake' ? '河道巨龙' : '星陨巨灵');
+        const name = epicDisplayName(e.name) || (e.variant === 'abyss_drake' ? '河道泡泡龙' : '星星团子王');
         const sprite = this._nameSprite(name, Math.round(12.5 * k), '#ffe9a6');
         sy = avoidHud(sx, sy, Math.max(w, sprite.w), h, sprite.h + 4 * k);
         bar(sx, sy, w, h, frac, color, health);

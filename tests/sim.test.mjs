@@ -41,7 +41,7 @@ test('all five passive descriptions and mechanic values match the original roste
       values: { damage: 80, adRatio: 0.5, healHpRatio: 0.05, window: 4 },
     },
     mage: {
-      desc: '技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。',
+      desc: '技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（大团子免疫眩晕）。',
       values: { stacks: 3, duration: 5, hpRatio: 0.06, cap: 300, stun: 0.75 },
     },
     marksman: {

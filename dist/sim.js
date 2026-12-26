@@ -552,7 +552,7 @@ export const HEROES = [
     ],
     "passive": {
       "name": "三瓣花开",
-      "desc": "技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（史诗野怪免疫眩晕）。",
+      "desc": "技能命中时叠加一层花印，持续 5 秒。叠满 3 层，花开啦！造成目标最大生命 6% 的法术伤害（对非萌宠最多 300 点），并眩晕目标 0.75 秒（大团子免疫眩晕）。",
       "tags": [
         "control"
       ],
@@ -2551,13 +2551,19 @@ const MINIONS = {
   siege: { name: '攻城兵', hp: 2000, hpGrowth: 140, ad: 150, adGrowth: 10, armor: 80, range: 8, speed: 3.8, attackSpeed: .5, radius: .8, gold: 104, xp: 160, towerMult: 1.6 },
   super: { name: '超级兵', hp: 4500, hpGrowth: 300, ad: 220, adGrowth: 14, armor: 120, range: 2.3, speed: 4, attackSpeed: .85, radius: .9, gold: 118, xp: 180, towerMult: 1.2 }
 };
+// Translate old epic names only for display; keep stored entities and events intact.
+export function epicDisplayName(name) {
+  if (name === '河道巨龙') return MONSTERS.abyss_drake.name;
+  if (name === '星陨巨灵') return MONSTERS.star_colossus.name;
+  return name === '史诗野怪' ? '大团子' : name;
+}
 const MONSTERS = {
   mossback: { name: '苔背獾', hp: 2200, hpGrowth: 150, ad: 70, adGrowth: 5, armor: 60, mr: 40, attackSpeed: .7, range: 2, speed: 4.6, radius: .9, gold: 54, xp: 77 },
   glimwing: { name: '荧翅蛾', hp: 1250, hpGrowth: 85, ad: 55, adGrowth: 4, armor: 30, mr: 30, attackSpeed: .9, range: 5, speed: 4.8, radius: .6, gold: 31, xp: 45 },
   frost_golem: { name: '霜晶巨鹿 · 蓝', hp: 4200, hpGrowth: 280, ad: 110, adGrowth: 7, armor: 90, mr: 60, attackSpeed: .65, range: 2.4, speed: 4.4, radius: 1.3, gold: 97, xp: 138 },
   ember_golem: { name: '炽焰巨熊 · 红', hp: 4200, hpGrowth: 280, ad: 110, adGrowth: 7, armor: 90, mr: 60, attackSpeed: .65, range: 2.4, speed: 4.4, radius: 1.3, gold: 97, xp: 138 },
-  abyss_drake: { name: '河道巨龙', hp: 9000, hpGrowth: 600, ad: 190, adGrowth: 12, armor: 120, mr: 100, attackSpeed: .6, range: 3.2, speed: 4, radius: 2, gold: 80, xp: 120 },
-  star_colossus: { name: '星陨巨灵', hp: 16000, hpGrowth: 900, ad: 260, adGrowth: 16, armor: 160, mr: 140, attackSpeed: .55, range: 3.6, speed: 3.8, radius: 2.4, gold: 120, xp: 180 }
+  abyss_drake: { name: '河道泡泡龙', hp: 9000, hpGrowth: 600, ad: 190, adGrowth: 12, armor: 120, mr: 100, attackSpeed: .6, range: 3.2, speed: 4, radius: 2, gold: 80, xp: 120 },
+  star_colossus: { name: '星星团子王', hp: 16000, hpGrowth: 900, ad: 260, adGrowth: 16, armor: 160, mr: 140, attackSpeed: .55, range: 3.6, speed: 3.8, radius: 2.4, gold: 120, xp: 180 }
 };
 
 // ---------------------------------------------------------------------------
@@ -4428,14 +4434,14 @@ export class World {
           }
         }
         const prefix = first ? '首杀 · ' : killer._multiKill >= 2 ? `${['', '', '双杀', '三杀', '四杀', '五杀'][Math.min(5, killer._multiKill)]} · ` : '';
-        this._event('kill', `${prefix}${killer.name} 击败 ${target.name}`, killer.team, { killerId: killer.id, victimId: target.id, bounty, firstBlood: first, assists: assists.map(h => h.id) });
+        this._event('kill', `${prefix}${killer.name} 拍倒了 ${target.name}`, killer.team, { killerId: killer.id, victimId: target.id, bounty, firstBlood: first, assists: assists.map(h => h.id) });
         const key = first ? 'first_blood' : MULTI_KILL_KEYS[Math.min(5, killer._multiKill)]
           ?? (target._streak >= 3 ? 'shutdown' : STREAK_KEYS[killer._streak]);
         if (key) {
           const text = key === 'shutdown' ? `${killer.name} 终结了 ${target.name} 的连杀` : `${killer.name} · ${ANNOUNCE_LABELS[key]}`;
           this._event('announce', text, killer.team, { key });
         }
-      } else this._event('kill', `${target.name} 阵亡`, OTHER[target.team], { victimId: target.id, assists: [] });
+      } else this._event('kill', `${target.name} 被拍倒了`, OTHER[target.team], { victimId: target.id, assists: [] });
       if (!this.entities.some(unit => unit.type === 'hero' && unit.team === target.team && unit.alive)) {
         this._event('announce', '团灭', OTHER[target.team], { key: 'ace' });
       }

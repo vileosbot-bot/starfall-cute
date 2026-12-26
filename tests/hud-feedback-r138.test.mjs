@@ -230,7 +230,7 @@ test('kill/assist banner queue serializes kills, assists and first blood without
   assert.equal(s0.changed, true);
   assert.equal(s0.active.assist, true);
   assert.equal(s0.active.first, true);
-  assert.match(s0.active.text, /^助攻 · 我方美乐蒂 击杀了 敌方小黄鸭$/);
+  assert.match(s0.active.text, /^助攻 · 我方美乐蒂 拍倒了 敌方小黄鸭$/);
   assert.equal(s0.pendingCount, 1);
 
   // Mid-duration: still showing first item, never overwritten by second.
@@ -243,7 +243,7 @@ test('kill/assist banner queue serializes kills, assists and first blood without
   assert.equal(s2.changed, true);
   assert.equal(s2.active.eventId, 2);
   assert.equal(s2.active.assist, false);
-  assert.equal(s2.active.text, '你 击杀了 敌方库洛米');
+  assert.equal(s2.active.text, '你 拍倒了 敌方库洛米');
   assert.equal(s2.pendingCount, 0);
 
   // After second expires: queue is empty.
@@ -382,7 +382,7 @@ test('installMatchHud wires synchronous kill/assist queue, hit flash, cooldown r
     h.advanceMs(1);
     assert.equal(h.banner.hidden, false);
     assert.ok(!h.banner.classList.contains('is-assist'));
-    assert.equal(h.kbText.textContent, '你 击杀了 敌方库洛米');
+    assert.equal(h.kbText.textContent, '你 拍倒了 敌方库洛米');
 
     // With no challenger, the ordinary kill stays for its full real tier and exit.
     h.advanceMs(kill.duration * 1000 - 1);
@@ -401,7 +401,7 @@ test('installMatchHud wires synchronous kill/assist queue, hit flash, cooldown r
     world.events.push(deathEv);
     world.player.alive = false;
     const deathModel = killBanner(world, deathEv);
-    assert.ok(deathModel && deathModel.text.includes('击杀了你'));
+    assert.ok(deathModel && deathModel.text.includes('拍倒了你'));
 
     // Respawn + HP hit flash pulses and auto-clears after HIT_FLASH_MS.
     world.player.alive = true;

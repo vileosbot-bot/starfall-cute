@@ -57,7 +57,7 @@ test('live camp silhouettes and outer rings reach Canvas for all six variants', 
 
 test('public camp snapshots use first spawn and later respawn durations separately', () => {
   const { id, variant, x, y } = MAP.camps.find(c => c.variant === 'star_colossus');
-  for (const [time, respawnIn, label] of [[135,135,'2:15'], [400,105,'1:45']]) {
+  for (const [time, respawnIn, label] of [[135,135,'星2:15'], [400,105,'星1:45']]) {
     const camp = Object.freeze({ id, variant, x, y, alive: false, respawnIn });
     const calls = draw({ time, camps: [camp] });
     const [track, progress] = calls('arc');
@@ -80,9 +80,9 @@ test('ordinary camps draw an empty track initially and use a smaller countdown n
   world.time = 15;
   const soon = draw({ time: world.time, camps: world.camps.filter(camp => camp.id === normal.id || camp.id === epic.id) });
   const [ordinaryLabel, epicLabel] = soon('fillText');
-  assert.equal(ordinaryLabel.args[0], '10');
+  assert.equal(ordinaryLabel.args[0], '野10');
   assert.equal(ordinaryLabel.font, '700 7px system-ui,sans-serif');
-  assert.equal(epicLabel.args[0], '1:45');
+  assert.equal(epicLabel.args[0], '龙1:45');
   assert.equal(epicLabel.font, '700 9px system-ui,sans-serif');
   world.time = 25;
   world._spawnCamp(world._camps.find(camp => camp.id === normal.id));
@@ -374,7 +374,7 @@ test('Canvas minimap entry points share terrain, markers, and the active camera 
     const expected = record(canvas => drawMinimap(canvas, world, renderer));
     assert.deepEqual(record(canvas => renderer.drawMinimap(canvas, world)), expected);
     assert.deepEqual(record(canvas => drawCanvasMinimap(canvas, world, renderer)), expected);
-    assert.ok(expected.some(c => c.name === 'fillText' && c.args[0] === '1:16'));
+    assert.ok(expected.some(c => c.name === 'fillText' && c.args[0] === '龙1:16'));
     assert.equal(expected.filter(c => c.name === 'arc').length, 6, 'three player arcs (backplate, body, outer rim) and three ping rings');
     const actualPlayer = expected.find(c => c.name === 'arc').args;
     const miniPlayer = mapToMini(player.x, player.y, size);

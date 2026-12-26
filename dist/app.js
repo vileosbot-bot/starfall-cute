@@ -1,4 +1,4 @@
-import { HEROES, ITEMS, MAP, World } from './sim.js';
+import { HEROES, ITEMS, MAP, World, epicDisplayName } from './sim.js';
 import { installMatchHud, bannerTierTiming, killBannerTier, mergeKillBannerDeath, markBannerOut, resetBannerOut, SAVE_SLOTS, readSaveSlot, writeSaveSlot, loadSaveSlot, deleteSaveSlot } from './hud.js';
 import { canFullscreen, DisplayPerformance, enterGameDisplay, normalizeScreenOrientation, resolveDisplayTier } from './display.js';
 import { makeHostPacing } from './coop-host-pacing.js';
@@ -1089,6 +1089,10 @@ const ANNOUNCE_PRIORITY={
   killing_spree:58,epic_slain:50,tower_destroyed:45,epic_spawn:40,match_start:35,
   super_minions:30,minions_spawn:20
 };
+// Only the displayed copy of a historical kill event is translated.
+function killDisplayText(text){
+  return typeof text==='string'?text.replaceAll('击杀了','拍倒了').replaceAll('已连续击杀','连续拍倒了').replaceAll(' 击败 ',' 拍倒了 ').replace(/ 阵亡$/,' 被拍倒了'):text;
+}
 const ANNOUNCE_BANNERS={
   first_blood:{title:'首杀',tier:4,sound:'ann_first_blood'},
   double_kill:{title:'双杀',tier:3,sound:'ann_double_kill'},
@@ -1104,12 +1108,12 @@ const ANNOUNCE_BANNERS={
   match_start:{title:'对战开始',tier:1,sound:'ann_match_start'},
   minions_spawn:{title:'小兵出发',tier:1,sound:'ann_minions_spawn'},
   super_minions:{title:'超级兵出击',tier:1,sound:'ann_super_minions'},
-  epic_spawn:{title:'史诗野怪已刷新',tier:1,sound:'ann_epic_spawn'},
-  epic_slain:{title:'史诗野怪已被击败',tier:3,sound:'ann_epic_slain'},
+  epic_spawn:{title:'大团子已刷新',tier:1,sound:'ann_epic_spawn'},
+  epic_slain:{title:'大团子已被击败',tier:3,sound:'ann_epic_slain'},
   victory:{title:'敌方水晶已摧毁',tier:4,sound:'ann_victory'},
   defeat:{title:'我方水晶被摧毁',tier:4,sound:'ann_defeat'}
 };
-const EPIC_MONSTER_NAMES={abyss_drake:'河道巨龙',star_colossus:'星陨巨灵'};
+const EPIC_MONSTER_NAMES={abyss_drake:'河道泡泡龙',star_colossus:'星星团子王'};
 function announceTone(team){
   const myTeam=world?.player?.team||'blue';
   if(!team||team==='neutral')return 'neutral';
@@ -1131,15 +1135,15 @@ function towerBannerLabel(e){
 }
 function epicVariantKey(e){
   if(e.variant&&EPIC_MONSTER_NAMES[e.variant])return e.variant;
-  const name=String(e.monsterName||'').trim();
-  if(name==='河道巨龙')return 'abyss_drake';
-  if(name==='星陨巨灵')return 'star_colossus';
+  const name=epicDisplayName(String(e.monsterName||'').trim());
+  if(name===EPIC_MONSTER_NAMES.abyss_drake)return 'abyss_drake';
+  if(name===EPIC_MONSTER_NAMES.star_colossus)return 'star_colossus';
   return '';
 }
 function epicBannerName(e){
-  const explicit=String(e.monsterName||'').trim();
+  const explicit=epicDisplayName(String(e.monsterName||'').trim());
   if(explicit)return explicit;
-  return EPIC_MONSTER_NAMES[e.variant]||'史诗野怪';
+  return EPIC_MONSTER_NAMES[e.variant]||'大团子';
 }
 function buildAnnounceBannerSpec(e,pairedKill=null){
   const spec=e?.key?ANNOUNCE_BANNERS[e.key]:null;
@@ -1185,7 +1189,7 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
       }else if(variant==='star_colossus'){
         rewardParts=isAlly?['<span>全队 80 秒内伤害 +15%、</span>','<span>持续回血、小兵更强</span>']:isFoe?['<span>敌方全队 80 秒内更强，先避一避</span>']:['<span>全队获得强力增益</span>'];
       }else{
-        rewardParts=[isAlly?'<span>全队获得奖励</span>':isFoe?'<span>敌方获得奖励</span>':`<span class="is-dim">${escape(e.text||'史诗野怪已被击败')}</span>`];
+        rewardParts=[isAlly?'<span>全队获得奖励</span>':isFoe?'<span>敌方获得奖励</span>':`<span class="is-dim">${escape(e.text?.replace(/河道巨龙|星陨巨灵|史诗野怪/g,epicDisplayName)||'大团子已被击败')}</span>`];
       }
       subParts=isAlly&&killer?.type==='hero'?[announceHeroSpan(killer),'<span class="is-dim">拿下 ·</span>',...rewardParts]:rewardParts;
       break;
@@ -1221,9 +1225,9 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
       }else if(e.text){
         const actor=extractActorName(e.text);
         if(actor&&e.text.length>actor.length){
-          subParts=[`<span class="${teamCls}">${escape(actor)}</span>`,`<span class="is-dim">${escape(e.text.slice(actor.length).trim())}</span>`];
+          subParts=[`<span class="${teamCls}">${escape(actor)}</span>`,`<span class="is-dim">${escape(killDisplayText(e.text.slice(actor.length)).trim())}</span>`];
         }else{
-          subParts=[`<span class="${teamCls}">${escape(e.text)}</span>`];
+          subParts=[`<span class="${teamCls}">${escape(killDisplayText(e.text))}</span>`];
         }
       }else{
         subParts=['<span class="is-dim">连杀被终结</span>'];
@@ -1235,29 +1239,29 @@ function buildAnnounceBannerSpec(e,pairedKill=null){
       const streak=Number(e.streak)||(killer?.type==='hero'&&killer._streak>=spec.streak?killer._streak:spec.streak);
       if(e.key==='legendary'&&streak>7)title=`${spec.title}·${streak}连杀`;
       if(killer?.type==='hero'){
-        subParts=[announceHeroSpan(killer),`<span class="is-dim">已连续击杀 ${streak} 人</span>`];
+        subParts=[announceHeroSpan(killer),`<span class="is-dim">连续拍倒了 ${streak} 人</span>`];
       }else{
         const actor=extractActorName(e.text);
         if(actor){
-          subParts=[`<span class="${teamCls}">${escape(actor)}</span>`,`<span class="is-dim">已连续击杀 ${streak} 人</span>`];
+          subParts=[`<span class="${teamCls}">${escape(actor)}</span>`,`<span class="is-dim">连续拍倒了 ${streak} 人</span>`];
         }else if(e.text){
-          subParts=[`<span class="is-dim">${escape(e.text)}</span>`];
+          subParts=[`<span class="is-dim">${escape(killDisplayText(e.text))}</span>`];
         }else{
-          subParts=[`<span class="is-dim">已连续击杀 ${streak} 人</span>`];
+          subParts=[`<span class="is-dim">连续拍倒了 ${streak} 人</span>`];
         }
       }
       break;
     }
     default:
       if(killer?.type==='hero'&&victim?.type==='hero'){
-        subParts=[announceHeroSpan(killer),'<span class="is-dim">击杀了</span>',announceHeroSpan(victim)];
+        subParts=[announceHeroSpan(killer),'<span class="is-dim">拍倒了</span>',announceHeroSpan(victim)];
       }else if(e.text){
         const actor=extractActorName(e.text);
         if(actor&&e.text.length>actor.length){
-          const rest=e.text.slice(actor.length).replace(/^\s*·?\s*/,'');
+          const rest=killDisplayText(e.text.slice(actor.length)).replace(/^\s*·?\s*/,'');
           subParts=[`<span class="${teamCls}">${escape(actor)}</span>`,...(rest?[`<span class="is-dim">${escape(rest)}</span>`]:[])];
         }else{
-          subParts=[`<span class="${teamCls}">${escape(e.text)}</span>`];
+          subParts=[`<span class="${teamCls}">${escape(killDisplayText(e.text))}</span>`];
         }
       }
       break;
@@ -1858,10 +1862,11 @@ function updateHUD(){
   for(const e of world.events){if(e.id<=lastEventId)continue;lastEventId=e.id;
     if(e.viewSeatId!=null&&e.viewSeatId!==p.id)continue;
     if(['kill','tower','monster'].includes(e.type)){
-      const feed=$('#killfeed'),row=buildFeedRow(e);
+      const text=e.type==='kill'&&e.text?killDisplayText(e.text):e.text;
+      const feed=$('#killfeed'),row=buildFeedRow(text===e.text?e:{...e,text});
       if(row.classList.contains('has-faces')&&e.text){
         row.setAttribute('role','img');
-        row.setAttribute('aria-label',e.text);
+        row.setAttribute('aria-label',text);
       }
       // GAP-547: new rows go at the bottom; evict the oldest, not the just-added row.
       feed.append(row);
@@ -2018,7 +2023,7 @@ function openSettings(){
     <section class="setting-section" aria-labelledby="setting-group-assist"><h3 id="setting-group-assist">对战辅助</h3><div class="setting-row"><div><strong>推荐出装</strong><small id="autobuy-note" aria-live="polite"></small></div><input id="setting-autobuy" aria-describedby="autobuy-note" type="checkbox" ${settings.autoBuy?'checked':''} aria-label="推荐出装"></div><div class="setting-row"><div><strong>当前目标提示</strong><small>在屏幕上方提示现在该做什么</small></div><input id="setting-objective-hints" type="checkbox" ${settings.objectiveHints?'checked':''} aria-label="当前目标提示"></div><div class="setting-row"><div><strong>新手引导</strong><small>开局一步步教操作；打完一局后自动关闭。</small></div>
     ${inMatch?'<button type="button" id="tutorial-replay" aria-live="polite">重看</button>':''}
     <input id="setting-tutorial" type="checkbox" ${settings.tutorial?'checked':''} aria-label="新手引导"></div></section>
-    <section class="setting-section" aria-labelledby="setting-group-display"><h3 id="setting-group-display">画面</h3><div class="setting-row"><div><strong>画面质量</strong><small id="setting-quality-note" aria-live="polite">${DISPLAY_QUALITY_HINTS[settings.quality]}</small><small id="setting-adaptive-note">3D 战场会随帧率自动降低或恢复分辨率。</small></div><select id="setting-quality" aria-label="画面质量" aria-describedby="setting-quality-note setting-adaptive-note"><option value="high" ${settings.quality==='high'?'selected':''}>高</option><option value="medium" ${settings.quality==='medium'?'selected':''}>中</option><option value="low" ${settings.quality==='low'?'selected':''}>低</option></select></div><div class="setting-row"><div><strong>显示帧率</strong><small>在战场上显示当前运行帧率</small></div><input id="setting-fps" type="checkbox" ${settings.showFps?'checked':''} aria-label="显示帧率"></div><div class="setting-row"><div><strong>镜头震动</strong><small>防御塔与水晶摧毁、玩家阵亡、史诗野怪倒下及技能命中与暴击时轻微震动</small></div><input id="setting-camera-shake" type="checkbox" ${settings.cameraShake?'checked':''} aria-label="镜头震动"></div><div class="setting-row"><div><strong>屏幕方向</strong><small id="setting-screen-orientation-note">全屏入场或全屏选人时应用；设备不支持时可手动转动。</small></div><select id="setting-screen-orientation" aria-label="屏幕方向" aria-describedby="setting-screen-orientation-note"><option value="landscape" ${settings.screenOrientation!=='portrait'?'selected':''}>横屏（默认）</option><option value="portrait" ${settings.screenOrientation==='portrait'?'selected':''}>竖屏</option></select></div></section>
+    <section class="setting-section" aria-labelledby="setting-group-display"><h3 id="setting-group-display">画面</h3><div class="setting-row"><div><strong>画面质量</strong><small id="setting-quality-note" aria-live="polite">${DISPLAY_QUALITY_HINTS[settings.quality]}</small><small id="setting-adaptive-note">3D 战场会随帧率自动降低或恢复分辨率。</small></div><select id="setting-quality" aria-label="画面质量" aria-describedby="setting-quality-note setting-adaptive-note"><option value="high" ${settings.quality==='high'?'selected':''}>高</option><option value="medium" ${settings.quality==='medium'?'selected':''}>中</option><option value="low" ${settings.quality==='low'?'selected':''}>低</option></select></div><div class="setting-row"><div><strong>显示帧率</strong><small>在战场上显示当前运行帧率</small></div><input id="setting-fps" type="checkbox" ${settings.showFps?'checked':''} aria-label="显示帧率"></div><div class="setting-row"><div><strong>镜头震动</strong><small>防御塔与水晶摧毁、玩家阵亡、大团子倒下及技能命中与暴击时轻微震动</small></div><input id="setting-camera-shake" type="checkbox" ${settings.cameraShake?'checked':''} aria-label="镜头震动"></div><div class="setting-row"><div><strong>屏幕方向</strong><small id="setting-screen-orientation-note">全屏入场或全屏选人时应用；设备不支持时可手动转动。</small></div><select id="setting-screen-orientation" aria-label="屏幕方向" aria-describedby="setting-screen-orientation-note"><option value="landscape" ${settings.screenOrientation!=='portrait'?'selected':''}>横屏（默认）</option><option value="portrait" ${settings.screenOrientation==='portrait'?'selected':''}>竖屏</option></select></div></section>
     <section class="setting-section" aria-labelledby="setting-group-audio"><h3 id="setting-group-audio">声音</h3><div class="setting-row"><div><strong>主音量</strong><small>控制游戏全部声音的总音量</small></div><div class="setting-slider"><input id="setting-volume" type="range" min="0" max="100" value="${pct(settings.masterVolume)}" aria-label="主音量"><span class="setting-val" id="setting-volume-val">${pct(settings.masterVolume)}</span></div></div><div class="setting-row"><div><strong>音效</strong><small>技能、攻击、播报与界面音效</small></div><div class="setting-slider"><input id="setting-sfx-volume" type="range" min="0" max="100" value="${pct(settings.sfxVolume)}" aria-label="音效"><span class="setting-val" id="setting-sfx-volume-val">${pct(settings.sfxVolume)}</span></div></div><div class="setting-row"><div><strong>音乐</strong><small>背景音乐音量（需开启背景音乐）</small></div><div class="setting-slider"><input id="setting-music-volume" type="range" min="0" max="100" value="${pct(settings.musicVolume)}" aria-label="音乐"><span class="setting-val" id="setting-music-volume-val">${pct(settings.musicVolume)}</span></div></div><div class="setting-row"><div><strong>背景音乐</strong><small>默认开启的合成配乐，可随时关闭</small></div><input id="setting-music" type="checkbox" ${settings.music?'checked':''} aria-label="背景音乐"></div><div class="setting-row"><div><strong>静音</strong><small>关闭全部声音</small></div><input id="setting-muted" type="checkbox" ${settings.muted?'checked':''} aria-label="静音"></div></section>
     <p class="setting-note">电脑使用键鼠，手机使用摇杆。设置和对战记录保存在当前浏览器。</p>`,{title:inMatch?'暂停与设置':'设置',wide:'settings-modal',pause:!!inMatch,footer:`<button class="setting-reset" id="settings-reset" type="button">恢复默认</button>${inMatch?'<button class="quit-link" id="quit-match" type="button">返回标题</button>':''}<button class="primary" id="settings-done" type="button">${inMatch?'继续对战':'完成'}</button>`});
   const saveEntry=document.createElement('button');

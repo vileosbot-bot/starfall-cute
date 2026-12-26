@@ -66,9 +66,9 @@ test('death lines name the killer, class and level; first blood is flagged', () 
   w._damage(killer, p, 1e6, 'true', 'skill');
   assert.equal(p.alive, false);
   const lines = deathLines(w);
-  assert.equal(lines.banner, '敌方美乐蒂 击杀了你'); assert.equal(lines.killer, `击杀者 敌方 美乐蒂 法师 Lv.${killer.level}`); assert.ok(killer.level >= 3); assert.equal(lines.first, true); assert.equal(lines.killerHeroId, 'mage');
+  assert.equal(lines.banner, '敌方美乐蒂 拍倒了你'); assert.equal(lines.killer, `击杀者 敌方 美乐蒂 法师 Lv.${killer.level}`); assert.ok(killer.level >= 3); assert.equal(lines.first, true); assert.equal(lines.killerHeroId, 'mage');
   const event = w.events.findLast(e => e.type === 'kill'), banner = killBanner(w, event);
-  assert.deepEqual([banner.text, banner.tone, banner.first], ['敌方美乐蒂 击杀了你', 'enemy', true]);
+  assert.deepEqual([banner.text, banner.tone, banner.first], ['敌方美乐蒂 拍倒了你', 'enemy', true]);
   assert.equal(objectiveText(w), '等待复活，先看看装备');
 });
 

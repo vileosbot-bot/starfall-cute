@@ -115,7 +115,7 @@ test('waiting camps need a finite positive total for progress and ordinary label
   const camp = { variant: 'star_colossus', alive: false, respawnIn: 95 };
   const m = campMarker(camp, 344);
   assert.deepEqual(m.rings, []);
-  assert.equal(m.timerText, '1:35');
+  assert.equal(m.timerText, '星1:35');
   assert.equal(m.respawnProgress, null);
   for (const respawnTotal of [0, -1, Infinity, NaN]) {
     assert.equal(campMarker({ ...camp, respawnTotal }, 344).respawnProgress, null);
@@ -125,8 +125,11 @@ test('waiting camps need a finite positive total for progress and ordinary label
   }
   const normal = { ...camp, variant: 'mossback' };
   assert.equal(campMarker({ ...normal, respawnIn: 10.01 }, 344).timerText, null);
-  assert.equal(campMarker({ ...normal, respawnIn: 10 }, 344).timerText, '10');
-  assert.equal(campMarker({ ...normal, respawnIn: .01 }, 344).timerText, '1');
+  assert.equal(campMarker({ ...normal, respawnIn: 10 }, 344).timerText, '野10');
+  assert.equal(campMarker({ ...normal, respawnIn: .01 }, 344).timerText, '野1');
+  for (const [variant, expected] of [['abyss_drake', '龙10'], ['star_colossus', '星10'], ['frost_golem', '蓝10'], ['ember_golem', '红10'], ['glimwing', '野10'], ['unknown', '野10']]) {
+    assert.equal(campMarker({ ...normal, variant, respawnIn: 10 }, 344).timerText, expected);
+  }
   assert.equal(campMarker({ ...normal, respawnIn: 0 }, 344).timerText, null);
   assert.equal(campMarker({ ...camp, respawnIn: 0 }, 344).timerText, null);
 });

@@ -14,7 +14,7 @@ function section(start, end) {
   assert.ok(a >= 0 && b > a);
   return app.slice(a, b);
 }
-const rowBuilder = section('function feedFace(', 'function showKillBanner(');
+const rowBuilder = section('function killDisplayText(', 'const ANNOUNCE_BANNERS=') + section('function feedFace(', 'function showKillBanner(');
 const handling = section("if(['kill','tower','monster'].includes(e.type)){", "    if(e.type==='kill'){playKillSound");
 function scene() {
   let now = 0, scheduled = [];
@@ -158,12 +158,12 @@ test('GAP-550: assisted hero row keeps one assist group before killer, a single 
 test('GAP-550: tower and epic objective text and icons do not become anonymous portraits', () => {
   const { add } = scene();
   const tower = add({ type: 'tower', text: '我方摧毁敌方防御塔', lane: 'mid', tier: 1 });
-  const epic = add({ type: 'monster', text: '我方击败河道巨龙', variant: 'abyss_drake' });
+  const epic = add({ type: 'monster', text: '我方击败河道泡泡龙', variant: 'abyss_drake' });
   for (const row of [tower, epic]) {
     assert.equal(row.classList.contains('has-faces'), false);
     assert.equal(row.attributes['aria-label'], undefined);
     assert.match(row.innerHTML, /feed-text.*feed-ico.*feed-text feed-obj-name/);
   }
   assert.match(tower.innerHTML, /data-ico="tower".*feed-tower is-dead/);
-  assert.match(epic.innerHTML, /河道巨龙/);
+  assert.match(epic.innerHTML, /河道泡泡龙/);
 });

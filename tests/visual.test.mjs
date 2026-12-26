@@ -214,7 +214,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     const dead = await page.evaluate(() => ({ shown: !document.querySelector('#respawn').hidden, text: document.querySelector('#respawn').textContent, banner: document.querySelector('#kill-banner').textContent, bannerShown: !document.querySelector('#kill-banner').hidden, faces: document.querySelectorAll('#kill-banner img').length,
       filter: getComputedStyle(document.querySelector('#battlefield')).filter, cluster: document.querySelector('#skill-controls').classList.contains('dead'), bg: getComputedStyle(document.querySelector('#kill-banner')).backgroundImage }));
     assert.equal(dead.shown, true); assert.match(dead.text, /你已阵亡\d+秒后复活击杀者 敌方 美乐蒂 法师 Lv\.\d+阵亡期间金币照涨，(?:自动出装照买|可以打开商店买装备)。/);
-    assert.equal(dead.bannerShown, true); assert.match(dead.banner, /敌方美乐蒂 击杀了你/); assert.equal(dead.faces, 2, 'both portraits in the banner'); assert.match(dead.bg, /rgba?\(216, 53, 44/, 'red banner');
+    assert.equal(dead.bannerShown, true); assert.match(dead.banner, /敌方美乐蒂 拍倒了你/); assert.equal(dead.faces, 2, 'both portraits in the banner'); assert.match(dead.bg, /rgba?\(216, 53, 44/, 'red banner');
     assert.match(dead.filter, /grayscale/); assert.equal(dead.cluster, true, 'skill buttons greyed out');
     // The baseline shows the sticky death banner after the wall-clock announcements expire.
     await page.locator('#announce-banner-wrap').waitFor({ state: 'hidden' });
@@ -386,7 +386,7 @@ test('kill banner and killfeed layout: no overlap with each other, top-right bar
         const kbFirst = document.querySelector('#kb-first'), kbText = document.querySelector('#kb-text');
         const savedFirst = kbFirst.hidden, savedText = kbText.textContent;
         kbFirst.hidden = false;
-        kbText.textContent = '我方美乐蒂 击杀了 敌方小元宝';
+        kbText.textContent = '我方美乐蒂 拍倒了 敌方小元宝';
         const bannerLongest = rect(bannerEl);
         kbFirst.hidden = savedFirst;
         kbText.textContent = savedText;
@@ -498,7 +498,7 @@ test('killfeed portraits, assists, sword icon, tower plain row and announce wiri
       });
       const tag = `${view.width}x${view.height}`;
       assert.equal(res.rowCount, 2, `kill and tower rows both rendered at ${tag}`);
-      assert.equal(res.killText, '首杀 · 库洛米 击败 小黄鸭', `kill text preserved verbatim at ${tag}`);
+      assert.equal(res.killText, '首杀 · 库洛米 拍倒了 小黄鸭', `legacy kill verb translated at ${tag}`);
       assert.equal(res.killHasFaces, true, `kill row flagged with faces at ${tag}`);
       assert.equal(res.killIsMe, true, `player kill row flagged is-me at ${tag}`);
       assert.equal(res.killerAlt, '库洛米', `killer portrait renders 库洛米 at ${tag}`);
@@ -616,11 +616,11 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
       cases.minions_spawn = await fireOne('小兵出发', 'neutral', { key: 'minions_spawn' });
       cases.super_minions_ally = await fireOne('我方超级兵出击', 'blue', { key: 'super_minions', lane: 'mid' });
       cases.super_minions_foe = await fireOne('敌方超级兵出击', 'red', { key: 'super_minions', lane: 'top' });
-      cases.epic_spawn_drake = await fireOne('河道巨龙已刷新', 'neutral', { key: 'epic_spawn', monsterName: '河道巨龙', variant: 'abyss_drake' });
-      cases.epic_spawn_colossus = await fireOne('星陨巨灵已刷新', 'neutral', { key: 'epic_spawn', monsterName: '星陨巨灵', variant: 'star_colossus' });
+      cases.epic_spawn_drake = await fireOne('河道泡泡龙已刷新', 'neutral', { key: 'epic_spawn', monsterName: '河道泡泡龙', variant: 'abyss_drake' });
+      cases.epic_spawn_colossus = await fireOne('星星团子王已刷新', 'neutral', { key: 'epic_spawn', monsterName: '星星团子王', variant: 'star_colossus' });
       cases.epic_spawn_fallback = await fireOne('', 'neutral', { key: 'epic_spawn' });
-      cases.epic_slain_ally = await fireOne('我方击败河道巨龙', 'blue', { key: 'epic_slain', monsterName: '河道巨龙', variant: 'abyss_drake', killerId: p.id });
-      cases.epic_slain_foe = await fireOne('敌方夺得星陨巨灵', 'red', { key: 'epic_slain', monsterName: '星陨巨灵', variant: 'star_colossus' });
+      cases.epic_slain_ally = await fireOne('我方击败河道泡泡龙', 'blue', { key: 'epic_slain', monsterName: '河道泡泡龙', variant: 'abyss_drake', killerId: p.id });
+      cases.epic_slain_foe = await fireOne('敌方夺得星星团子王', 'red', { key: 'epic_slain', monsterName: '星星团子王', variant: 'star_colossus' });
       cases.epic_slain_fallback = await fireOne('', 'blue', { key: 'epic_slain' });
       cases.victory = await fireOne('敌方水晶已摧毁', 'blue', { key: 'victory' });
       cases.defeat = await fireOne('我方水晶被摧毁', 'red', { key: 'defeat' });
@@ -794,15 +794,15 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
       assert.deepEqual(c.sounds.filter(x => x.name.startsWith('ann_')), [{ name: sound, team: soundTeam }], `${sound}: audio call`);
     };
 
-    expectCase(func.cases.first_blood, { title: '首杀', tone: 'ally', duration: 3000, sound: 'ann_first_blood', subMatch: /击杀了/ });
+    expectCase(func.cases.first_blood, { title: '首杀', tone: 'ally', duration: 3000, sound: 'ann_first_blood', subMatch: /拍倒了/ });
     expectCase(func.cases.double_kill, { title: '双杀', tone: 'ally', duration: 2400, sound: 'ann_double_kill', subMatch: /小元宝/ });
     expectCase(func.cases.triple_kill, { title: '三杀', tone: 'ally', duration: 2400, sound: 'ann_triple_kill', subMatch: /小元宝/ });
     expectCase(func.cases.quadra_kill, { title: '四杀', tone: 'ally', duration: 3000, sound: 'ann_quadra_kill', subMatch: /小元宝/ });
     expectCase(func.cases.penta_kill, { title: '五杀·星陨降临', tone: 'ally', duration: 3000, sound: 'ann_penta_kill', subMatch: /小元宝/ });
-    expectCase(func.cases.killing_spree, { title: '星芒乍现', tone: 'ally', duration: 2000, sound: 'ann_killing_spree', subMatch: /小元宝已连续击杀 3 人/ });
-    expectCase(func.cases.unstoppable_foe, { title: '星火燎原', tone: 'foe', duration: 2400, sound: 'ann_unstoppable', soundTeam: 'red', subMatch: /美乐蒂已连续击杀 5 人/ });
-    expectCase(func.cases.legendary, { title: '星陨传说', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /已连续击杀 7 人/ });
-    expectCase(func.cases.legendary8, { title: '星陨传说·8连杀', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /已连续击杀 8 人/ });
+    expectCase(func.cases.killing_spree, { title: '星芒乍现', tone: 'ally', duration: 2000, sound: 'ann_killing_spree', subMatch: /小元宝连续拍倒了 3 人/ });
+    expectCase(func.cases.unstoppable_foe, { title: '星火燎原', tone: 'foe', duration: 2400, sound: 'ann_unstoppable', soundTeam: 'red', subMatch: /美乐蒂连续拍倒了 5 人/ });
+    expectCase(func.cases.legendary, { title: '星陨传说', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /连续拍倒了 7 人/ });
+    expectCase(func.cases.legendary8, { title: '星陨传说·8连杀', tone: 'ally', duration: 3000, sound: 'ann_legendary', subMatch: /连续拍倒了 8 人/ });
     expectCase(func.cases.shutdown_foe, { title: '终结', tone: 'foe', duration: 2000, sound: 'ann_shutdown', soundTeam: 'red', subMatch: /终结了.*连杀/ });
     expectCase(func.cases.ace_ally, { title: '团灭', tone: 'ally', duration: 3000, sound: 'ann_ace', subMatch: /^敌方全回泉水啦，快推塔！$/ });
     expectCase(func.cases.ace_foe, { title: '团灭', tone: 'foe', duration: 3000, sound: 'ann_ace', soundTeam: 'red', subMatch: /^我方全员阵亡，复活后一起守！$/ });
@@ -813,12 +813,12 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
     expectCase(func.cases.minions_spawn, { key: 'minions_spawn', title: '小兵出发', tone: 'neutral', duration: 1600, sound: 'ann_minions_spawn', subMatch: /^小兵打头阵，跟上啦！$/ });
     expectCase(func.cases.super_minions_ally, { key: 'super_minions', title: '我方超级兵出击', tone: 'ally', duration: 1600, sound: 'ann_super_minions', subMatch: /^敌方高地塔已破，跟上大块头！$/ });
     expectCase(func.cases.super_minions_foe, { key: 'super_minions', title: '敌方超级兵出击', tone: 'foe', duration: 1600, sound: 'ann_super_minions', soundTeam: 'red', subMatch: /^我方高地塔被破，快回防！$/ });
-    expectCase(func.cases.epic_spawn_drake, { key: 'epic_spawn', title: '河道巨龙已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队每人 \+90 金币、\+160 经验.*喊上队友！/ });
-    expectCase(func.cases.epic_spawn_colossus, { key: 'epic_spawn', title: '星陨巨灵已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /80 秒内伤害 \+15%.*喊上队友！/ });
-    expectCase(func.cases.epic_spawn_fallback, { key: 'epic_spawn', title: '史诗野怪已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队都有奖励.*喊上队友！/ });
-    expectCase(func.cases.epic_slain_ally, { key: 'epic_slain', title: '我方击败河道巨龙', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /你拿下 ·全队 \+90 金币 \+160 经验/ });
-    expectCase(func.cases.epic_slain_foe, { key: 'epic_slain', title: '敌方夺得星陨巨灵', tone: 'foe', duration: 2400, sound: 'ann_epic_slain', soundTeam: 'red', subMatch: /敌方全队 80 秒内更强，先避一避/ });
-    expectCase(func.cases.epic_slain_fallback, { key: 'epic_slain', title: '我方击败史诗野怪', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /^全队获得奖励$/ });
+    expectCase(func.cases.epic_spawn_drake, { key: 'epic_spawn', title: '河道泡泡龙已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队每人 \+90 金币、\+160 经验.*喊上队友！/ });
+    expectCase(func.cases.epic_spawn_colossus, { key: 'epic_spawn', title: '星星团子王已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /80 秒内伤害 \+15%.*喊上队友！/ });
+    expectCase(func.cases.epic_spawn_fallback, { key: 'epic_spawn', title: '大团子已刷新', tone: 'neutral', duration: 1600, sound: 'ann_epic_spawn', subMatch: /全队都有奖励.*喊上队友！/ });
+    expectCase(func.cases.epic_slain_ally, { key: 'epic_slain', title: '我方击败河道泡泡龙', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /你拿下 ·全队 \+90 金币 \+160 经验/ });
+    expectCase(func.cases.epic_slain_foe, { key: 'epic_slain', title: '敌方夺得星星团子王', tone: 'foe', duration: 2400, sound: 'ann_epic_slain', soundTeam: 'red', subMatch: /敌方全队 80 秒内更强，先避一避/ });
+    expectCase(func.cases.epic_slain_fallback, { key: 'epic_slain', title: '我方击败大团子', tone: 'ally', duration: 2400, sound: 'ann_epic_slain', subMatch: /^全队获得奖励$/ });
     expectCase(func.cases.victory, { key: 'victory', title: '敌方水晶已摧毁', tone: 'ally', tier: 4, priority: 100, duration: 3000, sound: 'ann_victory', soundTeam: 'blue', subMatch: /^我方获胜，伸爪击掌！$/ });
     assert.equal(func.cases.victory.banner.raysCount, 1, 'victory tier4 renders rays');
     assert.equal(func.cases.victory.banner.sparksCount, 4, 'victory tier4 renders 4 sparks');
@@ -976,8 +976,8 @@ test('announce banner: 18 mapped keys title/sub/tone, start/tower dedup, unmappe
         const minionsSpawnRect = await measureKey('小兵出发', 'neutral', { key: 'minions_spawn' });
         const superMinionsRect = await measureKey('我方超级兵出击', 'blue', { key: 'super_minions', lane: 'mid' });
         const matchStartRect = await measureKey('对战开始', 'neutral', { key: 'match_start' });
-        const epicSpawnRect = await measureKey('星陨巨灵已刷新', 'neutral', { key: 'epic_spawn', monsterName: '星陨巨灵', variant: 'star_colossus' });
-        const epicSlainRect = await measureKey('我方击败星陨巨灵', 'blue', { key: 'epic_slain', monsterName: '星陨巨灵', variant: 'star_colossus', killerId: p.id });
+        const epicSpawnRect = await measureKey('星星团子王已刷新', 'neutral', { key: 'epic_spawn', monsterName: '星星团子王', variant: 'star_colossus' });
+        const epicSlainRect = await measureKey('我方击败星星团子王', 'blue', { key: 'epic_slain', monsterName: '星星团子王', variant: 'star_colossus', killerId: p.id });
         const pentaRect = await measureKey('小元宝 · 五杀·星陨降临', 'blue', { key: 'penta_kill', killerId: p.id, victimId: enemies[0].id });
         const aceRect = await measureKey('团灭', 'blue', { key: 'ace' });
         const terminalRect = terminalKey === 'victory'

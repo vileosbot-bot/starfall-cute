@@ -166,8 +166,8 @@ test('GAP-455 shield uses max(maxHp,hp+shield) and adjacent full-height segment'
 });
 
 test('GAP-458 epic by variant regardless of radius; ordinary injured width and full-health hide', () => {
-  const dragon = unit(1, 'monster', 100, 300, { variant: 'abyss_drake', radius: .5, team: 'neutral', name: '河道巨龙' });
-  const giant = unit(2, 'monster', 250, 300, { variant: 'star_colossus', radius: .5, team: 'neutral', name: '星陨巨灵' });
+  const dragon = unit(1, 'monster', 100, 300, { variant: 'abyss_drake', radius: .5, team: 'neutral', name: '河道泡泡龙' });
+  const giant = unit(2, 'monster', 250, 300, { variant: 'star_colossus', radius: .5, team: 'neutral', name: '星星团子王' });
   const full = unit(3, 'monster', 400, 300, { variant: 'ordinary', radius: 3, team: 'neutral' });
   const hurt = unit(4, 'monster', 550, 300, { radius: .8, hp: 500, team: 'neutral' });
   const h = harness([dragon, giant, full, hurt]); h.draw(0);

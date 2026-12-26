@@ -197,7 +197,7 @@ function bannerHarness(){
   let html='',banner=null;
   const timer=clock(),wrap={hidden:true,get innerHTML(){return html;},
     set innerHTML(value){html=value;banner=value?{id:'announce-banner',classList:classes(),style:{}}:null;},
-    querySelector:()=>banner},hud={classList:classes()},kill={hidden:true,dataset:{}},kbText={textContent:'敌方美乐蒂 击杀了你'};
+    querySelector:()=>banner},hud={classList:classes()},kill={hidden:true,dataset:{}},kbText={textContent:'敌方美乐蒂 拍倒了你'};
   const player={id:1},world={player,events:[],getEntity:id=>({id,name:id===2?'美乐蒂':'小元宝'})},audioInputs=[];
   const state={...timer,world,screen:'battle',battle:{dataset:{}},announceBannerTimer:null,announceBannerOutTimer:null,activeAnnounce:null,fallbackKillPending:null,
     bannerTierTiming,markBannerOut,mergeKillBannerDeath,

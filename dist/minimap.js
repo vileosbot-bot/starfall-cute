@@ -89,6 +89,8 @@ export const CAMP_MARKERS = Object.freeze({
   star_colossus: { shape: 'diamond', color: '#ffd76a' },
 });
 
+const campTimerLabels = new Map([['abyss_drake', '龙'], ['star_colossus', '星'], ['frost_golem', '蓝'], ['ember_golem', '红']]);
+
 export function markerScale(size) { return size / 172; }
 
 export function minionMarker(team, size) {
@@ -119,7 +121,7 @@ export function campMarker(camp, size, now) {
   const respawnProgress = waiting && Number.isFinite(total) && total > 0
     ? Math.max(0, Math.min(1, 1 - camp.respawnIn / total)) : null;
   const showTimer = waiting && camp.respawnIn > 0 && (epic || camp.respawnIn <= CAMP_COUNTDOWN_WINDOW);
-  const timerText = showTimer ? campTimerText(camp.respawnIn) : null;
+  const timerText = showTimer ? (campTimerLabels.get(variant) || '野') + campTimerText(camp.respawnIn) : null;
   return { variant, shape, color, epic, alive, r, rings, respawnProgress, timerText };
 }
 
