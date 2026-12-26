@@ -2230,3 +2230,907 @@ body[data-coop-side=red] #app #overlay #modal.scoreboard-modal .score-table[data
 }
 #app #hud #opening-tips.sf-hud__tips strong,
 #app #hud #opening-tips.sf-hud__tips li span{color:#ffe09e}
+
+/* r117-cute4: Runtime portraits.js leak closure, title dual-mode, 7-modal shell & full battle HUD Pastel Starlight harmonization */
+
+/* ---------- 6. Title screen (#home) dual-mode button, start shimmer & iOS hint ---------- */
+#app #home .start-options .start-button{
+  box-shadow:inset 0 1px #fff9e6,0 6px 24px rgba(255,143,184,.42),0 0 0 1px rgba(255,232,184,.46);
+}
+#app #home .start-options .start-button:after{
+  background:linear-gradient(115deg,transparent 38%,rgba(255,252,238,.52) 49%,rgba(255,212,232,.24) 55%,transparent 65%);
+}
+#app #home .start-options .secondary,
+#app #home .start-options #dual-mode{
+  color:#ffe8f3;
+  background:linear-gradient(165deg,rgba(62,47,107,.92),rgba(31,23,61,.94) 72%);
+  border-color:#f7b7d2aa;
+  box-shadow:0 4px 14px rgba(18,8,38,.38),inset 0 1px rgba(255,226,240,.20);
+}
+#app #home .start-options #dual-mode:hover,
+#app #home .start-options #dual-mode:focus-visible{
+  border-color:#ffd4e8;
+  box-shadow:0 6px 18px rgba(18,8,38,.44),0 0 14px rgba(255,184,217,.28),inset 0 1px rgba(255,236,246,.28);
+  filter:brightness(1.08);
+}
+#app #home #ios-hint{color:#dfd2f5}
+
+/* ---------- 7. Runtime portraits.js <style> leak closure (roster frames, 5D radar fill/stroke & global avatar rings) ---------- */
+#app #selection #roster .card-portrait{
+  background:radial-gradient(ellipse at 50% 34%,color-mix(in srgb,var(--hero,#ffb8d9) 28%,#2a1e52),#150e30 78%);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--hero,#ffb8d9) 56%,#f4c2dc);
+}
+#app #selection #roster .hero-card[aria-selected="true"] .card-portrait{
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--hero,#ffb8d9) 54%,#ffe8b8),0 0 10px color-mix(in srgb,var(--hero,#ff9ec7) 48%,transparent);
+}
+#app #selection #roster .card-portrait::after{
+  box-shadow:inset 0 0 0 2px rgba(26,16,52,.52),inset 0 -12px 16px rgba(18,8,38,.50);
+  background:
+    linear-gradient(90deg,#ffd8ec,transparent 72%) left top/34% 1px no-repeat,
+    linear-gradient(270deg,#ffe4a8,transparent 72%) right bottom/34% 1px no-repeat;
+}
+#app #selection #hero-detail .radar polygon:nth-of-type(-n+3){
+  stroke:rgba(198,174,242,.42);
+}
+#app #selection #hero-detail .radar polygon:nth-of-type(3){
+  fill:rgba(42,28,78,.68);
+  stroke:rgba(255,192,222,.46);
+}
+#app #selection #hero-detail .radar polygon:nth-of-type(4){
+  fill:color-mix(in srgb,var(--hero,#ffb8d9) 34%,transparent);
+  fill-opacity:1;
+  stroke:color-mix(in srgb,var(--hero,#ffe09e) 76%,#fff4d4);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--hero,#ff9ec7) 52%,transparent));
+}
+#app #selection #hero-detail .radar-comparison > svg.radar polygon:nth-of-type(4){
+  fill:rgba(137,212,255,.30);
+  stroke:#9ee8ff;
+  filter:drop-shadow(0 0 3px rgba(137,212,255,.45));
+}
+#app #selection #hero-detail .radar text{
+  fill:#e8def8;
+  stroke:#1b1138;
+}
+#app #selection #hero-detail .radar text:last-of-type{
+  fill:#ffe3a8;
+}
+#app #selection #hero-detail .radar [data-radar-scores]{
+  fill:#ffe3a8;
+}
+#app #selection #hero-detail .radar:has(> [data-radar-foe]) [data-radar-scores]{
+  fill:#9ee8ff;
+}
+#app #selection #hero-detail .radar [data-radar-foe-score]{
+  fill:#ffa8be;
+}
+
+/* Unified pastel portrait frame tokens across modals & battle HUD (beats portraits.js dark-navy #0b1221 backing) */
+#app #overlay #modal :is(.team-heading.blue + .score-table,.result-table .blue) .score-avatar,
+#app #hud #player-portrait,
+#app #hud .team-strip .ts-mate,
+#app #hud .killfeed .feed-face:is(.ally,.me),
+#app #hud #kill-banner.ally #kb-killer,
+#app #hud #kill-banner.enemy #kb-victim{
+  --portrait-team:#89d4ff;
+  --portrait-depth:#283b72;
+  --portrait-edge:solid;
+}
+#app #overlay #modal :is(.team-heading.red + .score-table,.result-table .red) .score-avatar,
+#app #hud .killfeed .feed-face.enemy,
+#app #hud #kill-banner.enemy #kb-killer,
+#app #hud #kill-banner.ally #kb-victim{
+  --portrait-team:#ffa2b8;
+  --portrait-depth:#642954;
+  --portrait-edge:dashed;
+}
+#app #overlay #modal :is(.team-heading + .score-table,.result-table) .score-avatar,
+#app #hud #player-portrait,
+#app #hud .team-strip .ts-mate,
+#app #hud .killfeed .feed-face:is(.ally,.me,.enemy),
+#app #hud #kill-banner .kb-face{
+  background:radial-gradient(ellipse at 50% 35%,var(--portrait-depth,#4a3478),#181034 84%);
+  outline:1px var(--portrait-edge,solid) var(--portrait-team,#ffd0e5);
+  outline-offset:-1px;
+  box-shadow:0 0 0 1px rgba(24,14,48,.88),0 2px 6px rgba(18,8,38,.56);
+}
+#app #hud .killfeed .feed-face.me{
+  box-shadow:0 0 0 1.5px #b9f68a,0 2px 6px rgba(18,8,38,.56);
+}
+body[data-coop-side=red] #app #overlay #modal :is(.team-heading.blue + .score-table,.result-table .blue) .score-avatar{
+  --portrait-team:#ffa2b8;
+  --portrait-depth:#642954;
+  --portrait-edge:dashed;
+}
+body[data-coop-side=red] #app #overlay #modal :is(.team-heading.red + .score-table,.result-table .red) .score-avatar{
+  --portrait-team:#89d4ff;
+  --portrait-depth:#283b72;
+  --portrait-edge:solid;
+}
+
+/* ---------- 8. Unified 7-modal glass shell (Help, Journal) & interactive accents ---------- */
+#app #overlay #modal{
+  background:var(--r117-glass);
+  -webkit-backdrop-filter:var(--r117-blur);
+  backdrop-filter:var(--r117-blur);
+  border:1.5px solid var(--r117-gold-line);
+  border-radius:20px;
+  box-shadow:var(--r117-shadow),var(--r117-inner-hl);
+}
+#app #overlay #modal .help-tabs button{
+  border-color:rgba(255,192,222,.40);
+  background:rgba(38,26,74,.72);
+  color:#dfd2f5;
+  border-radius:12px;
+}
+#app #overlay #modal .help-tabs button:hover:not(.active){
+  border-color:rgba(255,204,230,.72);
+  background:rgba(56,38,104,.82);
+  color:#fff6fc;
+  filter:none;
+}
+#app #overlay #modal .help-tabs button.active{
+  border-color:#ffd4e8;
+  background:linear-gradient(135deg,rgba(116,62,132,.86),rgba(58,36,102,.88));
+  color:#ffe9be;
+  box-shadow:0 0 14px rgba(255,184,217,.26),inset 0 1px rgba(255,240,248,.24);
+}
+#app #overlay #modal .objective-step>span{
+  font-family:var(--cute-round-font);
+  font-weight:800;
+  color:#ffe3a8;
+  text-shadow:0 0 10px rgba(255,158,199,.38);
+}
+#app #overlay #modal .history-row{
+  border-radius:10px;
+  padding-inline:8px;
+  transition:background-color .15s ease;
+}
+#app #overlay #modal .history-row:hover{
+  background:rgba(255,184,217,.08);
+}
+#app #overlay #modal.shop-modal .shop-categories button:hover:not(.active){
+  border-color:rgba(255,204,230,.66);
+  background:rgba(52,36,96,.82);
+  color:#fff4fc;
+  filter:none;
+}
+#app #overlay #modal.shop-modal .shop-inventory button:hover:not(:disabled){
+  border-color:#ffd4e8;
+  background:#2d2056;
+  box-shadow:0 0 10px rgba(255,184,217,.28);
+  filter:none;
+}
+#app #overlay #modal.scoreboard-modal #scoreboard-pin[aria-pressed="true"]{
+  border-color:#ffe4b5;
+  background:linear-gradient(135deg,rgba(122,64,136,.88),rgba(66,38,108,.90));
+  color:#fff2cc;
+  box-shadow:0 0 14px rgba(255,184,217,.36),inset 0 1px rgba(255,244,250,.28);
+}
+
+/* ---------- 9. In-battle HUD (#battle #hud) Pastel Starlight harmonization (respects r129 translucency & visual.test.mjs guards) ---------- */
+/* Minimap (keep exact rgba(226,182,78,.72) border for visual.test.mjs) & mini tools */
+#app #battle #hud #minimap.minimap{
+  background:rgba(22,15,46,.48);
+  box-shadow:0 0 0 1px rgba(18,8,38,.45),0 6px 18px rgba(18,8,38,.42),inset 0 0 0 1px rgba(255,232,246,.16);
+}
+#app #battle #hud #shop-bag.shopbar{
+  border-color:rgba(255,236,192,.84);
+  background:linear-gradient(rgba(255,236,188,.62),rgba(255,190,152,.60) 54%,rgba(232,130,174,.64));
+  color:#471d35;
+  box-shadow:0 3px 12px rgba(18,8,38,.36),inset 0 1px rgba(255,250,236,.72);
+}
+#app #battle #hud #shop-bag.shopbar kbd{
+  background:rgba(28,18,56,.62);
+  border-color:rgba(255,198,226,.74);
+  color:#ffe8b8;
+}
+#app #battle #hud #shop-bag.shopbar.is-ready::before{
+  border-color:#ffe39b;
+  box-shadow:0 0 10px rgba(255,184,217,.85);
+}
+#app #battle #hud #shop-bag.shopbar.is-saving::before{
+  background:conic-gradient(#ffe09e calc(var(--p,0) * 1turn),rgba(36,24,68,.72) 0);
+}
+#app #battle #hud #shop-bag.shopbar.is-open{
+  border-color:#fff8dc;
+  box-shadow:0 0 16px rgba(255,184,217,.82),inset 0 0 10px rgba(255,244,218,.72);
+}
+#app #battle #hud #camera-zoom.camera-cycle{
+  border-color:rgba(255,204,230,.82);
+  background:rgba(38,26,74,.56);
+  color:#fff2cc;
+  text-shadow:0 1px 3px rgba(18,8,38,.90);
+  box-shadow:0 2px 8px rgba(18,8,38,.36),inset 0 0 0 3px rgba(255,198,226,.18);
+}
+#app #battle #hud #camera-zoom.camera-cycle::after{
+  background:rgba(28,18,56,.66);
+  border-color:rgba(255,198,226,.72);
+  color:#ffe8b8;
+}
+#app #battle #hud #fps.fps{
+  background:rgba(28,19,54,.44);
+  color:#fff7fc;
+}
+#app #battle #hud #fps.fps.is-mid{color:#ffd878}
+#app #battle #hud #fps.fps.is-low{color:#ff94ae}
+
+/* Transient auto-buy & quick-buy pills (beats hud.css r101 olive-navy) */
+#app #battle #hud #hud-autobuy.sf-hud__autobuy svg,
+#app #battle #hud #quick-buy.sf-hud__quick svg{
+  background:rgba(24,16,48,.52);
+  border-color:rgba(255,198,226,.48);
+}
+#app #battle #hud #hud-autobuy.sf-hud__autobuy:not(.is-warn){
+  border-color:rgba(255,198,226,.58);
+  background:linear-gradient(105deg,rgba(78,48,118,.58),rgba(28,18,56,.54) 72%);
+}
+#app #battle #hud #hud-autobuy.sf-hud__autobuy:not(.is-warn) span{color:#ffe4a8}
+#app #battle #hud #hud-autobuy.sf-hud__autobuy.is-warn,
+#app #battle #hud #quick-buy.sf-hud__quick:not([hidden]){
+  border-color:rgba(255,212,158,.78);
+  background:linear-gradient(105deg,rgba(116,58,108,.60),rgba(34,22,66,.56) 72%);
+  box-shadow:0 0 10px rgba(255,170,210,.36),0 3px 10px rgba(18,8,38,.34);
+}
+#app #battle #hud #hud-autobuy.sf-hud__autobuy.is-warn span,
+#app #battle #hud #quick-buy.sf-hud__quick:not([hidden]) span{
+  background:linear-gradient(90deg,rgba(255,224,158,.28),rgba(255,173,201,.28));
+  color:#fff0c8;
+  border-radius:4px;
+}
+
+/* Scorebar trapezoid (keeps clip-path & red-seat mirror), wave badge, objective & tutorial pill */
+#app #battle #hud #scorebar.scorebar::before{
+  background:linear-gradient(90deg,rgba(72,146,226,.58),rgba(52,86,154,.48) 44%,rgba(128,54,106,.48) 56%,rgba(218,92,136,.58));
+  box-shadow:inset 0 1px rgba(255,226,242,.58);
+}
+body[data-coop-side=red] #app #battle #hud #scorebar.scorebar::before{
+  background:linear-gradient(270deg,rgba(72,146,226,.58),rgba(52,86,154,.48) 44%,rgba(128,54,106,.48) 56%,rgba(218,92,136,.58));
+}
+#app #battle #hud #scorebar .sb-clock::before{
+  background:linear-gradient(rgba(40,28,76,.60),rgba(20,13,44,.60));
+  box-shadow:inset 0 1px rgba(255,226,242,.52);
+}
+#app #battle #hud #scorebar .sb-team.blue{color:#89d4ff}
+#app #battle #hud #scorebar .sb-team.red{color:#ffa2b8}
+body[data-coop-side=red] #app #battle #hud #scorebar .sb-team.blue{color:#ffa2b8}
+body[data-coop-side=red] #app #battle #hud #scorebar .sb-team.red{color:#89d4ff}
+#app #battle #hud #scorebar .sb-clock b{color:#fff7fc}
+#app #battle #hud #scorebar #wave-time.sb-wave{
+  color:#ffe6b4;
+  background:rgba(24,16,48,.48);
+  border-color:rgba(255,192,222,.46);
+  border-radius:0 0 10px 10px;
+}
+#app #battle #hud #scorebar #wave-time.sb-wave.is-soon{
+  color:#fff2cc;
+  border-color:rgba(255,198,142,.88);
+  background:rgba(122,52,96,.60);
+}
+#app #battle #hud #objective.objective{
+  background:rgba(30,20,60,.46);
+  border-color:rgba(255,192,222,.44);
+  color:#fff6fc;
+}
+#app #battle #hud #objective.objective span{
+  background:linear-gradient(rgba(255,234,184,.84),rgba(255,176,204,.82));
+  color:#471d35;
+}
+#app #battle #hud #guide-arrow .ga-arrow{
+  background:linear-gradient(#fff0c2,#ff9ec7);
+}
+#app #battle #hud #guide-arrow .ga-ring{
+  border-color:rgba(255,214,234,.88);
+}
+#app #battle #hud #guide-arrow .ga-label{
+  background:rgba(30,20,60,.54);
+  border-color:rgba(255,198,226,.58);
+  color:#ffe9be;
+}
+#app #battle #hud #tutorial.tutorial-pill{
+  background:rgba(32,22,64,.52);
+  border-color:rgba(255,192,222,.46);
+  color:#fff6fc;
+  box-shadow:0 4px 16px rgba(18,8,38,.36);
+}
+#app #battle #hud #tutorial.tutorial-pill>b,
+#app #battle #hud #tutorial.tutorial-pill #tutorial-count{color:#9ee8ff}
+#app #battle #hud #tutorial.tutorial-pill strong{color:#ffe3a8}
+#app #battle #hud #tutorial.tutorial-pill button{
+  border-color:rgba(255,192,222,.46);
+  background:rgba(48,32,88,.56);
+  color:#efe4ff;
+}
+#app #battle #hud #tutorial.tutorial-pill #tutorial-next{
+  background:linear-gradient(rgba(255,236,188,.86),rgba(255,176,204,.86));
+  border-color:#ffe8c8;
+  color:#471d35;
+}
+
+/* Top-right stats/actions, teammate strip & killfeed */
+#app #battle #hud .hud-top-right .kda{
+  background:rgba(30,20,60,.44);
+  border-color:rgba(255,192,222,.34);
+  color:#fff6fc;
+}
+#app #battle #hud .hud-top-right .kda svg{color:#ffe09e}
+#app #battle #hud #gold-chip.gold-chip{
+  background:rgba(36,24,68,.46);
+  border-color:rgba(255,198,226,.48);
+  color:#ffe3a8;
+}
+#app #battle #hud .hud-top-right .icon-button{
+  background:linear-gradient(145deg,rgba(56,38,104,.46),rgba(24,16,48,.52));
+  border-color:rgba(255,198,226,.44);
+  color:#ffe3a8;
+}
+#app #battle #hud .hud-top-right .icon-button small{
+  background:rgba(24,16,48,.60);
+  border-color:rgba(255,198,226,.54);
+  color:#ffe8c2;
+}
+#app #battle #hud .team-strip .ts-mate{
+  border-color:#89d4ff;
+}
+#app #battle #hud .team-strip .ts-mate i{
+  background:rgba(20,12,40,.54);
+}
+#app #battle #hud .team-strip .ts-mate i b{
+  background:#78f09c;
+}
+#app #battle #hud #killfeed .feed-row{
+  --tone:194,166,238;
+  background:
+    linear-gradient(90deg,rgba(var(--tone),0),rgba(var(--tone),.20) 26%,rgba(var(--tone),.09) 72%),
+    linear-gradient(90deg,rgba(24,15,48,.06),rgba(24,15,48,.48) 16%,rgba(24,15,48,.56));
+  color:#fff6fc;
+}
+#app #battle #hud #killfeed .feed-row.blue{--tone:137,212,255}
+#app #battle #hud #killfeed .feed-row.red{--tone:255,152,180}
+#app #battle #hud #killfeed .feed-row.is-me{
+  box-shadow:inset -3px 0 0 #b9f68a,inset 0 1px 0 rgba(185,246,138,.44),inset 0 -1px 0 rgba(185,246,138,.44);
+}
+#app #battle #hud #killfeed .feed-ico{color:#ffe9c2}
+
+/* Kill banner (keeps rgba(216, 53, 44, .54) 50% stop for visual.test.mjs) & Announce banner */
+#app #battle #hud #kill-banner.kill-banner{
+  background:linear-gradient(90deg,transparent,rgba(210,72,112,.44) 16%,rgba(216,53,44,.54) 50%,rgba(210,72,112,.44) 84%,transparent);
+  border-top-color:rgba(255,212,188,.66);
+  border-bottom-color:rgba(255,212,188,.66);
+  color:#fff2cc;
+}
+#app #battle #hud #kill-banner.kill-banner.ally{
+  background:linear-gradient(90deg,transparent,rgba(70,144,226,.46) 16%,rgba(92,168,242,.54) 50%,rgba(70,144,226,.46) 84%,transparent);
+  border-top-color:rgba(184,234,255,.72);
+  border-bottom-color:rgba(184,234,255,.72);
+}
+#app #battle #hud #kill-banner.kill-banner.is-assist{
+  background:linear-gradient(90deg,transparent,rgba(76,174,206,.48) 16%,rgba(104,202,226,.56) 50%,rgba(76,174,206,.48) 84%,transparent);
+  border-top-color:#b2f0ff;
+  border-bottom-color:#b2f0ff;
+  color:#eefcff;
+}
+#app #battle #hud #kill-banner.kill-banner em{
+  background:linear-gradient(135deg,#fff0c2,#ffb8d9);
+  color:#471d35;
+  border-radius:999px;
+}
+#app #battle #hud .announce-banner.is-ally{--tone:137,212,255}
+#app #battle #hud .announce-banner.is-foe{--tone:255,142,174}
+#app #battle #hud .announce-banner.is-neutral{--tone:158,232,255}
+#app #battle #hud .announce-banner:before{
+  background:
+    linear-gradient(90deg,rgba(255,214,234,0),rgba(255,214,234,.82) 26%,#fff9ec 50%,rgba(255,214,234,.82) 74%,rgba(255,214,234,0)) left top/100% 1.5px no-repeat,
+    linear-gradient(90deg,rgba(255,204,230,0),rgba(255,204,230,.48) 30%,rgba(255,204,230,.48) 70%,rgba(255,204,230,0)) left bottom/100% 1px no-repeat,
+    linear-gradient(90deg,rgba(var(--tone),0),rgba(var(--tone),.24) 20%,rgba(26,16,52,.56) 40%,rgba(26,16,52,.56) 60%,rgba(var(--tone),.24) 80%,rgba(var(--tone),0));
+}
+#app #battle #hud .announce-banner:after{
+  background:linear-gradient(135deg,#fff8de,#ffb8d9);
+  box-shadow:0 0 10px rgba(255,184,217,.88);
+}
+#app #battle #hud .announce-banner .ab-title{
+  font-family:var(--cute-round-font);
+  background-image:linear-gradient(180deg,#fffdf5 0%,#ffe6ae 42%,#ffadd2 72%,#fff4da 100%);
+  filter:drop-shadow(0 1px 0 rgba(94,38,76,.90)) drop-shadow(0 2px 7px rgba(18,8,38,.58));
+}
+#app #battle #hud .announce-banner.is-foe .ab-title{
+  background-image:linear-gradient(180deg,#fff6fa 0%,#ffc8dc 38%,#ff7a9e 68%,#ffe6f0 100%);
+  filter:drop-shadow(0 1px 0 rgba(92,18,52,.92)) drop-shadow(0 2px 7px rgba(18,8,38,.58));
+}
+#app #battle #hud .announce-banner.is-neutral .ab-title{
+  background-image:linear-gradient(180deg,#ffffff 0%,#d8f8ff 36%,#8ee2ff 68%,#f2fdff 100%);
+  filter:drop-shadow(0 1px 0 rgba(22,42,78,.90)) drop-shadow(0 2px 7px rgba(18,8,38,.58));
+}
+#app #battle #hud .announce-banner .ab-sub{color:#fff6fc}
+#app #battle #hud .announce-banner .ab-sub .is-dim{color:#d0c2e8}
+#app #battle #hud .announce-banner .ab-sub .is-blue{color:#9ee4ff}
+#app #battle #hud .announce-banner .ab-sub .is-red{color:#ffadc4}
+#app #battle #hud .announce-banner .ab-sub .is-me{color:#b9f68a}
+#app #battle #hud .announce-banner .ab-rays{
+  background:repeating-conic-gradient(from 0deg,rgba(255,204,230,.24) 0deg 4deg,rgba(255,204,230,0) 4deg 14deg);
+}
+#app #battle #hud .announce-banner.is-foe .ab-rays{
+  background:repeating-conic-gradient(from 0deg,rgba(255,148,180,.24) 0deg 4deg,rgba(255,148,180,0) 4deg 14deg);
+}
+#app #battle #hud #announcement.announcement{
+  background:rgba(30,20,60,.52);
+  border-color:rgba(255,192,222,.48);
+  color:#ffe8b8;
+}
+
+/* Bottom hero status card, inventory slots & buff icons */
+#app #battle #hud #hero-card.hero-card-hud{
+  background:linear-gradient(rgba(38,26,74,.44),rgba(20,13,44,.52));
+  border-color:rgba(255,192,222,.48);
+  border-radius:14px;
+  box-shadow:0 4px 16px rgba(18,8,38,.38);
+}
+#app #battle #hud #hero-card .hc-portrait{
+  border-color:rgba(255,204,230,.72);
+  border-radius:10px;
+}
+#app #battle #hud #hero-card .hc-portrait>b{
+  background:rgba(36,24,68,.66);
+  border-color:#ffe09e;
+  color:#fff2cc;
+}
+#app #battle #hud #hero-card .hc-stats{color:#d2c4ec}
+#app #battle #hud #hero-card .hc-stats strong{color:#ffe6b4}
+#app #battle #hud #hero-card .hc-bar{
+  background:rgba(20,12,40,.48);
+  border-color:rgba(255,198,226,.22);
+}
+#app #battle #hud #hero-card .hc-bar.hp #health-fill{
+  background:linear-gradient(#8cf29a,#46c468);
+}
+#app #battle #hud #hero-card .hc-bar.hp.is-mid #health-fill{
+  background:linear-gradient(#ffe07d,#f5a84b);
+}
+#app #battle #hud #hero-card .hc-bar.hp.is-low #health-fill{
+  background:linear-gradient(#ff9cb2,#e84d6b);
+}
+#app #battle #hud #hero-card .hc-bar.hp #health-trail{
+  background:linear-gradient(#ffecc2,#ffaad2);
+}
+#app #battle #hud #hero-card .hc-bar.mp i{
+  background:linear-gradient(#94dcff,#4e96eb);
+}
+#app #battle #hud #hero-card .hc-xp{background:rgba(20,12,40,.46)}
+#app #battle #hud #hero-card .hc-xp i{background:linear-gradient(90deg,#ffaad2,#ffe09e)}
+#app #battle #hud #hero-card #inventory button{
+  border-color:rgba(255,192,222,.32);
+  border-radius:6px;
+  background:linear-gradient(180deg,rgba(30,20,60,.44),rgba(18,12,40,.52));
+  box-shadow:inset 0 2px 4px rgba(18,8,38,.48),inset 0 0 0 1px rgba(255,204,230,.14);
+}
+#app #battle #hud #hero-card #inventory button.filled{
+  border-color:rgba(255,214,174,.74);
+  background:linear-gradient(135deg,rgba(98,66,144,.66),rgba(32,20,64,.72) 60%,rgba(146,84,126,.58));
+  box-shadow:inset 0 1px rgba(255,238,248,.34),0 1px 3px rgba(18,8,38,.46);
+}
+#app #battle #hud #buffs .buff{
+  border-radius:8px;
+  background:rgba(30,20,60,.52);
+  border-color:rgba(158,242,200,.72);
+  color:#e2fff0;
+}
+#app #battle #hud #buffs .buff.is-bad{
+  border-color:rgba(255,152,180,.78);
+  color:#ffe2ea;
+}
+#app #battle #hud #buffs .buff:before{
+  background:conic-gradient(rgba(255,214,234,.36) calc(var(--t,1)*1turn),transparent 0);
+}
+#app #battle #hud #buffs .buff-stacks{
+  background:rgba(32,20,62,.66);
+  border-color:#ffb8d9;
+  color:#ffe9be;
+}
+
+/* Virtual joystick */
+#app #battle #hud #joystick.vstick{
+  background:radial-gradient(circle,rgba(38,26,74,.26) 0 56%,rgba(20,12,42,.42) 100%);
+  border-color:rgba(255,198,226,.42);
+  box-shadow:inset 0 0 16px rgba(18,8,38,.36),0 3px 12px rgba(18,8,38,.26);
+}
+#app #battle #hud #joystick.vstick.active{
+  border-color:rgba(255,212,234,.82);
+  box-shadow:inset 0 0 20px rgba(18,8,38,.44),0 0 18px rgba(255,170,210,.36);
+}
+#app #battle #hud #joystick .jt{background:rgba(255,214,234,.56)}
+#app #battle #hud #joystick #joystick-knob.vstick-knob{
+  background:radial-gradient(circle at 34% 28%,rgba(255,248,252,.72) 0%,rgba(246,204,228,.64) 26%,rgba(112,82,158,.60) 64%,rgba(34,22,66,.64) 100%);
+  border-color:rgba(255,214,234,.78);
+  box-shadow:0 4px 12px rgba(18,8,38,.46),inset 0 1px 3px rgba(255,248,252,.65),inset 0 -6px 10px rgba(20,10,42,.56);
+}
+#app #battle #hud #joystick #joystick-knob.vstick-knob:after{
+  background:radial-gradient(circle,#fff6e8cc 0%,#ffb8d955 48%,transparent 75%);
+  border-color:rgba(255,226,242,.55);
+}
+
+/* Skill cluster (preserves #flash .sk-face exact border-color for visual.test.mjs & r129 translucency ceilings) */
+#app #battle #hud #skill-controls .sk[data-skill="0"]{--skill-ink:#9eeeff;--glow:#62c8f5}
+#app #battle #hud #skill-controls .sk[data-skill="1"]{--skill-ink:#a8ffd4;--glow:#5ad9a8}
+#app #battle #hud #skill-controls .sk[data-skill="2"]{--skill-ink:#ffe09e;--glow:#ff9ec7}
+#app #battle #hud #skill-controls .sk-skill:not(.locked,.is-mana,.on-cooldown,.is-ban) .sk-face{
+  background:radial-gradient(ellipse at 40% 26%,color-mix(in srgb,var(--glow) 46%,rgba(68,42,112,.54)),rgba(24,16,48,.58) 82%);
+  border-color:color-mix(in srgb,var(--skill-ink) 74%,#ffd4e8);
+  box-shadow:0 0 0 1.5px rgba(42,22,74,.58),0 3px 10px rgba(18,8,38,.38),inset 0 0 8px rgba(18,8,38,.26);
+}
+#app #battle #hud #skill-controls #flash .sk-face{
+  background:radial-gradient(circle at 38% 28%,rgba(110,78,136,.52),rgba(32,20,62,.56));
+  box-shadow:0 0 0 1.5px rgba(52,26,74,.54),0 3px 8px rgba(18,8,38,.36),inset 0 0 8px rgba(18,8,38,.26);
+}
+#app #battle #hud #skill-controls #heal .sk-face{
+  background:radial-gradient(circle at 38% 28%,rgba(104,224,158,.54),rgba(36,118,86,.58));
+  border-color:rgba(168,248,208,.82);
+}
+#app #battle #hud #skill-controls #recall .sk-face{
+  background:radial-gradient(circle at 38% 28%,rgba(124,200,255,.54),rgba(42,76,146,.58));
+  border-color:rgba(168,228,255,.82);
+}
+#app #battle #hud #skill-controls #attack-button .sk-face{
+  background:radial-gradient(circle at 42% 32%,rgba(222,138,162,.58),rgba(66,34,88,.60) 66%,rgba(255,204,168,.52) 70%,rgba(34,20,62,.58) 76%);
+  border-color:rgba(255,224,168,.86);
+  box-shadow:0 0 0 1.5px rgba(64,28,74,.56),0 4px 12px rgba(18,8,38,.40),inset 0 0 10px rgba(255,214,234,.22);
+}
+#app #battle #hud #skill-controls .sk small{
+  background:rgba(24,16,48,.52);
+  color:#fff4dc;
+}
+#app #battle #hud #skill-controls .sk kbd{
+  background:rgba(28,18,56,.58);
+  border-color:rgba(255,198,226,.58);
+  color:#ffe9be;
+}
+#app #battle #hud #skill-controls .sk.pressed .sk-face{
+  box-shadow:0 0 0 1.5px rgba(84,36,88,.72),0 0 16px rgba(255,204,230,.85);
+}
+#app #battle #hud #skill-controls .sk.on-cooldown .sk-face{
+  border-color:rgba(196,164,198,.64);
+}
+#app #battle #hud #skill-controls .sk.locked .sk-face{
+  border-color:rgba(156,144,186,.64);
+}
+#app #battle #hud #skill-controls .sk.on-cooldown .sk-face:before{
+  background:radial-gradient(circle,rgba(22,12,44,.34) 0 54%,transparent 76%),conic-gradient(rgba(22,13,44,.66) var(--cd-pct,100%),transparent 0);
+}
+#app #battle #hud #skill-controls .sk.is-mana .sk-face{
+  border-color:rgba(142,216,255,.92);
+  background:radial-gradient(circle at 38% 28%,rgba(68,128,208,.56),rgba(24,38,84,.64));
+}
+#app #battle #hud #skill-controls .sk.is-mana.pressed .mana-tip.is-warn{
+  background:rgba(32,20,64,.66);
+  border-color:rgba(158,232,255,.86);
+  color:#eaf9ff;
+}
+#app #battle #hud #skill-controls .sk.is-ban .sk-face::after{
+  background:#ff7b96;
+  box-shadow:0 0 0 1px #7a2044,0 0 6px #ff668c;
+}
+#app #battle #hud #skill-controls .sk.aiming .sk-face,
+#app #battle #hud #skill-controls .sk.channeling .sk-face{
+  box-shadow:0 0 0 2px #9ee8ff,0 0 18px rgba(158,232,255,.88);
+}
+#app #battle #hud #skill-controls .sf-hud__sk-pips>i{
+  background:rgba(76,58,116,.60);
+  box-shadow:0 0 0 1px rgba(22,12,44,.68);
+}
+#app #battle #hud #skill-controls .sf-hud__sk-pips>i.is-lit{
+  background:#ffe49e;
+  box-shadow:0 0 0 1px rgba(128,64,96,.82),0 0 4px rgba(255,184,217,.82);
+}
+#app #battle #hud #aim-cancel.aim-cancel{
+  border-color:rgba(255,152,180,.82);
+  background:radial-gradient(circle at 50% 42%,rgba(218,74,116,.44),rgba(116,28,68,.54));
+  color:#ffe6ee;
+}
+#app #battle #hud #aim-cancel.aim-cancel.is-hot{
+  border-color:#fff6fa;
+  background:radial-gradient(circle at 50% 42%,rgba(244,86,126,.86),rgba(164,34,76,.90));
+  box-shadow:0 0 0 3px rgba(255,142,174,.58),0 0 22px rgba(244,86,126,.82);
+}
+
+/* Low-HP vignette, recall channel & death overlay */
+#app #battle #lowhp.lowhp{
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(216,48,96,.42) 100%);
+}
+#app #battle #hud #channel.channel{
+  text-shadow:0 1px 3px rgba(18,8,38,.92),0 0 6px rgba(32,16,64,.82);
+}
+#app #battle #hud #channel .channel-label{color:#e8faff}
+#app #battle #hud #channel .channel-label small{color:#d2c4ec}
+#app #battle #hud #channel .channel-bar{
+  border-color:rgba(158,232,255,.76);
+  background:rgba(26,18,54,.48);
+}
+#app #battle #hud #channel b{
+  background:linear-gradient(90deg,#7cc8ff,#ffaad2 64%,#fff0d4);
+}
+#app #battle #hud #respawn.death{
+  background:rgba(34,22,58,.46);
+}
+#app #battle #hud #respawn h3{
+  font-family:var(--cute-round-font);
+  color:#fff4fa;
+  text-shadow:0 3px 0 rgba(36,16,56,.92),0 0 22px rgba(255,158,199,.45);
+}
+#app #battle #hud #respawn #death-ring.death-ring{
+  box-shadow:0 0 20px rgba(255,184,217,.62),inset 0 0 16px rgba(18,8,38,.66);
+  background:
+    radial-gradient(circle,rgba(24,15,48,.66) 58%,transparent 60%),
+    conic-gradient(rgba(255,224,158,.94) calc(var(--p)*360deg),rgba(198,174,242,.24) 0);
+}
+#app #battle #hud #respawn #death-ring b{color:#ffe8b8}
+#app #battle #hud #respawn .death-killer{
+  background:rgba(28,18,54,.56);
+  border-color:rgba(255,178,204,.46);
+  color:#ffd4e4;
+}
+#app #battle #hud #respawn .death-assists .feed-face{
+  box-shadow:0 0 0 1.5px #ffa2b8;
+}
+
+/* r117-cute5: final zero-leak pass — loading container VS fix, cooldown/toast/feedback micro-states, scoreboard/result hover & defeat polish, WebKit scrollbars */
+
+/* ---------- 10. Narrow/portrait loading VS horizontal divider fix & mobile duo shell ---------- */
+@container (aspect-ratio <= 1) or (width < 560px){
+  #app #match-loading .loading-vs::after{
+    background:linear-gradient(90deg,transparent,#ffd0e6 29%,transparent 30% 70%,#ffd0e6 71%,transparent);
+  }
+}
+#mobile-duo-shell{background:var(--void)}
+
+/* ---------- 11. Cooldown hint & semantic toast variants ---------- */
+#app #battle #cooldown-hint{
+  border-radius:999px;
+  border:1px solid rgba(255,192,222,.46);
+  background:rgba(34,22,64,.56);
+  color:#fff2dc;
+  text-shadow:0 1px 2px rgba(18,8,38,.92);
+  box-shadow:0 3px 12px rgba(18,8,38,.36);
+}
+#app #toast .toast-item.is-warn{
+  border-color:rgba(255,148,178,.72);
+  color:#ffe4ec;
+}
+#app #toast .toast-item.is-warn .toast-ico{
+  background:linear-gradient(135deg,#ff80a4,#d94874);
+  color:#fff8fa;
+}
+#app #toast .toast-item.is-info{
+  border-color:rgba(158,232,255,.60);
+  color:#eaf9ff;
+}
+#app #toast .toast-item.is-info .toast-ico{
+  background:linear-gradient(135deg,#82d4ff,#4496e8);
+  color:#fff;
+}
+#app #toast .toast-item.is-good{
+  border-color:rgba(158,242,200,.68);
+  color:#e4fff0;
+}
+#app #toast .toast-item.is-good .toast-ico{
+  background:linear-gradient(135deg,#7ef0b2,#38b476);
+  color:#113624;
+}
+
+/* ---------- 12. Residual battle HUD micro-feedback & shadow cleanup ---------- */
+#app #battle #hud #shop-bag.shopbar:focus-visible,
+#app #battle #hud #camera-zoom.camera-cycle:focus-visible{
+  outline:2px solid var(--cyan);
+}
+#app #battle #hud .is-guide-target{
+  outline:2px solid rgba(255,204,230,.88);
+  outline-offset:3px;
+}
+#app #battle #hud #skill-controls .sk-lock{
+  background-color:rgba(26,16,52,.58);
+}
+#app #battle #hud #skill-controls .sk.sk-skill.is-mana::after{
+  border-color:#eefcff;
+  box-shadow:0 0 0 1.5px rgba(36,24,72,.88),0 0 6px rgba(128,216,255,.78);
+}
+#app #battle #hud #skill-controls :is(.sk-skill .skill-art,.sk-attack .sk-face) svg,
+#app #selection .detail-skills button svg{
+  filter:drop-shadow(0 1px 2px rgba(28,14,52,.72));
+}
+#app #battle #hud #skill-controls .sk.is-cooldown-ready .sk-face{
+  animation:r117-cute-ready-flash .46s cubic-bezier(.2,1,.3,1);
+}
+#app #battle #hud #skill-controls .sk.is-cooldown-ready:not(.on-cooldown) .sk-face::before{
+  background:radial-gradient(circle,rgba(255,250,236,.82) 0%,rgba(255,184,217,.52) 54%,rgba(255,184,217,0) 76%);
+}
+#app #battle #hud #hero-card .hc-bar.hp #health-shield{
+  background:linear-gradient(#fff8ff,#9ee8ff);
+}
+#app #battle #hud #hero-card .hc-bar.hp:after{
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--hp-tick,25%) - 1px),rgba(24,12,48,.48) calc(var(--hp-tick,25%) - 1px),rgba(24,12,48,.48) var(--hp-tick,25%));
+}
+#app #battle #hud #hero-card .hc-bar.hp.is-hit-flash #health-trail{
+  background:linear-gradient(#fff8fc,#ffc6e0);
+}
+#app #battle #hud #hero-card.is-up{
+  animation:r117-cute-level-up .9s ease-out;
+}
+#app #battle #hud #hero-card #inventory button.is-new{
+  animation:r117-cute-inv-new 2.4s ease-out;
+}
+#app #battle #hud .announce-banner .ab-spark{
+  background:radial-gradient(circle,#fff 0,rgba(255,232,246,.92) 24%,rgba(255,170,210,0) 66%);
+}
+#app #battle.player-dead .portrait-respawn:not(:empty),
+#app #battle #hud #team-strip .ts-mate.down > em{
+  color:#fff8fc;
+  text-shadow:0 1px 3px rgba(24,10,48,.92),0 0 8px rgba(24,10,48,.86);
+}
+#app #battle #hud #killfeed .feed-assists::after{
+  color:#ffe6a8;
+  text-shadow:0 1px 2px rgba(24,10,48,.92);
+}
+#app #battle #hud #respawn p{
+  color:#f5ecff;
+  text-shadow:0 1px 3px rgba(24,10,48,.92);
+}
+#app #battle #hud #respawn small,
+#app #battle #hud #respawn .death-assists-label{
+  color:#dfd2f5;
+  text-shadow:0 1px 3px rgba(24,10,48,.92);
+}
+@keyframes r117-cute-ready-flash{
+  0%{transform:scale(1);filter:brightness(1.42);box-shadow:0 0 0 2px rgba(255,236,196,.94),0 0 18px rgba(255,170,210,.86)}
+  45%{transform:scale(1.07);filter:brightness(1.20);box-shadow:0 0 0 3px rgba(255,214,234,.58),0 0 14px rgba(255,184,217,.54)}
+  100%{transform:scale(1);filter:brightness(1);box-shadow:0 0 0 1.5px rgba(42,22,74,.58),0 3px 10px rgba(18,8,38,.38),inset 0 0 8px rgba(18,8,38,.26)}
+}
+@keyframes r117-cute-level-up{
+  0%{box-shadow:0 0 0 0 rgba(255,214,234,.88),0 4px 16px rgba(18,8,38,.38)}
+  100%{box-shadow:0 0 0 14px rgba(255,214,234,0),0 4px 16px rgba(18,8,38,.38)}
+}
+@keyframes r117-cute-inv-new{
+  0%{box-shadow:0 0 0 2px #ffe6a8,0 0 12px rgba(255,184,217,.92)}
+  70%{box-shadow:0 0 0 2px rgba(255,214,174,.58),0 0 8px rgba(255,184,217,.54)}
+  100%{box-shadow:inset 0 1px rgba(255,238,248,.34),0 1px 3px rgba(18,8,38,.46)}
+}
+@media(prefers-reduced-motion:reduce){
+  #app #battle #hud #skill-controls .sk.is-cooldown-ready .sk-face,
+  #app #battle #hud #hero-card.is-up,
+  #app #battle #hud #hero-card #inventory button.is-new{animation:none}
+}
+
+/* ---------- 13. Result & Scoreboard deep pastel polish (defeat banner, portraits.js MVP, hovers & red-seat mirror) ---------- */
+#app #overlay #modal.result-modal .result-hero::after{
+  background:linear-gradient(108deg,transparent 42%,rgba(255,232,244,.16) 50%,transparent 58%);
+}
+#app #overlay #modal.result-modal .result-hero.defeat::after{
+  background:linear-gradient(108deg,transparent 42%,rgba(255,188,212,.13) 50%,transparent 58%);
+}
+#app #overlay #modal.result-modal .result-hero.defeat .result-wing{
+  background:linear-gradient(90deg,transparent,rgba(255,162,194,.66));
+}
+#app #overlay #modal.result-modal .result-hero.defeat .result-wing.right{
+  background:linear-gradient(270deg,transparent,rgba(255,162,194,.66));
+}
+#app #overlay #modal.result-modal .result-hero.defeat .result-wing::after{
+  background:#ffb8d2;
+  box-shadow:0 0 8px rgba(242,130,170,.72);
+}
+#app #overlay #modal.result-modal .result-hero.defeat .result-symbol{
+  color:#ffd4e4;
+  background:radial-gradient(circle,rgba(232,118,162,.34),rgba(42,20,56,.62) 72%);
+  border-color:rgba(255,166,198,.62);
+  box-shadow:0 0 16px rgba(232,118,162,.42),inset 0 0 8px rgba(255,214,230,.22);
+}
+#app #overlay #modal.result-modal .result-team-economy b:first-child{color:#89d4ff}
+#app #overlay #modal.result-modal .result-team-economy b:last-child{color:#ffa2b8}
+#app #overlay #modal.result-modal .result-mvp .score-avatar{
+  border-color:#ffe3a8;
+  box-shadow:0 0 0 1px rgba(255,198,226,.72),0 0 10px rgba(255,184,217,.62);
+}
+#app #overlay #modal.result-modal .result-mvp-label{
+  padding:1px 6px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#fff3c9,#ffb3c8);
+  color:#471d35;
+  box-shadow:0 0 8px rgba(255,184,217,.45);
+}
+#app #overlay #modal.result-modal .result-table tbody tr.you:hover{
+  background:rgba(255,204,158,.26);
+}
+#app #overlay #modal.result-modal .result-table tbody tr.is-mvp:hover{
+  background:linear-gradient(90deg,rgba(255,212,158,.32),rgba(255,184,217,.18) 52%,rgba(46,30,84,.24));
+}
+#app #overlay #modal.result-modal .result-table tbody tr.is-svp{
+  box-shadow:inset 3px 0 0 #d6baff;
+}
+#app #overlay #modal.result-modal .result-table .result-meter.is-peak{
+  color:#fff6dc;
+}
+#app #overlay #modal :is(.score-table,.result-table) td:nth-child(3){
+  color:#fff7fc;
+  background:linear-gradient(90deg,transparent,rgba(255,198,226,.14),transparent);
+}
+#app #overlay #modal :is(.sb-gold-cell,.result-gold){
+  color:#ffe29e;
+}
+#app #overlay #modal.scoreboard-modal .score-table td:nth-child(2){
+  color:#ffe4ab;
+}
+#app #overlay #modal.scoreboard-modal .you .score-name{
+  color:#ffe29e;
+}
+#app #overlay #modal.scoreboard-modal .score-table[data-team="blue"] tbody tr:hover{
+  background:rgba(137,212,255,.20);
+  box-shadow:inset 3px 0 0 #9ee8ff,inset 0 1px 0 rgba(158,232,255,.24),inset 0 -1px 0 rgba(158,232,255,.24);
+}
+#app #overlay #modal.scoreboard-modal .score-table[data-team="red"] tbody tr:hover{
+  background:rgba(255,162,184,.20);
+  box-shadow:inset 3px 0 0 #ffb3c6,inset 0 1px 0 rgba(255,179,198,.24),inset 0 -1px 0 rgba(255,179,198,.24);
+}
+#app #overlay #modal.scoreboard-modal .score-table tbody tr.is-you:hover{
+  background:rgba(255,204,158,.24);
+  box-shadow:inset 3px 0 0 #ffe6a8,inset 0 1px 0 rgba(255,224,168,.30),inset 0 -1px 0 rgba(255,224,168,.30);
+}
+#app #overlay #modal.scoreboard-modal .score-table tbody tr:hover .score-slot:not(.is-empty){
+  border-color:rgba(255,214,234,.82);
+  background:rgba(52,36,96,.72);
+}
+body[data-coop-side=red] #app #overlay #modal.scoreboard-modal .score-table[data-team="blue"] tbody tr:hover{
+  background:rgba(255,162,184,.20);
+  box-shadow:inset 3px 0 0 #ffb3c6,inset 0 1px 0 rgba(255,179,198,.24),inset 0 -1px 0 rgba(255,179,198,.24);
+}
+body[data-coop-side=red] #app #overlay #modal.scoreboard-modal .score-table[data-team="red"] tbody tr:hover{
+  background:rgba(137,212,255,.20);
+  box-shadow:inset 3px 0 0 #9ee8ff,inset 0 1px 0 rgba(158,232,255,.24),inset 0 -1px 0 rgba(158,232,255,.24);
+}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-stats b:first-child,
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-team-economy b:first-child{color:#ffa2b8}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-stats b:last-child,
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-team-economy b:last-child{color:#89d4ff}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-team-economy{
+  background:linear-gradient(90deg,rgba(255,162,184,.16),transparent,rgba(137,212,255,.16));
+}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-table tbody.blue{--side:#ffa2b8;background:rgba(255,162,184,.12)}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-table tbody.red{--side:#89d4ff;background:rgba(137,212,255,.12)}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-table tbody.blue tr:hover{background:rgba(255,162,184,.20);box-shadow:inset 3px 0 0 #ffb3c6}
+body[data-coop-side=red] #app #overlay #modal.result-modal .result-table tbody.red tr:hover{background:rgba(137,212,255,.20);box-shadow:inset 3px 0 0 #9ee8ff}
+@media(orientation:portrait){
+  #app #overlay #modal.scoreboard-modal .sb-rolei{color:#ffe3a8}
+  #app #overlay #modal.scoreboard-modal .score-table tr{border-bottom-color:rgba(255,198,226,.22)}
+}
+
+/* ---------- 14. Modal interactive polish & refined WebKit pastel scrollbars ---------- */
+#app #overlay #modal.settings-modal #confirm-quit.danger{
+  border-color:#ffb0c8;
+  background:linear-gradient(155deg,#b83462,#7c1f44);
+  color:#fff6fa;
+  box-shadow:0 4px 14px rgba(184,52,98,.42),inset 0 1px rgba(255,224,236,.32);
+}
+#app #overlay #modal.save-modal .save-slot:hover{
+  border-color:rgba(255,204,230,.58);
+  background:rgba(52,36,96,.78);
+}
+#app #selection .hero-detail::-webkit-scrollbar,
+#app #overlay #modal::-webkit-scrollbar,
+#app #overlay #modal .modal-body::-webkit-scrollbar,
+#app #overlay #modal.shop-modal .shop-grid::-webkit-scrollbar{
+  width:6px;
+  height:6px;
+}
+#app #selection .hero-detail::-webkit-scrollbar-track,
+#app #overlay #modal::-webkit-scrollbar-track,
+#app #overlay #modal .modal-body::-webkit-scrollbar-track,
+#app #overlay #modal.shop-modal .shop-grid::-webkit-scrollbar-track{
+  background:transparent;
+}
+#app #selection .hero-detail::-webkit-scrollbar-thumb,
+#app #overlay #modal::-webkit-scrollbar-thumb,
+#app #overlay #modal .modal-body::-webkit-scrollbar-thumb,
+#app #overlay #modal.shop-modal .shop-grid::-webkit-scrollbar-thumb{
+  background:rgba(158,130,200,.62);
+  border-radius:999px;
+}
+#app #selection .hero-detail::-webkit-scrollbar-thumb:hover,
+#app #overlay #modal::-webkit-scrollbar-thumb:hover,
+#app #overlay #modal .modal-body::-webkit-scrollbar-thumb:hover,
+#app #overlay #modal.shop-modal .shop-grid::-webkit-scrollbar-thumb:hover{
+  background:rgba(255,184,217,.85);
+}
