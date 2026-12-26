@@ -699,20 +699,20 @@ function plush(geo, color, mat = MAT.fur, line = 1, team = 0) {
 function plushBody(s, coat, suit, trim, feet = coat) {
   const g = newHeroGroups(), w = s.shoulderX, r = .10 * s.limbBulk;
   plush(g.hips, suit, MAT.cloth).sphere(w+.04,.32,w*.82,0,.74,0,14,8);
-  plush(g.torso, suit, MAT.cloth).sphere(w+.025,.43,w*.84,0,1.04,0,14,10);
-  plush(g.torso, coat).sphere(w*.74,.31,w*.43,0,1.015,w*.52);
-  plush(g.torso, trim, MAT.metal).sphere(.078,.078,.045,0,1.21,w*.89);
+  plush(g.torso, suit, MAT.cloth).sphere(w+.025,.43,w*.84,0,1.04,0,10,6);
+  plush(g.torso, coat).sphere(w*.74,.31,w*.43,0,1.015,w*.52,8,5);
+  plush(g.torso, trim, MAT.metal).sphere(.078,.078,.045,0,1.21,w*.89,8,5);
   for (const side of [-1,1]) {
     const suffix = side < 0 ? 'L' : 'R', x = side*w, leg = side*s.hipX;
     const arm = g['arm'+suffix], fore = g['fore'+suffix], shin = g['shin'+suffix];
-    plush(arm, suit, MAT.cloth).sphere(r*1.32,.237,r*1.32,x,(s.shoulderY+s.elbowY)/2,0);
-    plush(arm, '#ffffff', MAT.cloth, 1, 1).sphere(r*1.45,.115,r*1.45,x,s.shoulderY-.07,0);
-    plush(fore, coat).sphere(r,.21,r,x,(s.elbowY+s.handY)/2,.02);
-    fore.sphere(r*1.33,r*1.35,r*1.35,x,s.handY,.04);
-    plush(fore, trim, MAT.leather).sphere(r*1.19,.055,r*1.19,x,s.handY+.115,.03);
-    plush(g['thigh'+suffix], suit, MAT.cloth).sphere(r*1.44,.25,r*1.52,leg,.59,0);
-    plush(shin, coat).sphere(r*1.21,.21,r*1.24,leg,.32,0);
-    plush(shin, feet, MAT.leather).sphere(r*1.53,.15,.225,leg,.15,.075,12,8);
+    plush(arm, suit, MAT.cloth).sphere(r*1.32,.237,r*1.32,x,(s.shoulderY+s.elbowY)/2,0,8,5);
+    plush(arm, '#ffffff', MAT.cloth, 1, 1).sphere(r*1.45,.115,r*1.45,x,s.shoulderY-.015,0,8,5);
+    plush(fore, coat).sphere(r,.21,r,x,(s.elbowY+s.handY)/2,.02,8,5);
+    fore.sphere(r*1.33,r*1.35,r*1.35,x,s.handY,.04,8,5);
+    plush(fore, trim, MAT.leather).sphere(r*1.19,.055,r*1.19,x,s.handY+.115,.03,8,5);
+    plush(g['thigh'+suffix], suit, MAT.cloth).sphere(r*1.44,.25,r*1.52,leg,.59,0,8,5);
+    plush(shin, coat).sphere(r*1.21,.21,r*1.24,leg,.32,0,8,5);
+    plush(shin, feet, MAT.leather).sphere(r*1.53,.15,.225,leg,.15,.075,10,6);
   }
   const path = CAPES[s.id].points;
   for (let i=0;i<3;i++) {
@@ -725,13 +725,13 @@ function plushBody(s, coat, suit, trim, feet = coat) {
 function plushFace(head, s, color, iris, mat = MAT.fur) {
   const frame = M.chain(M.translate(0,s.neckY+.22,.025),M.rotX(-.24));
   head.at(frame);
-  plush(head,color,mat).sphere(.505,.447,.439,0,0,0,24,16);
+  plush(head,color,mat).sphere(.505,.447,.439,0,0,0,16,10);
   for (const side of [-1,1]) {
     const x = side*.19;
-    plush(head,iris,MAT.crystal,0).sphere(.068,.092,.04,x,.016,.399,12,8);
+    plush(head,iris,MAT.crystal,0).sphere(.068,.092,.04,x,.016,.399,10,6);
     head.color('#ffffff',.38).sphere(.023,.027,.013,x-.016,.05,.434,8,5);
     head.color('#fffdde',.22).sphere(.011,.012,.009,x+.02,-.019,.435,6,4);
-    plush(head,'#ff8997',MAT.skin,0).sphere(.076,.036,.033,side*.293,-.084,.342);
+    plush(head,'#ff8997',MAT.skin,0).sphere(.076,.036,.033,side*.293,-.084,.342,8,5);
   }
   return frame;
 }
@@ -750,13 +750,13 @@ function fighter(team) {
   const g = plushBody(s,skin,coral,gold,'#fff2ce');
   plushFace(g.head,s,skin,'#542e39',MAT.skin);
   for (const side of [-1,1]) {
-    plush(g.head,skin,MAT.skin).sphere(.096,.12,.092,side*.479,-.05,0);
-    g.head.color('#ffac8b').sphere(.05,.067,.041,side*.502,-.05,.064);
+    plush(g.head,skin,MAT.skin).sphere(.096,.12,.092,side*.479,-.05,0,8,5);
+    g.head.color('#ffac8b').sphere(.05,.067,.041,side*.502,-.05,.064,8,5);
   }
   // Mint pacifier, little button nose and a curled forelock.
-  plush(g.head,skin,MAT.skin,0).sphere(.042,.03,.032,0,-.032,.437);
-  plush(g.head,'#57dcca',MAT.leather).sphere(.126,.084,.037,0,-.136,.427);
-  g.head.color('#fff6db').sphere(.054,.055,.044,0,-.13,.465);
+  plush(g.head,skin,MAT.skin,0).sphere(.042,.03,.032,0,-.032,.437,8,5);
+  plush(g.head,'#57dcca',MAT.leather).sphere(.126,.084,.037,0,-.136,.427,8,5);
+  g.head.color('#fff6db').sphere(.054,.055,.044,0,-.13,.465,8,5);
   torusBand(g.head,.055,.055,.015,{m:M.chain(g.head.m,M.translate(0,-.19,.487),M.rotX(Math.PI/2)),c0:gold,c1:coral});
   plush(g.head,'#884735');
   tube(g.head,[[-.13,.38,.14],[-.045,.423,.19],[.06,.38,.25],[.085,.304,.325],[.024,.28,.351],[-.008,.31,.33]],
@@ -774,11 +774,11 @@ function fighter(team) {
     hammer.at(grip);
     plush(hammer,gold,MAT.leather);
     tube(hammer,[[0,-.19,0],[0,y,0]],.049);
-    hammer.color(coral).sphere(.08,.08,.08,0,-.19,0);
+    hammer.color(coral).sphere(.08,.08,.08,0,-.19,0,8,5);
     hammer.at(M.chain(grip,M.translate(0,y,0),M.rotZ(-side*Math.PI/2)));
     plush(hammer,'#fffbeb',MAT.crystal);
     lathe(hammer,[[.14,-.31],[.192,-.26],[.192,.105],[.14,.17]],{seg:16,caps:true});
-    plush(hammer,'#48d5cf',MAT.leather).sphere(.201,.068,.201,0,.177,0);
+    plush(hammer,'#48d5cf',MAT.leather).sphere(.201,.068,.201,0,.177,0,8,5);
     plush(hammer,'#ffa06b',MAT.skin);
     lathe(hammer,[[.137,.21],[.115,.269],[.059,.306],[.049,.39],[.018,.404]],{seg:12,caps:true});
     for (let i=0;i<4;i++) hammer.color(coral).box(i%2?.062:.115,.018,.012,0,-.195+i*.076,.192);
@@ -927,23 +927,23 @@ function tank(team) {
   const s = HERO_SPECS.tank, cream = '#fffbef', toffee = '#bd6d39', teal = '#19bcb3';
   const g = plushBody(s,cream,teal,'#ffbe35');
   const face = plushFace(g.head,s,cream,'#422936');
-  plush(g.head,toffee, MAT.fur,0).sphere(.172,.19,.076,-.196,.048,.315);
+  plush(g.head,toffee, MAT.fur,0).sphere(.172,.19,.076,-.196,.048,.315,8,5);
   for (const side of [-1,1]) {
     g.head.at(M.chain(face,M.translate(side*.489,-.065,-.05),M.rotZ(side*.26)));
-    plush(g.head,toffee).sphere(.164,.39,.175,0,0,0,14,10);
-    g.head.color('#854637').sphere(.157,.176,.165,0,-.225,0);
+    plush(g.head,toffee).sphere(.164,.39,.175,0,0,0,10,6);
+    g.head.color('#854637').sphere(.157,.176,.165,0,-.225,0,8,5);
     g.head.at(face);
-    plush(g.head,'#fff1d7',MAT.fur,0).sphere(.125,.098,.087,side*.072,-.091,.42);
+    plush(g.head,'#fff1d7',MAT.fur,0).sphere(.125,.098,.087,side*.072,-.091,.42,8,5);
   }
-  plush(g.head,'#402639',MAT.leather).sphere(.084,.057,.05,0,-.04,.497);
-  plush(g.head,'#ff7684',MAT.skin).sphere(.056,.079,.031,0,-.187,.431);
+  plush(g.head,'#402639',MAT.leather).sphere(.084,.057,.05,0,-.04,.497,8,5);
+  plush(g.head,'#ff7684',MAT.skin).sphere(.056,.079,.031,0,-.187,.431,8,5);
   g.head.at(null);
   streamer(g.hips,attachment('hips',[[0,.87,.295],[0,.65,.32],[0,.44,.325],[0,.27,.325]],9,.85,10,45,0),teal,.14);
   const hbY = s.headBaseY + s.headH*.72;
   for (const side of [-1,1]) {
     const dy = side>0 ? -.22 : -.18;
-    const tie = [[side*.03,hbY+.005,-.302],[side*.065,hbY+dy*.5,-.34],
-      [side>0?.08:-.1,hbY+dy,side>0?-.40:-.42]];
+    const tie = [[side*.03,hbY+.005,-(s.headRz+.052)],[side*.065,hbY+dy*.5,-(s.headRz+.09)],
+      [side>0?.08:-.1,hbY+dy,-(s.headRz+.05+(side>0?.10:.12))]];
     streamer(g.head,attachment('head',tie,12,.84,5,35,.8),teal,.052);
   }
   const top = s.headBaseY+s.headH-.02;
@@ -951,19 +951,19 @@ function tank(team) {
 
   const inv = M.invert(foreArmFK(s,TANK_STANCE_ARM_L.armL,TANK_STANCE_ARM_L.foreL));
   const shield = g.weaponL.at(M.chain(inv,M.translate(-.58,.92,.61),M.rotY(-24*DEG),M.rotX(-6*DEG)));
-  plush(shield,'#ffc247',MAT.metal).sphere(.494,.648,.126,0,0,0,24,16);
-  plush(shield,'#ffffff',MAT.cloth,1,1).sphere(.447,.59,.12,0,0,.039,24,16);
-  plush(shield,teal,MAT.leather).sphere(.395,.532,.13,0,0,.069,24,16);
-  plush(shield,cream,MAT.fur,0).sphere(.205,.15,.055,0,-.116,.193);
+  plush(shield,'#ffc247',MAT.metal).sphere(.494,.648,.126,0,0,0,16,10);
+  plush(shield,'#ffffff',MAT.cloth,1,1).sphere(.447,.59,.12,0,0,.039,16,10);
+  plush(shield,teal,MAT.leather).sphere(.395,.532,.13,0,0,.069,16,10);
+  plush(shield,cream,MAT.fur,0).sphere(.205,.15,.055,0,-.116,.193,8,5);
   for (const side of [-1,1]) {
-    shield.sphere(.071,.108,.05,side*.087,.168,.183);
-    shield.sphere(.061,.089,.047,side*.24,.059,.148);
+    shield.sphere(.071,.108,.05,side*.087,.168,.183,8,5);
+    shield.sphere(.061,.089,.047,side*.24,.059,.148,8,5);
   }
   shield.at(null);
   const baton = g.weaponR.at(M.translate(s.shoulderX,s.handY,.04));
   plush(baton,teal,MAT.leather);
   tube(baton,[[0,0,-.16],[0,0,.82]],.05);
-  plush(baton,'#ffc247',MAT.metal).sphere(.115,.115,.15,0,0,.89);
+  plush(baton,'#ffc247',MAT.metal).sphere(.115,.115,.15,0,0,.89,8,5);
   baton.at(null);
   return finalizeHero('tank',g,s,{
     attack:'swing',armBase:-.18,armLBase:TANK_STANCE_ARM_L.armL[0],elbowBase:.46,shield:true,
@@ -976,7 +976,7 @@ function mage(team) {
   const s = HERO_SPECS.mage, pink = '#ff659b', mint = '#54dcb1', white = '#fffdf6';
   const g = plushBody(s,white,pink,mint);
   const face = plushFace(g.head,s,white,'#66355f');
-  plush(g.head,'#df5a7a',MAT.skin,0).sphere(.044,.029,.027,0,-.059,.438);
+  plush(g.head,'#df5a7a',MAT.skin,0).sphere(.044,.029,.027,0,-.059,.438,8,5);
   plush(g.head,'#83405b',MAT.skin,0);
   tube(g.head,[[-.067,-.112,.422],[0,-.15,.42],[.067,-.112,.422]],.011);
   plush(g.head,pink,MAT.cloth).sphere(.55,.071,.481,0,.289,0,20,8);
@@ -984,11 +984,11 @@ function mage(team) {
   for (const side of [-1,1]) {
     g.head.at(M.chain(face,M.translate(side*.221,.53,-.035),M.rotZ(-side*.36)));
     plush(g.head,white).sphere(.111,.259,.092);
-    g.head.color('#ffadb6').sphere(.062,.189,.042,0,.015,.059);
+    g.head.color('#ffadb6').sphere(.062,.189,.042,0,.015,.059,8,5);
     g.head.at(face);
-    plush(g.head,mint,MAT.cloth).sphere(.11,.046,.062,side*.087,.369,.326);
+    plush(g.head,mint,MAT.cloth).sphere(.11,.046,.062,side*.087,.369,.326,8,5);
   }
-  plush(g.head,'#ffe275',MAT.metal).sphere(.071,.067,.06,0,.366,.369);
+  plush(g.head,'#ffe275',MAT.metal).sphere(.071,.067,.06,0,.366,.369,8,5);
   g.head.at(null);
   for (const side of [-1, 1]) {
     const ribbonStart = g.hips.count;
@@ -1012,12 +1012,12 @@ function mage(team) {
   const wand = g.weaponL.at(M.chain(M.invert(fk),M.translate(palm[0],palm[1],palm[2]),M.rotZ(.93)));
   plush(wand,mint,MAT.leather);
   tube(wand,[[0,-.8,0],[0,.66,0]],.033);
-  plush(wand,'#ffcc43',MAT.metal).sphere(.064,.08,.064,0,-.8,0);
+  plush(wand,'#ffcc43',MAT.metal).sphere(.064,.08,.064,0,-.8,0,8,5);
   for (let i=0;i<6;i++) {
     const a = i*TAU/6;
-    plush(wand,i%2?pink:'#ffbccc').sphere(.101,.101,.07,.146*Math.cos(a),.66+.146*Math.sin(a),0);
+    plush(wand,i%2?pink:'#ffbccc').sphere(.101,.101,.07,.146*Math.cos(a),.66+.146*Math.sin(a),0,8,5);
   }
-  plush(wand,'#ffda44',MAT.crystal).color('#ffda44',.32).sphere(.113,.113,.105,0,.66,.032);
+  plush(wand,'#ffda44',MAT.crystal).color('#ffda44',.32).sphere(.113,.113,.105,0,.66,.032,8,5);
   wand.at(null);
   return finalizeHero('mage',g,s,{
     attack:'pipa',armBase:MAGE_CRADLE_POSE.armR[0],armLBase:MAGE_CRADLE_POSE.armL[0],elbowBase:.62,
@@ -1050,13 +1050,13 @@ function marksman(team) {
   const s = HERO_SPECS.marksman, yellow = '#ffdf39', orange = '#ff8b21', pool = '#2dcce6';
   const g = plushBody(s,yellow,yellow,pool,orange);
   plushFace(g.head,s,yellow,'#462035');
-  plush(g.head,'#e76522',MAT.skin).sphere(.189,.057,.152,0,-.158,.449);
+  plush(g.head,'#e76522',MAT.skin).sphere(.189,.057,.152,0,-.158,.449,8,5);
   g.head.color(orange).sphere(.214,.072,.18,0,-.101,.459,16,8);
   for (const side of [-1,1]) {
-    g.head.color('#ac4e27').sphere(.015,.009,.024,side*.065,-.036,.49);
+    g.head.color('#ac4e27').sphere(.015,.009,.024,side*.065,-.036,.49,8,5);
     const foot = side < 0 ? g.shinL : g.shinR;
     for (let i=-1;i<=1;i++) {
-      plush(foot,orange,MAT.leather).sphere(.071,.065,.116,side*s.hipX+i*.092,.076,.236-Math.abs(i)*.027);
+      plush(foot,orange,MAT.leather).sphere(.071,.065,.116,side*s.hipX+i*.092,.076,.236-Math.abs(i)*.027,8,5);
     }
   }
   g.head.at(null);
@@ -1090,20 +1090,20 @@ function marksman(team) {
   lathe(gun,[[.082,-.69],[.092,-.43],[.149,-.37],[.149,.09],[.084,.192]],{seg:14,caps:true});
   plush(gun,orange,MAT.leather);
   lathe(gun,[[.113,-.7],[.12,-.59],[.085,-.56]],{seg:12,caps:true});
-  gun.color('#14558e').sphere(.077,.018,.077,0,-.70,0);
-  for (let i=0;i<3;i++) gun.color('#fff6dc').sphere(.154,.025,.154,0,-.31+i*.08,0);
+  gun.color('#14558e').sphere(.077,.018,.077,0,-.70,0,8,5);
+  for (let i=0;i<3;i++) gun.color('#fff6dc').sphere(.154,.025,.154,0,-.31+i*.08,0,8,5);
   gun.at(null);
   const extras = { arrow:new Geo() };
   for (const side of [-1,1]) {
     const suffix = side>0 ? 'Up' : 'Dn';
     const tank = extras['bow'+suffix] = new Geo();
-    plush(tank.at(mount),'#88faff',MAT.crystal).sphere(.112,.235,.107,0,-.104,side*.195);
-    tank.color(orange).sphere(.113,.058,.11,0,.077,side*.195);
+    plush(tank.at(mount),'#88faff',MAT.crystal).sphere(.112,.235,.107,0,-.104,side*.195,8,5);
+    tank.color(orange).sphere(.113,.058,.11,0,.077,side*.195,8,5);
     tank.at(null);
     const bubble = extras['bowStr'+suffix] = new Geo();
-    plush(bubble,'#bffbff',MAT.crystal,0).sphere(.041,.043,.041,0,.92,0);
+    plush(bubble,'#bffbff',MAT.crystal,0).sphere(.041,.043,.041,0,.92,0,8,5);
   }
-  plush(extras.arrow.at(mount),'#6eebff',MAT.crystal).color('#6eebff',.34).sphere(.075,.143,.075,0,-.805,0);
+  plush(extras.arrow.at(mount),'#6eebff',MAT.crystal).color('#6eebff',.34).sphere(.075,.143,.075,0,-.805,0,8,5);
   extras.arrow.at(null);
   return finalizeHero('marksman',g,s,{
     attack:'shoot',weapon:'water_gun',headgear:'duck_down',
@@ -1119,17 +1119,17 @@ function assassin(team) {
   for (const side of [-1,1]) {
     g.head.at(M.chain(face,M.translate(side*.205,.453,-.12),M.rotZ(-side*.48)));
     plush(g.head,violet).sphere(.116,.318,.096);
-    g.head.color(rose).sphere(.064,.222,.05,0,.019,.05);
+    g.head.color(rose).sphere(.064,.222,.05,0,.019,.05,8,5);
     g.head.at(face);
-    plush(g.head,night,MAT.cloth,0).sphere(.177,.143,.071,side*.19,.034,.325);
-    plush(g.head,'#ffe17c',MAT.metal,0).sphere(.038,.018,.016,side*.305,.064,.38);
+    plush(g.head,night,MAT.cloth,0).sphere(.177,.143,.071,side*.19,.034,.325,8,5);
+    plush(g.head,'#ffe17c',MAT.metal,0).sphere(.038,.018,.016,side*.305,.064,.38,8,5);
     g.head.at(M.chain(face,M.translate(side*.176,.136,.38),M.rotZ(side*.32)));
     plush(g.head,rose,MAT.cloth,0).sphere(.096,.023,.025);
   }
   g.head.at(face);
-  plush(g.head,night,MAT.skin,0).sphere(.043,.03,.027,0,-.068,.438);
-  plush(g.head,'#ffda61',MAT.metal).sphere(.094,.095,.036,0,.272,.349);
-  g.head.color(violet).sphere(.079,.074,.033,.034,.295,.371);
+  plush(g.head,night,MAT.skin,0).sphere(.043,.03,.027,0,-.068,.438,8,5);
+  plush(g.head,'#ffda61',MAT.metal).sphere(.094,.095,.036,0,.272,.349,8,5);
+  g.head.color(violet).sphere(.079,.074,.033,.034,.295,.371,8,5);
   g.head.at(null);
   const P = {...ASSASSIN_PALETTE,scarf:rose,scarfShade:violet,tube:violet,tubeDark:night,silk:'#ffe6f5',silkShade:'#ccbbff'};
   const hy = s.headBaseY+s.headH*.52;
@@ -1149,8 +1149,8 @@ function assassin(team) {
     blade.at(M.chain(M.translate(side*s.shoulderX,s.handY,.04),M.rotY(side>0?Math.PI:0)));
     plush(blade,violet,MAT.leather);
     tube(blade,[[0,0,-.173],[0,0,.14]],.042);
-    plush(blade,'#ffcc65',MAT.metal).sphere(.153,.052,.052,0,0,.135);
-    blade.color(rose).sphere(.063,.063,.069,0,0,-.166);
+    plush(blade,'#ffcc65',MAT.metal).sphere(.153,.052,.052,0,0,.135,8,5);
+    blade.color(rose).sphere(.063,.063,.069,0,0,-.166,8,5);
     const tip = side>0 ? .633 : .468;
     plush(blade,'#75e4ff',MAT.crystal);
     tube(blade,[[0,0,.154],[0,0,.248],[.064,0,tip]],[.071,.099,.003],{seg:4,scaleY:.39});
