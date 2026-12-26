@@ -1,6 +1,6 @@
 # 星陨萌宠版 · 视觉三审与全链路萌化设计终版（VISUAL-REVIEW）
 
-> **审阅角色**：反重力视觉三审工人（分支 `cute-J` · 四轮全链路收口终版）
+> **审阅角色**：反重力视觉三审工人（分支 `cute-J` · 五轮全链路零泄漏收口终版）
 > **审阅对象**：`dist/portraits.js`、`dist/style.css`、`dist/hud.css`、`dist/index.html`、`dist/coop-game.html`、`dist/app.js`、`dist/render.js`、`dist/render3d.js`、`dist/models3d.js`、`dist/vfx.js`（基于当前基线）
 > **主题目标**：**星陨萌宠版** —— 5 位英雄替换为 **大耳狗 / 小元宝 / 美乐蒂 / 小黄鸭 / 库洛米**
 > **约束红线**：不改动任何游戏数值、不改动布局尺寸与触控热区（`>=44px`）、不破坏现有样式与布局自动化测试契约。
@@ -269,9 +269,9 @@
 
 ---
 
-## 七、`dist/style.css` 四轮直接落地改动记录
+## 七、`dist/style.css` 五轮直接落地改动记录
 
-严格遵循 **“只改颜色 / 圆角 / 阴影 / 局部圆体字栈，不改布局尺寸与任何游戏数值”** 原则，已完成四轮全链路萌系配色精修：
+严格遵循 **“只改颜色 / 圆角 / 阴影 / 局部圆体字栈，不改布局尺寸与任何游戏数值”** 原则，已完成五轮全链路萌系配色精修：
 
 ### 7.1 第一轮（commit `088e230`）：全局基础配色转型
 1. **全局色彩 Token（`:root`）**：`--void: #14102a`、`--panel: #21193d`、`--gold: #ffe09e`、`--gold2: #f09bb8`、`--cyan: #9ee8ff`、`--muted: #b8aed6`、`--line: #ffb8d966`、`--text: #fff7fc`。
@@ -327,6 +327,28 @@
    - **右上战绩、队友条、击杀播报、横幅与全屏播报**：统一半透莓紫底（全部严守 `r129` `ambient <= 0.60` / `alert <= 0.68` 透明度上限）；敌方 `#kill-banner` 中心精确保留 `rgba(216,53,44,.54) 50%` 以兼容 `visual.test.mjs:214`；`.announce-banner` 升级圆体粉金渐变大标题与草莓粉星芒；
    - **底部英雄状态卡、摇杆与极坐标技能轮盘**：`#hero-card` 柔化 `14px` 圆角与莓紫底，装备栏保持 `3×2` 居中栅格仅换糖霜配色；摇杆升级珍珠薰衣草星盘；Q/E/R 技能球与选人页 4 色粉彩语义严格一致，**`#flash .sk-face` 精确保留原 `rgba(226,182,78,.82)` 边框以兼容 `visual.test.mjs:140`**，普攻键换装暖蜜桃草莓光晕；
    - **残血暗角、回城条与阵亡倒计时**：`#lowhp` 调为柔玫红暗角，`#channel` 换装蓝→粉→奶金星愿回城条，`#respawn` 换装暮色薰衣草遮罩 + 圆体标题 + 莓紫奶金复活环（内盘 `0.66 <= 0.68`）。
+
+### 7.5 第五轮（本轮终版）：窄屏加载页 VS 修复、微反馈/Toast/结算战况清零与滚动条精修
+逐行比对 `dist/hud.css`（全部 2064 行）与 `dist/portraits.js` 动态样式块，发现并修复了最后一批隐蔽细节与跨断点回归，新增 `/* r117-cute5 */` 区块完成零泄漏闭环：
+1. **修复窄屏/竖屏加载页 VS 分割线方向回归 & 双人壳体底色**：
+   - 修复三轮高权重 `#app #match-loading .loading-vs::after` 垂直渐变在 `@container (aspect-ratio <= 1) or (width < 560px)` 容器下覆盖 `hud.css` 横向分割线的隐蔽回归，补齐容器查询内 `90deg` 草莓糖霜横线渐变；
+   - 将移动双人全屏容器 `#mobile-duo-shell` 底色由冷黑海军蓝 `#060a16` 同步为 `var(--void)`（`#14102a`）。
+2. **冷却提示条与 Toast 三态语义色粉彩化**：
+   - 战斗中 `#cooldown-hint` 由冷蓝 `rgba(14,24,44,.48)` + 硬圆角升级为半透莓紫胶囊（`0.56 <= 0.60` 严守 `r129` 常驻透明度上限）；
+   - `#toast .toast-item` 的 `.is-warn` / `.is-info` / `.is-good` 与图标 `.toast-ico` 彻底替换生硬红/钢蓝/硬绿，统一为草莓玫粉、云朵天蓝、抹茶薄荷渐进圆标。
+3. **战中微反馈、锁孔蒙层与纯黑投影清零**：
+   - 补齐未解锁技能锁孔蒙层 `.sk-lock`（冷暗蓝 → 深莓紫 `rgba(26,16,52,.58)`）、缺蓝水滴 `.is-mana::after` 外环阴影、技能图标 `svg` 投影（`#030b1e` → 莓紫柔影）、新手引导高亮 `.is-guide-target`（草莓奶油粉金）；
+   - 升级护盾条 `#health-shield`（奶白云蓝）、血条刻度线 `#health-bar:after`（柔莓紫）、受击尾迹 `.is-hit-flash #health-trail`（奶白草莓）与全屏播报星芒 `.ab-spark`；
+   - 定制粉金星愿冷却就绪闪光 `r117-cute-ready-flash`、英雄升级波纹 `r117-cute-level-up` 与新购装备高亮 `r117-cute-inv-new`（全部提供 `@media(prefers-reduced-motion:reduce)` 关闭护栏）；
+   - 清除 `portraits.js` / `hud.css` 在阵亡倒计时 `.portrait-respawn`、队友倒计时 `.ts-mate.down > em`、击杀助攻 `+` 与 `#respawn` 文案上残留的纯黑 `#000` 投影与冷灰字色。
+4. **结算页失败态双翼、`portraits.js` MVP 标签、战况/结算行悬停与红方联机全镜像**：
+   - 补全结算失败横幅 `.result-hero.defeat` 的柔玫粉双翼、樱粉菱晶、暗莓圆徽章与扫光区分，避免失败态混用胜利金粉装饰；
+   - 封堵 `portraits.js` 注入的 `.result-mvp-label`（暗黄硬角）与 `.result-mvp .score-avatar`，统一升级为 `999px` 草莓奶金胶囊；
+   - 彻底替换战况表 `.score-table` 与结算表 `.result-table` 中残留的冷蓝 KDA 高亮列（`#88baff18`）、硬蓝/砖红行悬停、悬停装备槽冷蓝底（`rgba(20,36,64,.68)`）、MVP 悬停冷蓝尾段与竖屏冷灰分隔线（`#6d89b226`）；
+   - 补齐 `body[data-coop-side=red]` 在**战况表行悬停**与**结算页统计/团队经济/表体行底色与悬停**的完整红方联机镜像。
+5. **弹窗二次确认危险态、档位悬停与 WebKit 极细滚动条**：
+   - 美化设置页退出二次确认 `#confirm-quit.danger`（草莓绯红高对比渐变）与读档 `.save-slot:hover`；
+   - 为选人详情、弹窗主体与商店列表补齐 `6px` 柔薰衣草胶囊 `::-webkit-scrollbar`（悬停亮起草莓粉），消除 Chromium/WebKit 默认灰白硬滚条。
 
 ---
 
@@ -387,15 +409,15 @@
 
 ---
 
-## 十、四轮回归验收与自动化护栏总表
+## 十、五轮回归验收与自动化护栏总表
 
 | 验收维度 | 校验方式 / 测试文件 | 护栏要求与状态 |
 | --- | --- | --- |
-| **CSS 语法与契约** | `tests/select-result-settings-style.test.mjs` | 花括号 100% 平衡；`r117` / `r117-cute3` / `r117-cute4` 区块零 `<44px` `min-height`；`backdrop-filter: blur(...)` 全量保留；全控件 `>=44×44px` |
+| **CSS 语法与契约** | `tests/select-result-settings-style.test.mjs` | 花括号 100% 平衡；`r117`～`r117-cute5` 全部区块零 `<44px` `min-height`；`backdrop-filter: blur(...)` 全量保留；全控件 `>=44×44px` |
 | **选人指引流布局** | `tests/r302-gaps.test.mjs` | `#selection .selection-hero-tip` 严守 `padding:7px 9px` 与 `background:rgba(8,16,30,.30)`，零定位/裁切破坏 |
-| **五维雷达与立绘** | `tests/portraits-radar.test.mjs` | 封堵 `portraits.js` 运行时冷蓝底泄漏的同时，完整保留 `[data-radar-enter]`、`[data-radar-foe]`、`[data-radar-scores]` 与 `prefers-reduced-motion` 契约 |
-| **HUD 透明度与视角按钮** | `tests/hud-system-r99.test.mjs`、`tests/hud-autobuy-ui.test.mjs`、`tests/hud-polish-r129.test.mjs`、`tests/hud-skill-arc.test.mjs`、`tests/settle-ui-r146.test.mjs`、`tests/r290-gaps.test.mjs`、`tests/r308-camera-distance.test.mjs` | `dist/hud.css` 原样保留零冲突；所有战斗 HUD 常驻底 `<=0.60`、警示底 `<=0.68`、`#camera-zoom` 背景 alpha `0.56 < 0.65`；`#battle.is-over #hud-autobuy` 淡出契约完好 |
-| **双人联机红方视角** | `body[data-coop-side=red]` 镜像规则审查 | 加载页阵列、比分牌梯形/队名、战况队头/对比条/经济条、全站头像边框与底晕均已完整镜像，无蓝红反转错位 |
+| **五维雷达与立绘** | `tests/portraits-radar.test.mjs`、`tests/result.test.mjs` | 封堵 `portraits.js` 运行时冷蓝底与 `.result-mvp-label` 泄漏的同时，完整保留 `[data-radar-enter]`、`[data-radar-foe]`、`[data-radar-scores]` 与 `prefers-reduced-motion` 契约 |
+| **HUD 透明度、微反馈与视角按钮** | `tests/hud-system-r99.test.mjs`、`tests/hud-autobuy-ui.test.mjs`、`tests/hud-polish-r129.test.mjs`、`tests/hud-skill-arc.test.mjs`、`tests/hud-feedback-r138.test.mjs`、`tests/settle-ui-r146.test.mjs`、`tests/r290-gaps.test.mjs`、`tests/r305-gaps.test.mjs`、`tests/r308-camera-distance.test.mjs`、`tests/r329-cooldown.test.mjs` | `dist/hud.css` 原样保留零冲突；所有战斗 HUD 常驻底 `<=0.60`（含 `#cooldown-hint` `0.56`）、警示底 `<=0.68`、`#camera-zoom` 背景 alpha `0.56 < 0.65`；`r117-cute5` 新增动效全部挂接 `prefers-reduced-motion:reduce`；`#battle.is-over #hud-autobuy` 淡出契约完好 |
+| **双人联机红方视角与窄屏加载页** | `body[data-coop-side=red]` & `@container` 镜像规则审查 | 加载页阵列、窄屏 VS 水平粉线、比分牌梯形/队名、战况队头/对比条/经济条/行悬停、结算统计/经济/表体行与全站头像边框底晕均已 100% 镜像，零蓝红反转错位 |
 | **视觉回归硬性护栏** | `tests/visual.test.mjs` 全量逐项核对 | 标题页 `.game-title` 保留 Serif、`.obelisk` 保留双柱、`#minimap` 保留 `rgba(226,182,78,.72)` 边框、`#flash .sk-face` 保留 `rgba(226,182,78,.82)` 边框、敌方 `#kill-banner` 保留 `rgba(216,53,44,.54) 50%` 中心色；待全分支合入后统一执行 `UPDATE_VISUAL=1` 刷新视觉基线图 |
 
 ---
@@ -405,12 +427,17 @@
 供最终集成人合并 `cute-A`～`cute-K` 各并行分支时快速对齐，确保零遗漏：
 
 1. **本分支（`cute-J`）零冲突直接合入**：仅修改了 `dist/style.css` 与 `VISUAL-REVIEW.md`，未触碰 `hud.css` / `index.html` / `portraits.js` / `app.js` / 3D 脚本。
-2. **独立双人联机大厅（`dist/coop-game.html`）同步色板**：该页面自带内联 `<style>`（不加载 `dist/style.css`），合入后仅需将其 `:root` 变量同步替换为本规范色值即可与游戏内完全一致：
+2. **独立双人联机大厅（`dist/coop-game.html`）同步色板**：该页面自带内联 `<style>`（不加载 `dist/style.css`），合入后将其 `:root` 变量、按钮与星夜光斑同步替换为本规范色值即可与游戏内完全一致：
    ```css
-   --void:#14102a; --gold:#ffe09e; --cyan:#9ee8ff; --text:#fff7fc; --muted:#b8aed6;
-   --gold-line:rgba(255,192,222,.54); --gold-soft:rgba(255,192,222,.34);
-   --glass:linear-gradient(155deg,rgba(38,27,72,.82),rgba(20,14,42,.88));
-   --glass-soft:linear-gradient(150deg,rgba(45,32,82,.72),rgba(23,16,46,.80));
+   :root{
+     --void:#14102a; --gold:#ffe09e; --cyan:#9ee8ff; --text:#fff7fc; --muted:#b8aed6;
+     --gold-line:rgba(255,192,222,.54); --gold-soft:rgba(255,192,222,.34);
+     --glass:linear-gradient(155deg,rgba(38,27,72,.82),rgba(20,14,42,.88));
+     --glass-soft:linear-gradient(150deg,rgba(45,32,82,.72),rgba(23,16,46,.80));
+     --inner-hl:inset 0 1px rgba(255,236,246,.22);
+   }
+   /* 同步点缀：.room-card 圆角 18px、.gold-button 改为 linear-gradient(#fff3c9,#ffc794 46%,#ff8fb8) + #472133 字色、
+      button/.room-back 改为 linear-gradient(165deg,#3e2f6b,#1f173d 72%) + #f7b7d2aa 边、#room-display-note 改为 #21193d */
    ```
 3. **`dist/index.html` 元信息同步**：`<meta name="theme-color" content="#14102a">`、Favicon 底色 `#14102a` 与萌宠标题/副标题文案。
 4. **视觉基线刷新时机**：待立绘（`portraits.js`）、3D 模型（`models3d.js` / `render3d.js`）、特效（`vfx.js`）与本分支全部合入后，若确认标题页主标题切为圆体，再同步更新 `tests/visual.test.mjs` 第 52 行断言并执行 `UPDATE_VISUAL=1 node --test tests/visual.test.mjs`。
