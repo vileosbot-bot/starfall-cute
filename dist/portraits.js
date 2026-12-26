@@ -108,7 +108,7 @@ function bodyMarksman(skin,h) {
       <rect x="95" y="290" width="114" height="41" rx="20" fill="${h.color}" stroke-width="5"/>
       <rect x="229" y="309" width="33" height="60" rx="9" fill="#ff8b21" stroke-width="5"/>
       ${path('M117 302H159','none',7,'white')}
-      ${sparkle(167,343,10)}
+      ${sparkle(150,342,9)}
       ${oval(81,339,28,23,skin,5)}${oval(193,358,29,20,skin,5)}</g>` +
     oval(277,240,6,6,'#80efff',3) + oval(290,227,4,4,'white') +
     path('M269 276Q283 236 294 255Q301 271 269 276Z','#80efff',4);
@@ -121,7 +121,7 @@ function bodyAssassin(skin,h) {
     oval(160,186,125,114,h.dark,8) +
     path('M60 203C60 131 114 126 160 173C206 126 260 131 260 203C260 307 60 307 60 203Z',skin,7) +
     oval(160,220,8,6,h.accent,2) +
-    face('#371533') + pair(() => path('M84 173L118 186','none',10)) +
+    face('#371533') + pair(() => path('M84 162L121 176','none',10)) +
     path('M138 235Q161 247 183 225','none',8) + path('M158 238L170 251L174 232Z','white',3) +
     `<g data-part="skull-pin" transform="translate(160 115) scale(1.28)">
       ${path('M-18 16C-51 -31 48 -43 19 16L17 29H-17Z',h.accent)}
@@ -218,12 +218,14 @@ export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-label="${h.name}" preserveAspectRatio="xMidYMid slice"><defs>
     <linearGradient id="${g}-bg" x2="0" y2="1"><stop stop-color="${scene.sky}"/><stop offset="1" stop-color="${scene.base}"/></linearGradient>
     <linearGradient id="${g}-skin" x2=".25" y2="1"><stop stop-color="${h.skin}"/><stop offset=".65" stop-color="${h.skin}"/><stop offset="1" stop-color="${h.light}"/></linearGradient>
+    <radialGradient id="${g}-body" cx=".46" cy=".52" r=".55"><stop stop-color="white" stop-opacity=".14"/><stop offset=".6" stop-color="${h.body ?? h.color}" stop-opacity="0"/><stop offset="1" stop-color="${h.dark}" stop-opacity=".3"/></radialGradient>
     <linearGradient id="${g}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".88" stop-color="#080e1b" stop-opacity="0"/><stop offset="1" stop-color="#080e1b" stop-opacity=".36"/></linearGradient>
     <linearGradient id="${g}-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${h.light}"/><stop offset=".48" stop-color="${h.accent}"/><stop offset="1" stop-color="${h.dark}"/></linearGradient>
     ${id==='mage' ? flowerDefinition(g) : ''}
   </defs>${bg}<ellipse cx="164" cy="413" rx="119" ry="18" fill="#030711" opacity=".5"/>
   <g stroke="${h.dark}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     ${oval(160,357,83,79,h.body ?? h.color,6)}
+    ${oval(160,357,80,76,`url(#${g}-body)`)}
     ${BODIES[id](`url(#${g}-skin)`,h,g)}
   </g><rect width="320" height="420" fill="url(#${g}-fade)"/>
   <g data-part="portrait-frame" fill="none" aria-hidden="true">
