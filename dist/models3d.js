@@ -1832,7 +1832,7 @@ function drawRanged(renderer, model, root, st, material) {
 // The renderer walks joints parent-first, then reuses the matrices for
 // attachments, cloth, shading and outlines. Apply local offsets only on
 // that first traversal, after each joint is posed and before its children.
-function plushPose(model, st, world) {
+function plushPose(model, st, world, rot, offset) {
   const {id, pivots, joints} = model;
   const move = clamp(st.move || 0,0,1);
   const phase = st.atk ?? -1;
@@ -1842,8 +1842,10 @@ function plushPose(model, st, world) {
   const breath = rest*Math.sin(t);
   const waddle = id === 'marksman' && !attacking
     ? move*Math.sin(st.stride == null ? st.walk || 0 : st.stride*TAU) : 0;
-  const strike = smooth(.28,.62,phase)*(1-smooth(.65,1,phase));
-  const swing = strike - .55*smooth(0,.23,phase)*(1-smooth(.35,.58,phase));
+  const strike = attacking ? smooth(.28,.62,phase)*(1-smooth(.65,1,phase)) : 0;
+  const swing = id === 'fighter' && attacking
+    ? strike - .55*smooth(0,.23,phase)*(1-smooth(.35,.58,phase)) : 0;
+  if (!rest && !waddle && !strike && !swing) return model;
   const horizontal = st.atkVariant % 3 === 1;
   let posed = false;
   return { ...model, joints: {
@@ -1854,15 +1856,18 @@ function plushPose(model, st, world) {
         yield j;
         const m = world[j];
         if (j === 'torso') {
-          if (breath) M.mul(m,M.translate(0,.011*breath,0),m);
-          if (waddle) M.mul(m,M.pivot(pivots[j],M.rotZ(.065*waddle)),m);
+          if (breath) M.mul(m,M.translate(0,.011*breath,0,offset),m);
+          if (waddle) M.mul(m,M.pivot(pivots[j],M.rotZ(.065*waddle,rot),offset),m);
         } else if (j === 'head') {
           const nod = .081*strike - .021*rest*Math.sin(t-.5);
           const tilt = .019*rest*Math.sin(.62*t) - .026*waddle;
-          M.mul(m,M.pivot(pivots[j],M.chain(M.rotX(nod),M.rotZ(tilt))),m);
-        } else if (id === 'fighter' && swing && (j === 'weaponR' || j === 'weaponL')) {
+          if (nod || tilt) {
+            M.mul(M.rotX(nod,rot),M.rotZ(tilt,offset),rot);
+            M.mul(m,M.pivot(pivots[j],rot,offset),m);
+          }
+        } else if (swing && (j === 'weaponR' || j === 'weaponL')) {
           const arc = swing*(j === 'weaponR' ? .095 : .062);
-          M.mul(m,M.pivot(pivots[j],horizontal ? M.rotZ(-arc) : M.rotX(arc)),m);
+          M.mul(m,M.pivot(pivots[j],horizontal ? M.rotZ(-arc,rot) : M.rotX(arc,rot),offset),m);
         }
       }
     }
@@ -1894,6 +1899,8 @@ export function enableBattleAnimations(renderer) {
     }
     return this.models.get(key);
   };
+  // Scratch matrices stay local to this renderer and never live across a joint yield.
+  const poseRotation = M.ident(), poseOffset = M.ident();
   const draw=renderer._drawModel;
   renderer._drawModel = function(model,root,st,...material) {
     if (model.rig==='ranged-boots') return drawRanged(this,model,root,st,material.slice(0,5));
@@ -1906,7 +1913,7 @@ export function enableBattleAnimations(renderer) {
     if (model.rig === 'humanoid16' && this._jointMats && !st.dead && !st.stunned &&
         !st.airborne && !st.skill && !st.guard && !st.channel &&
         (!st.action || ['idle','run','attack'].includes(st.action))) {
-      model = plushPose(model,st,this._jointMats);
+      model = plushPose(model,st,this._jointMats,poseRotation,poseOffset);
     }
     return draw.call(this,model,root,st,...material);
   };
