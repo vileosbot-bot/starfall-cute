@@ -175,6 +175,31 @@ export const VFX_PALETTES = {
   },
 };
 
+// WebGL hero skin. Keep faction cues and environmental effects independent.
+export const PET_PALETTES = {
+  common: VFX_PALETTES.common,
+  tank: {
+    ...VFX_PALETTES.tank, glow: '#89d6ff', hot: '#fffdf3', deep: '#398bd9',
+    accent: '#bceaff', dark: '#233e66', bronze: '#ffbcd4',
+  },
+  fighter: {
+    ...VFX_PALETTES.fighter, glow: '#ffda69', hot: '#fff6cd', deep: '#ec963d',
+    accent: '#ffba62', dark: '#693d28', spark: '#fff3a3', spinOrange: '#ffcf81',
+  },
+  mage: {
+    ...VFX_PALETTES.mage, glow: '#ff86bd', hot: '#fff0f8', deep: '#bf4288',
+    accent: '#ffc3dc', dark: '#622655', stringGold: '#ffe3a1', plume: '#ffe1ef',
+  },
+  marksman: {
+    ...VFX_PALETTES.marksman, glow: '#29caff', hot: '#a6f5ff', deep: '#147cc7',
+    accent: '#ffdb44', dark: '#113c68', grass: '#fff18c',
+  },
+  assassin: {
+    ...VFX_PALETTES.assassin, glow: '#b77aff', hot: '#ffd2f0', deep: '#54248a',
+    steel: '#e0bcff', ink: '#190f29', splashTint: '#ff539f', silk: '#ffe0f3', scrollTint: '#c190e9',
+  },
+};
+
 /** Compute normalized aiming indicator geometry for all 5 cast types (ref: orig-ref MP @817553). */
 export function aimGeometry(aim, player, entities = []) {
   if (!aim || !player || !player.alive) return null;
@@ -1033,7 +1058,8 @@ export function normalizeVfxEvent(ev, world = null) {
 }
 
 export class VfxController {
-  constructor() {
+  constructor(palettes = VFX_PALETTES) {
+    this.palettes = palettes;
     this.world = null;
     this.seenFx = 0;
     this.seenEvent = 0;
@@ -1521,13 +1547,13 @@ export class VfxController {
           this._addParticle({
             kind: 'dust', x: pos.x + (r() - .5) * .9, y: .25, z: pos.y + (r() - .5) * .9,
             vx: -dx * 2 + (r() - .5) * 1.4, vy: .5 + r() * .9, vz: -dy * 2 + (r() - .5) * 1.4,
-            life: .45 + r() * .25, size0: .6, size1: 1.35, color: VFX_PALETTES.tank.dust, color2: VFX_PALETTES.tank.dustDark,
+            life: .45 + r() * .25, size0: .6, size1: 1.35, color: this.palettes.tank.dust, color2: this.palettes.tank.dustDark,
           }, quality);
           const side = r() < .5 ? 1 : -1;
           this._addParticle({
             kind: 'streak', x: pos.x + dx * .8 - dy * side * .7, y: .6 + r() * 1.2, z: pos.y + dy * .8 + dx * side * .7,
             vx: -dx * 8 - dy * side * 1.6, vy: (r() - .5) * .4, vz: -dy * 8 + dx * side * 1.6,
-            life: .16, size0: .22, size1: .06, color: VFX_PALETTES.tank.hot, color2: VFX_PALETTES.tank.glow,
+            life: .16, size0: .22, size1: .06, color: this.palettes.tank.hot, color2: this.palettes.tank.glow,
           }, quality);
         }
       }
@@ -1539,7 +1565,7 @@ export class VfxController {
           this._addParticle({
             kind: 'ember', x: pos.x + (r() - .5) * .6, y: Math.max(.2, pos.lift + .6), z: pos.y + (r() - .5) * .6,
             vx: (r() - .5) * 1.2, vy: -.6, vz: (r() - .5) * 1.2,
-            life: .32, size0: .28, size1: .08, color: VFX_PALETTES.tank.hot, color2: VFX_PALETTES.tank.deep,
+            life: .32, size0: .28, size1: .08, color: this.palettes.tank.hot, color2: this.palettes.tank.deep,
           }, quality);
         }
       }
@@ -1553,7 +1579,7 @@ export class VfxController {
           this._addParticle({
             kind: 'inkDot', x: pos.x + (r() - .5) * .5, y: .45 + r() * .6, z: pos.y + (r() - .5) * .5,
             vx: -dy * side * (2.6 + r() * 3.0) - dx * 1.5, vy: 1.4 + r() * 2.2, vz: dx * side * (2.6 + r() * 3.0) - dy * 1.5,
-            gravity: 9.5, life: .42 + r() * .2, size0: .22, size1: .1, color: VFX_PALETTES.assassin.ink, color2: VFX_PALETTES.assassin.deep,
+            gravity: 9.5, life: .42 + r() * .2, size0: .22, size1: .1, color: this.palettes.assassin.ink, color2: this.palettes.assassin.deep,
           }, quality);
         }
       }
@@ -1566,7 +1592,7 @@ export class VfxController {
           this._addParticle({
             kind: 'ember', x: pos.x + (r() - .5) * .65, y: .55 + r() * .6, z: pos.y + (r() - .5) * .65,
             vx: -dx * (2.5 + r() * 2.5) + (r() - .5) * 2.0, vy: 1.2 + r() * 1.8, vz: -dy * (2.5 + r() * 2.5) + (r() - .5) * 2.0,
-            gravity: 7, life: .28 + r() * .14, size0: .22, size1: .05, color: VFX_PALETTES.fighter.hot, color2: VFX_PALETTES.fighter.deep,
+            gravity: 7, life: .28 + r() * .14, size0: .22, size1: .05, color: this.palettes.fighter.hot, color2: this.palettes.fighter.deep,
           }, quality);
         }
       }
@@ -1609,7 +1635,7 @@ export class VfxController {
           this._addParticle({
             kind: 'dust', x: aura.x + Math.cos(a) * d, y: .18, z: aura.y + Math.sin(a) * d,
             vx: -Math.cos(a) * 1.4, vy: .42, vz: -Math.sin(a) * 1.4,
-            life: .68, size0: .45, size1: .85, color: VFX_PALETTES.tank.dust, color2: VFX_PALETTES.tank.dustDark,
+            life: .68, size0: .45, size1: .85, color: this.palettes.tank.dust, color2: this.palettes.tank.dustDark,
           }, quality);
         }
       } else {
@@ -1638,7 +1664,7 @@ export class VfxController {
           this._addParticle({
             kind: 'mote', x: e.x + Math.cos(a) * .72, y: 1.0 + aura.rng() * .6, z: e.y + Math.sin(a) * .72,
             vx: Math.cos(a) * .5, vy: 1.3 + aura.rng() * .8, vz: Math.sin(a) * .5,
-            life: .35, size0: .22, size1: .05, color: VFX_PALETTES.marksman.accent, color2: VFX_PALETTES.marksman.hot,
+            life: .35, size0: .22, size1: .05, color: this.palettes.marksman.accent, color2: this.palettes.marksman.hot,
           }, quality);
         }
       }
@@ -1671,7 +1697,7 @@ export class VfxController {
         aura.x = vp.x; aura.y = vp.y; aura.team = e.team; aura.radius = rad;
         aura.age += step;
         aura.particleAcc += step;
-        const P = VFX_PALETTES.fighter;
+        const P = this.palettes.fighter;
         const emitPerSec = lowQ ? 12 : 22;
         const interval = 1 / emitPerSec;
         while (aura.particleAcc >= interval) {
@@ -1719,11 +1745,11 @@ export class VfxController {
             const a = r() * TAU, rad = (fx.radius || 4.5) * Math.sqrt(r()) * .92;
             const px = fx.x + Math.cos(a) * rad, pz = fx.y + Math.sin(a) * rad, roll = r();
             if (roll < .55) {
-              this._addParticle({ kind: 'dust', x: px, y: .12, z: pz, vx: 0, vy: .6 + r() * .6, vz: 0, life: .85, size0: .48, size1: 1.1, color: VFX_PALETTES.tank.dust, color2: VFX_PALETTES.tank.dustDark }, quality);
+              this._addParticle({ kind: 'dust', x: px, y: .12, z: pz, vx: 0, vy: .6 + r() * .6, vz: 0, life: .85, size0: .48, size1: 1.1, color: this.palettes.tank.dust, color2: this.palettes.tank.dustDark }, quality);
             } else if (roll < .88) {
-              this._addParticle({ kind: 'debris', x: px, y: .15, z: pz, vx: (r() - .5) * 1.2, vy: 2.2 + r() * 1.8, vz: (r() - .5) * 1.2, gravity: 8.5, life: .58, size0: .22, size1: .16, color: VFX_PALETTES.tank.earth, color2: VFX_PALETTES.tank.earthDark }, quality);
+              this._addParticle({ kind: 'debris', x: px, y: .15, z: pz, vx: (r() - .5) * 1.2, vy: 2.2 + r() * 1.8, vz: (r() - .5) * 1.2, gravity: 8.5, life: .58, size0: .22, size1: .16, color: this.palettes.tank.earth, color2: this.palettes.tank.earthDark }, quality);
             } else {
-              this._addParticle({ kind: 'ember', x: px, y: .15, z: pz, vx: (r() - .5) * .6, vy: 1.0 + r() * .9, vz: (r() - .5) * .6, life: .65, size0: .18, size1: .05, color: VFX_PALETTES.tank.hot, color2: VFX_PALETTES.tank.deep }, quality);
+              this._addParticle({ kind: 'ember', x: px, y: .15, z: pz, vx: (r() - .5) * .6, vy: 1.0 + r() * .9, vz: (r() - .5) * .6, life: .65, size0: .18, size1: .05, color: this.palettes.tank.hot, color2: this.palettes.tank.deep }, quality);
             }
           }
         }
@@ -1737,7 +1763,7 @@ export class VfxController {
             this._addParticle({
               kind: 'mote', x: px, y: .2 + r() * .7, z: pz,
               vx: (-Math.cos(a) * 3.8 - Math.sin(a) * 2.2), vy: .5, vz: (-Math.sin(a) * 3.8 + Math.cos(a) * 2.2),
-              life: .34, size0: .22, size1: .06, color: VFX_PALETTES.mage.hot, color2: VFX_PALETTES.mage.glow,
+              life: .34, size0: .22, size1: .06, color: this.palettes.mage.hot, color2: this.palettes.mage.glow,
             }, quality);
           }
         }
@@ -1750,7 +1776,7 @@ export class VfxController {
             this._addParticle({
               kind: 'plume', x: fx.x + Math.cos(a) * rad, y: 1.6 + r() * 1.4, z: fx.y + Math.sin(a) * rad,
               vx: (r() - .5) * .8, vy: -.55, vz: (r() - .5) * .8,
-              life: 1.05, size0: .36, size1: .28, rot: r() * TAU, color: VFX_PALETTES.mage.plume, color2: VFX_PALETTES.mage.glow,
+              life: 1.05, size0: .36, size1: .28, rot: r() * TAU, color: this.palettes.mage.plume, color2: this.palettes.mage.glow,
             }, quality);
           }
         }
@@ -1770,7 +1796,7 @@ export class VfxController {
           }
           if ((fx.life ?? 0) <= step + .045 && !fx._finishRingDone) {
             fx._finishRingDone = true;
-            this._addDecal({ kind: 'ring', x: fx.x, y: fx.y, radius0: (fx.radius || 5) * .45, radius: (fx.radius || 5) * 1.08, life: .42, color: VFX_PALETTES.marksman.glow });
+            this._addDecal({ kind: 'ring', x: fx.x, y: fx.y, radius0: (fx.radius || 5) * .45, radius: (fx.radius || 5) * 1.08, life: .42, color: this.palettes.marksman.glow });
           }
         }
       }
@@ -1852,7 +1878,7 @@ export class VfxController {
           this._addParticle({
             kind: 'string', x: wx - s.dirX * (.25 + s.rng() * .9), y: 1.15 + (s.rng() - .5) * .2, z: wz - s.dirY * (.25 + s.rng() * .9),
             vx: -s.dirY * side * spd, vy: (s.rng() - .5) * .4, vz: s.dirX * side * spd,
-            life: .14, size0: .22, size1: .05, color: VFX_PALETTES.mage.stringGold, color2: VFX_PALETTES.mage.glow,
+            life: .14, size0: .22, size1: .05, color: this.palettes.mage.stringGold, color2: this.palettes.mage.glow,
           }, quality);
         }
         if (Array.isArray(s.hitPts)) {
@@ -1876,7 +1902,7 @@ export class VfxController {
           this._addParticle({
             kind: 'inkDot', x: wx + (s.rng() - .5) * .25, y: 1.05 + (s.rng() - .5) * .2, z: wz + (s.rng() - .5) * .25,
             vx: -s.dirX * 1.4 + (s.rng() - .5) * 1.2, vy: .3 + s.rng() * .8, vz: -s.dirY * 1.4 + (s.rng() - .5) * 1.2,
-            gravity: 8, life: .32 + s.rng() * .16, size0: .18, size1: .08, color: VFX_PALETTES.assassin.ink, color2: VFX_PALETTES.assassin.deep,
+            gravity: 8, life: .32 + s.rng() * .16, size0: .18, size1: .08, color: this.palettes.assassin.ink, color2: this.palettes.assassin.deep,
           }, quality);
         }
         if (s.age >= s.life && !s.resolved) {
@@ -1900,7 +1926,7 @@ export class VfxController {
             kind: 'grass', x: wx - s.dirY * side * (.35 + s.rng() * .4), y: .18 + s.rng() * .25, z: wz + s.dirX * side * (.35 + s.rng() * .4),
             vx: -s.dirY * side * (2.0 + s.rng() * 2.2) + s.dirX * 1.8, vy: 1.8 + s.rng() * 1.8, vz: s.dirX * side * (2.0 + s.rng() * 2.2) + s.dirY * 1.8,
             gravity: 7.5, life: .48 + s.rng() * .2, size0: .32, size1: .22, rot: s.rng() * TAU,
-            color: VFX_PALETTES.marksman.grass, color2: VFX_PALETTES.marksman.glow,
+            color: this.palettes.marksman.grass, color2: this.palettes.marksman.glow,
           }, quality);
         }
         if (s.age >= s.life && !s.resolved) {
@@ -2097,7 +2123,7 @@ export class VfxController {
         this._spawnLightColumn(fx.x, fx.y, '#d18a40', '#ffda82', 3, quality);
         this._spawnLightColumn(fx.toX, fx.toY, '#d18a40', '#fff6c8', 5, quality);
       } else if (fx.vfx === 'assassin_ult_blink') {
-        this._spawnLightColumn(fx.toX, fx.toY, '#8d79cf', '#ccecff', 4.2, quality);
+        this._spawnLightColumn(fx.toX, fx.toY, this.palettes.assassin.glow, this.palettes.assassin.hot, 4.2, quality);
       }
     }
 
@@ -2420,7 +2446,7 @@ export class VfxController {
 
   _spawnFighterS1(fx, quality, scaleN) {
     this.stats.fighterS1Casts++;
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((fx.id * 521 + 13) >>> 0);
     const yaw = fx.facing || 0;
     const range = fx.range || 5.5;
@@ -2494,7 +2520,7 @@ export class VfxController {
 
   _spawnFighterS2(fx, quality, scaleN) {
     this.stats.fighterS2Dashes++;
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((fx.id * 563 + 17) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
@@ -2607,7 +2633,7 @@ export class VfxController {
   }
 
   _spawnFighterS2Hit(x, y, yaw, quality, scaleN) {
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((Math.round(x * 71 + y * 137) + 5) >>> 0);
     this._addParticle({
       kind: 'flash', x, y: 1.1, z: y,
@@ -2629,7 +2655,7 @@ export class VfxController {
 
   _spawnFighterUltCast(fx, quality, scaleN) {
     this.stats.fighterUltCasts++;
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((fx.id * 613 + 31) >>> 0);
     const rad = fx.radius || 4.2;
     const yaw = fx.facing || 0;
@@ -2698,7 +2724,7 @@ export class VfxController {
     const facing = Number.isFinite(fx.facing) ? fx.facing : 0;
     this.stats.fighterUltTickFacings.push(facing);
     if (this.stats.fighterUltTickFacings.length > 32) this.stats.fighterUltTickFacings.shift();
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((fx.id * 641 + (fx.tickIdx || 0) * 53 + 7) >>> 0);
     const rad = fx.radius || 4.2;
     const fid = fx.followId ?? fx.unitId;
@@ -2738,7 +2764,7 @@ export class VfxController {
   }
 
   _spawnFighterUltEnd(x, y, radius, unitId, quality) {
-    const P = VFX_PALETTES.fighter;
+    const P = this.palettes.fighter;
     const r = makeRng((unitId * 673 + 11) >>> 0);
     const rad = radius || 4.2;
     this._addDecal({
@@ -2758,7 +2784,7 @@ export class VfxController {
 
   _spawnTankS1(fx, quality, scaleN) {
     this.stats.tankS1Dashes++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((fx.id * 97 + 11) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
@@ -2822,7 +2848,7 @@ export class VfxController {
 
   _spawnTankS1Impact(x, y, yaw, radius, seedId, quality, scaleN) {
     this.stats.tankS1Impacts++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((seedId * 131 + 29) >>> 0);
     const dx = Math.cos(yaw), dy = Math.sin(yaw);
 
@@ -2870,7 +2896,7 @@ export class VfxController {
 
   _spawnTankS2(fx, quality, scaleN) {
     this.stats.tankS2Bursts++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((fx.id * 173 + 5) >>> 0);
     const radius = fx.radius || 4.5;
     const yaw = fx.facing || 0;
@@ -2916,7 +2942,7 @@ export class VfxController {
 
   _spawnTankShieldBreak(x, y, unitId, quality, scaleN) {
     this.stats.tankShieldBreaks++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((Math.floor(this.time * 1000) + (unitId || 1) * 37) >>> 0);
     this._addDecal({ kind: 'ring', x, y, radius0: .4, radius: 2.3, life: .34, color: P.hot });
     this._addParticle({ kind: 'flash', x, y: 1.2, z: y, life: .16, size0: .9, size1: 2.1, color: '#fff8de', color2: P.hot }, quality);
@@ -2932,7 +2958,7 @@ export class VfxController {
 
   _spawnTankUlt(fx, world, quality, playerTeam, scaleN) {
     this.stats.tankUltLeaps++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((fx.id * 223 + 19) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
@@ -2970,7 +2996,7 @@ export class VfxController {
 
   _spawnTankUltLand(x, y, yaw, radius, zoneDur, seedId, quality, scaleN) {
     this.stats.tankUltLands++;
-    const P = VFX_PALETTES.tank;
+    const P = this.palettes.tank;
     const r = makeRng((seedId * 317 + 41) >>> 0);
 
     // Giant blaze flash + burst
@@ -3018,7 +3044,7 @@ export class VfxController {
   // ---- Wang Zhaojun (mage / xingli) VFX -------------------------------------
 
   _spawnMageS1Cast(fx, quality) {
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const yaw = fx.facing || 0;
     const dx = Math.cos(yaw), dy = Math.sin(yaw);
     const ox = fx.x + dx * .8, oz = fx.y + dy * .8;
@@ -3055,7 +3081,7 @@ export class VfxController {
 
   _spawnMageS1Wave(fx, quality) {
     this.stats.mageS1Waves++;
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const sx = fx.x, sy = fx.y, ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
     const dist = Math.max(.5, Math.hypot(ex - sx, ey - sy));
     const yaw = Math.atan2(ey - sy, ex - sx);
@@ -3084,7 +3110,7 @@ export class VfxController {
   }
 
   _spawnMageS1TargetHit(x, y, quality, scaleN) {
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const r = makeRng((Math.floor((x * 13 + y * 29) * 100)) >>> 0);
     // Dual expanding sound rings + ground water ripples + moonlight motes
     this._addShape({ kind: 'hoop', vertical: false, x, y: 1.15, z: y, scale0: .35, scale1: 1.9, life: .28, color: P.hot, color2: P.glow });
@@ -3098,7 +3124,7 @@ export class VfxController {
 
   _spawnMagePassiveBurst(fx, quality, scaleN) {
     this.stats.magePassiveBursts++;
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const r = makeRng((fx.id * 353 + 13) >>> 0);
     // Golden string descending sky pillar + vertical ribbon + dual sound rings + 10 stardust motes
     this._addShape({ kind: 'pillar', x: fx.x, y: 0, z: fx.y, radius0: .42, radius1: .18, height: 5.4, life: .44, color: P.accent, color2: P.hot });
@@ -3115,7 +3141,7 @@ export class VfxController {
 
   _spawnMageS2Well(fx, playerTeam) {
     this.stats.mageS2Wells++;
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const delay = fx.delay || .6;
     const radius = fx.radius || 3.4;
     // 1. Enemy/ally telegraph countdown ring
@@ -3132,7 +3158,7 @@ export class VfxController {
 
   _spawnMageS2Burst(fx, quality, scaleN) {
     this.stats.mageS2Bursts++;
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const radius = fx.radius || 3.4;
     const r = makeRng((fx.id * 401 + 7) >>> 0);
 
@@ -3169,7 +3195,7 @@ export class VfxController {
 
   _spawnMageUltCast(fx, quality, scaleN) {
     this.stats.mageUltCasts++;
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const yaw = fx.facing || 0;
     const dx = Math.cos(yaw), dy = Math.sin(yaw);
     const r = makeRng((fx.id * 463 + 23) >>> 0);
@@ -3223,7 +3249,7 @@ export class VfxController {
   }
 
   _spawnDivingGoose(tx, tz, r, quality, scaleN) {
-    const P = VFX_PALETTES.mage;
+    const P = this.palettes.mage;
     const ox = 4.2 + (r() - .5) * 1.4;
     const oz = -3.4 + (r() - .5) * 1.4;
     const startY = 7.6;
@@ -3269,7 +3295,7 @@ export class VfxController {
 
   _spawnAssassinS1(fx, quality, scaleN) {
     this.stats.assassinS1Dashes++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((fx.id * 521 + 17) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
@@ -3351,7 +3377,7 @@ export class VfxController {
   }
 
   _spawnAssassinS1Hit(x, y, yaw, quality, scaleN) {
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((Math.floor((x * 31 + y * 17) * 100) + 9) >>> 0);
     this._addParticle({ kind: 'crescent', x, y: 1.05, z: y, life: .18, size0: .85, size1: 1.85, rot: yaw, color: P.hot, color2: P.steel }, quality);
     for (let i = 0; i < scaleN(5); i++) {
@@ -3366,7 +3392,7 @@ export class VfxController {
 
   _spawnAssassinS2Cast(fx, quality, scaleN) {
     this.stats.assassinS2Casts++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((fx.id * 563 + 11) >>> 0);
     const yaw = fx.facing || 0;
     const spread = fx.spread || (16 * Math.PI / 180);
@@ -3400,7 +3426,7 @@ export class VfxController {
 
   _spawnAssassinS2Dagger(fx, quality) {
     this.stats.assassinS2Daggers++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const sx = fx.x, sy = fx.y, ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
     const dist = Math.max(.4, Math.hypot(ex - sx, ey - sy));
     const yaw = Number.isFinite(fx.facing) ? fx.facing : Math.atan2(ey - sy, ex - sx);
@@ -3421,7 +3447,7 @@ export class VfxController {
 
   _spawnAssassinS2Stuck(x, y, yaw, seedId, quality) {
     this.stats.assassinS2Stuck++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((seedId * 631 + 3) >>> 0);
     // Slanted dagger stuck in ground for 0.55s + ground ink blot
     this._addShape({
@@ -3441,7 +3467,7 @@ export class VfxController {
 
   _spawnAssassinS2Hit(x, y, yaw, seedId, quality, scaleN) {
     this.stats.assassinS2Hits++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((seedId * 647 + 19) >>> 0);
     // White->cold-steel flash + sharp cross glint (0.14s) + dense ink smoke burst + 5 splashed ink dots
     this._addParticle({ kind: 'flash', x, y: 1.1, z: y, life: .14, size0: .7, size1: 1.6, color: '#ffffff', color2: P.steel }, quality);
@@ -3466,7 +3492,7 @@ export class VfxController {
 
   _spawnAssassinUltCast(fx, world, quality, playerTeam) {
     this.stats.assassinUltCasts++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((fx.id * 677 + 29) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const tx = fx.targetX ?? fx.toX ?? fx.x, ty = fx.targetY ?? fx.toY ?? fx.y;
@@ -3522,7 +3548,7 @@ export class VfxController {
 
   _spawnAssassinUltStrike(sx, sy, tx, ty, yaw, seedId, quality, scaleN) {
     this.stats.assassinUltStrikes++;
-    const P = VFX_PALETTES.assassin;
+    const P = this.palettes.assassin;
     const r = makeRng((seedId * 719 + 43) >>> 0);
 
     // 1. Ultra-thin incandescent-white -> cyan-steel flash ribbon from origin to target
@@ -3588,7 +3614,7 @@ export class VfxController {
       this._addParticle({
         kind: 'inkDot', cinnabar: true, x: tx, y: 1.15, z: ty,
         vx: Math.cos(a) * spd, vy: 2.6 + r() * 3.0, vz: Math.sin(a) * spd,
-        gravity: 9.5, life: .62 + r() * .22, size0: .3, size1: .14, color: P.cinnabar, color2: '#ff4a3a',
+        gravity: 9.5, life: .62 + r() * .22, size0: .3, size1: .14, color: P.cinnabar, color2: P.hot,
       }, quality);
     }
 
@@ -3611,7 +3637,7 @@ export class VfxController {
 
   _spawnMarksmanS1Cast(fx, quality, scaleN) {
     this.stats.marksmanS1Casts++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((fx.id * 761 + 13) >>> 0);
     const yaw = fx.facing || 0;
     const dx = Math.cos(yaw), dy = Math.sin(yaw);
@@ -3664,7 +3690,7 @@ export class VfxController {
 
   _spawnMarksmanS1Arrow(fx, quality) {
     this.stats.marksmanS1Arrows++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const sx = fx.x, sy = fx.y, ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
     const dist = Math.max(.5, Math.hypot(ex - sx, ey - sy));
     const yaw = Number.isFinite(fx.facing) ? fx.facing : Math.atan2(ey - sy, ex - sx);
@@ -3685,7 +3711,7 @@ export class VfxController {
 
   _spawnMarksmanS1Stuck(x, y, yaw, seedId, quality, scaleN) {
     this.stats.marksmanS1Stuck++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((seedId * 811 + 17) >>> 0);
     // Missed arrow embeds slanted into ground for 0.7s (pitch -0.62) + dust & grass kickup
     this._addShape({
@@ -3712,7 +3738,7 @@ export class VfxController {
 
   _spawnMarksmanS1Hit(x, y, yaw, seedId, quality, scaleN) {
     this.stats.marksmanS1Hits++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((seedId * 823 + 31) >>> 0);
 
     // 1. Directional white->cyan flash + 6 cyan shards + radius 1.5 pale-cyan ground shock ring
@@ -3759,7 +3785,7 @@ export class VfxController {
 
   _spawnMarksmanS2Cast(fx, quality, scaleN) {
     this.stats.marksmanS2Rolls++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((fx.id * 853 + 7) >>> 0);
     const sx = fx.startX ?? fx.x, sy = fx.startY ?? fx.y;
     const ex = fx.toX ?? fx.x, ey = fx.toY ?? fx.y;
@@ -3799,7 +3825,7 @@ export class VfxController {
 
   _spawnMarksmanS2Land(fx, quality) {
     this.stats.marksmanS2Lands++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((fx.id * 877 + 19) >>> 0);
     // Landing 2 light dust + 2 drifting white feathers + bowstring-ready flash & cyan-gold ring
     for (let i = 0; i < 2; i++) {
@@ -3824,7 +3850,7 @@ export class VfxController {
 
   _spawnMarksmanUltCast(fx, quality, scaleN) {
     this.stats.marksmanUltCasts++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const r = makeRng((fx.id * 907 + 23) >>> 0);
     const yaw = fx.facing || 0;
 
@@ -3875,7 +3901,7 @@ export class VfxController {
 
   _spawnMarksmanUltWave(fx, quality) {
     this.stats.marksmanUltWaves++;
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const radius = fx.radius || 5;
     const r = makeRng((fx.id * 941 + (fx.wave || 0) * 89 + 17) >>> 0);
     // Real slant direction from caster to zone center
@@ -3900,7 +3926,7 @@ export class VfxController {
   }
 
   _spawnRainArrow(tx, tz, sxDir, szDir, delay, useGrass, r, quality, impact = false) {
-    const P = VFX_PALETTES.marksman;
+    const P = this.palettes.marksman;
     const startY = 10.0;
     const slantDist = 3.2;
     const ox = -sxDir * slantDist, oz = -szDir * slantDist;

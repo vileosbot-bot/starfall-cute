@@ -405,9 +405,9 @@ export function buffModel(world){
   if(p.reductionTimer>0)add('reduction','伤害减免','减','good',p.reductionTimer,null,1,`所受伤害降低 ${Math.round(p.reduction*100)}%`);
   if(p.attackBuffTimer>0)add('attack-speed','攻速提升','速','good',p.attackBuffTimer,null,1,`攻击速度 +${Math.round(p.attackBuff*100)}%`);
   if(p.hasteTimer>0)add('haste','移速提升','疾','good',p.hasteTimer,null,1,`移动速度 +${Math.round(p.hasteAmount*100)}%`);
-  if(p._empoweredUntil>now)add('empowered','重斧就绪','斧','good',p._empoweredUntil-now,4,1,'下一次普攻变为重斧');
+  if(p._empoweredUntil>now)add('empowered','奶瓶锤就绪','锤','good',p._empoweredUntil-now,4,1,'下一次普攻变为奶瓶重锤');
   if(p._critUntil>now)add('crit','必定暴击','暴','good',p._critUntil-now,null,1,'下一次普攻必定暴击');
-  if(p.heroId==='marksman'&&p._passiveUntil>now&&p._passiveStacks>0)add('passive-stacks','猿臂连射','连','good',p._passiveUntil-now,3,p._passiveStacks,'每层提高攻击速度，满层提高移速');
+  if(p.heroId==='marksman'&&p._passiveUntil>now&&p._passiveStacks>0)add('passive-stacks','泡泡连射','泡','good',p._passiveUntil-now,3,p._passiveStacks,'每层提高攻击速度，满层提高移速');
   return normalizeBuffs(entries);
 }
 
@@ -932,8 +932,10 @@ function installCombatFeedback(document, readGame, portraitURL) {
       banner.className = `kill-banner${active.sticky ? '' : ' is-personal'} ${active.tone}${active.assist ? ' is-assist' : ''}${active.first ? ' first' : ''}`;
       banner.dataset.feedbackOwned = '1';
       banner.dataset.killEventId = String(active.eventId ?? '');
-      text.textContent = active.text;
-      first.hidden = !active.first;
+      text.textContent = active.assist || active.kind === 'first'
+        ? active.text.replace(' 击杀了 ', ' 拍倒了 ') : active.text;
+      first.textContent = active.first ? '首杀啦' : active.sticky ? '歇歇爪' : active.assist ? '好搭档' : '击个爪';
+      first.hidden = false;
       face(killer, active.killerHeroId);
       face(victim, active.victimHeroId);
       banner.hidden = false;
@@ -1551,36 +1553,39 @@ function installSettleAndBoard(document, readGame, portraitURL) {
 
 // Original 32-unit outlines in Q, E, R, passive order. Both screens use
 // iconSVG's existing canvas so button handlers and keyboard labels stay intact.
+const skillInk = {
+  tank: '#c7edff', fighter: '#ffe5a1', mage: '#ffb6dc', marksman: '#86ecff', assassin: '#e2baff',
+};
 const skillPaths = {
   tank: [
-    'M3 10h6M2 16h7M4 22h6M12 7l9-3 8 4-2 12-7 8-7-8zM17 11l6 5-6 5',
-    'M16 3L4 8l2 12 10 9 10-9 2-12zM8 13l6 3m10-3-6 3M12 22l4-3 4 3',
-    'M8 4h16l-2 11-6 6-6-6zM16 7v9m-3-3 3 3 3-3M3 17l5 5-5 3 10 2m16-10-5 5 5 3-10 2',
-    'M16 3l7 7-7 8-7-8zM9 16c-11 6 25 6 14 0M5 19c-12 12 34 12 22 0'
+    'M3 11h5M2 16h6M4 21h5M12 8l8-4 9 4q0 14-9 20-8-5-8-20zM17 12l5 4-5 4',
+    'M16 3L4 8q0 15 12 21Q28 23 28 8zM16 22l-6-6c-3-5 3-8 6-4 3-4 9-1 6 4z',
+    'M8 4h16q0 11-8 16Q8 15 8 4zM16 8v7m-3-3 3 3 3-3M3 17l5 5-5 3 10 2m16-10-5 5 5 3-10 2',
+    'M28 16a12 12 0 1 1-24 0 12 12 0 1 1 24 0q0 9-8 9c-13 0-13-17-3-16 9 1 7 12 1 11-5 0-4-6-1-5'
   ],
   fighter: [
-    'M5 28L24 4M14 8Q24 13 28 22L18 25Q20 16 9 14zM5 23l5 5',
-    'M3 25Q6 8 26 5L15 13l5 1zM13 27l13-12-1 6 4-1-8 7',
-    'M5 18A12 12 0 0 1 24 7l-1-5m1 5-6 1M27 14A12 12 0 0 1 8 25l1 5m-1-5 6-1M10 18l9-9-1 6 5-1-9 9 1-6z',
-    'M5 26l5-7 4 4 6-9 3 4 5-12M21 8l7-2 1 7M4 16l8-11m-2 10 6-8'
+    'M12 8h14v13q0 3-3 3h-8q-3 0-3-3zM15 8q0-3 2-3a2 2 0 0 1 4 0q2 0 2 3M12 13h6m-6 5h4M19 24v5M4 11h4m-6 5h6m-4 5h4',
+    'M3 12h8M2 17h6M3 22h5M10 23l12-14 7 6-12 14zM24 10l1-5 5 4-2 5M13 20l4 3',
+    'M5 18A12 12 0 0 1 24 7l-1-5m1 5-6 1M27 14A12 12 0 0 1 8 25l1 5m-1-5 6-1M16 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',
+    'M16 3C13 9 6 14 6 19a10 10 0 0 0 20 0C26 14 19 9 16 3zM11 19h10m-5-5v10'
   ],
   mage: [
-    'M3 22Q11 3 19 17T29 9M3 15Q9 3 16 9M7 25q5-9 10-3M23 3v9m-4-5h8',
-    'M28 13C25-2 3 3 4 17s22 14 21 1-16-10-14-1q2 6 7 2M15 15l3 4-4 2',
-    'M3 7l13 6 13-6-7 10-6 2-6-2zM16 3v6M4 21l12 7 12-7M16 19v5',
-    'M7 21V8l13-4v12M7 21a3 3 0 1 1-3-3h3M20 16a3 3 0 1 1-3-3h3M23 11q6 6-1 11M27 8q8 11-6 19'
+    'M4 28l13-13m-10 8 3 3M21 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM5 6v8m-4-4h8',
+    'M16 9C5-5-4 16 9 16 0 27 16 34 16 23 26 34 35 16 23 16 34 5 16-2 16 9zM20 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+    'M16 24Q6 14 16 3q10 11 0 21zM16 25Q4 24 3 11l7 4m6 10q12-1 13-14l-7 4M6 28h20',
+    'M16 28V15M16 25Q5 25 4 16q10 0 12 9zm0 0q11 0 12-9-10 0-12 9zM16 15C-1 5 14 0 16 7c2-7 17-2 0 8z'
   ],
   marksman: [
-    'M5 27L27 5l-2 8-6-6 8-2M5 21v6h6M3 9Q23 9 23 29L10 22z',
-    'M2 19L17 4l-2 8 14-4-11 10-8 2 4-5zM8 28l9-6 7-2-5 6z',
-    'M16 3v25m-4-6 4 6 4-6M4 6l4 18-5-5m5 5 2-7M28 6l-4 18 5-5m-5 5-2-7',
-    'M3 7h18l-4-4m4 4-4 4M7 16h22l-5-4m5 4-5 4M3 25h18l-4-4m4 4-4 4'
+    'M3 10h18v9H12l-2 8H4l2-8H3zM8 10V6h9v4M21 13h7m-7 4h5M8 15h5',
+    'M3 18Q9 6 18 12t11-4q0 15-13 14Q7 20 3 26zM6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    'M16 3Q6 15 16 16 26 15 16 3zM6 10q-8 10 0 10t0-10zM26 10q-8 10 0 10t0-10zM3 25q5-3 13 0t13 0',
+    'M15 20a6 6 0 1 1-12 0 6 6 0 1 1 12 0M28 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0M26 24a3 3 0 1 1-6 0 3 3 0 1 1 6 0'
   ],
   assassin: [
-    'M2 24L22 4l-5 11 13-6-20 19 5-11zM4 14l6-7m12 18 6-7',
-    'M3 8l10 5 1 10-8-6zM16 2l4 10-4 8-4-8zM29 8l-10 5-1 10 8-6zM13 27h6',
-    'M5 4l11 6 10 14-4 2L8 12zM27 4l-11 6-10 14 4 2 14-14zM4 20l10 9m14-9-10 9',
-    'M5 19L20 4l7 1-1 7-15 15 2-10zM13 17l9-8M3 27l4-4m10 5 10-10'
+    'M3 12h8m-9 5h5M5 28l7-7m-5-4 9 9M9 19L21 7l8-4-3 9-12 12',
+    'M3 8l10 5 1 10-8-6zM16 2l4 10-4 8-4-8zM29 8l-10 5-1 10 8-6zM13 27q3 3 6 0',
+    'M4 4l8 3 13 15-4 3L7 12zM28 4l-8 3-4 5m-4 4-6 6 4 3 6-6m5-5 4-3zM4 20l10 9m14-9-10 9',
+    'M20 4a12 12 0 1 0 8 18Q11 23 20 4zM24 4l1 5 5 1-5 2-1 5-2-5-4-2 4-1z'
   ]
 };
 
@@ -1591,7 +1596,7 @@ export function decorateSkillIcons(container, heroId) {
     const slot = button.dataset.detailSkill ?? button.dataset.skill;
     const path = paths[slot === 'passive' ? 3 : Number(slot)];
     const svg = button.querySelector('svg');
-    if (svg && path) svg.innerHTML = `<path d="${path}" stroke="var(--skill-ink)" stroke-width="2.1"/>`;
+    if (svg && path) svg.innerHTML = `<path d="${path}" fill="none" stroke="${skillInk[heroId]}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"/>`;
   }
 }
 
