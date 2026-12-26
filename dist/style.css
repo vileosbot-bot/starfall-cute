@@ -1453,10 +1453,9 @@ kbd{border-radius:7px}
 #selection .difficulty-seg{border-color:var(--pet-edge)}
 #selection .skill-tags i{color:#ffe1ef;background:#ff99ca22;border-color:#ffbadf66}
 #selection .detail-skills .detail-skill{border-color:var(--pet-edge)}
-#selection .detail-skills .detail-skill.selected{border-color:var(--cyan);box-shadow:0 0 12px #9ff6ee80}
 
 /* 萌宠选人 · 爪印只作装饰，不占用卡片或标题的文字空间 */
-#selection,#modal.result-modal,.vstick-knob{
+#selection,#match-loading,#modal.result-modal,.vstick-knob{
   --pet-paw:
     radial-gradient(ellipse 28% 25% at 50% 69%,currentColor 88%,transparent),
     radial-gradient(ellipse 12% 16% at 15% 42%,currentColor 85%,transparent),
@@ -1503,4 +1502,32 @@ kbd{border-radius:7px}
   background:linear-gradient(120deg,#57386e88,#2a2049aa);
 }
 #selection .skill-tags i{border-radius:999px}
-#selection .stage-arrow{box-shadow:inset 0 2px #ffffff38,0 4px 12px #17092755}
+
+/* 选人舞台的爪印与星点置于模型下方，给两侧切换按钮留白。 */
+#selection .stage-stars{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 55%,#ffb1d831,transparent 64%),
+    radial-gradient(circle,#fff5cb 1px,transparent 2px) 0 0/31% 43%,
+    radial-gradient(circle,#ffd7eeaa 1px,transparent 2px) 12% 22%/23% 37%;
+}
+#selection .stage-stars::before,#selection .stage-stars::after{
+  content:"";position:absolute;top:22%;left:15%;
+  width:clamp(16px,6%,38px);aspect-ratio:1;
+  color:#ffbfdf99;background:var(--pet-paw);transform:rotate(-24deg);
+}
+#selection .stage-stars::after{left:auto;right:15%;transform:rotate(24deg)}
+#selection .stage-arrow{
+  box-shadow:inset 0 2px #ffffff38,0 4px 12px #17092755;
+  background:linear-gradient(#694d86,#402959);
+  border-color:#ffcfebaa;
+}
+#selection .hero-card[aria-selected="false"]:enabled:is(:hover,:focus-visible){
+  border-color:#ffcee7;
+  background:linear-gradient(115deg,#604570,#39335f);
+}
+#selection .stage-plate small,#selection .selection-header p{color:#ecdaf9}
+#selection .detail-skills button.detail-skill.selected{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 2px #382a58,0 0 0 3px var(--cyan),0 0 14px #9ff6ee77;
+}
