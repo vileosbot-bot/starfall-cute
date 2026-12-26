@@ -2310,6 +2310,11 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   #modal.scoreboard-modal .sb-compare{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+/* Use the overlay's safe area before the shop note needs to scroll. */
+@media (orientation:landscape) and (max-height:700px){
+  #modal.shop-modal{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)))}
+}
+
 /* Leave a clear aiming lane above the bottom HUD on short desktop landscapes. */
 @media (orientation:landscape) and (min-width:901px) and (max-height:700px){
   #battle:has(.sk.aiming):not([hidden]) ~ #toast{

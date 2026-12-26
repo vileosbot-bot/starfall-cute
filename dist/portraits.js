@@ -280,10 +280,31 @@ const ICONS={
  close:'<path d="M6 6L26 26M26 6L6 26"/>',
  pause:'<path d="M8 5H12V27H8ZM20 5H24V27H20Z"/>',
 };
+// Exact item IDs have their own silhouettes. Keep the generic glyphs for abilities and loose aliases.
+const ITEM_ICONS={
+ boots:'<path d="M4 16Q8 19 12 13L15 12L20 18L26 19Q29 20 29 25H4Z M4 22Q16 24 28 22"/><path d="M5 11C2 11 2 6 6 6C7 2 13 2 14 7C18 7 18 11 15 11Z"/>',
+ boots_guard:'<path d="M5 4H16V16L24 18Q29 19 29 25V28H4V22L6 18Z"/><path d="M5 21Q7 11 15 12Q22 12 24 20Q19 25 6 24Z M11 15L16 14L19 18L16 21L11 20Z M11 20L8 23M19 18L23 19"/>',
+ boots_arcane:'<path d="M6 17V27H28V24Q28 21 23 20L17 17"/><path d="M4 4H20M4 18H20M6 4C6 8 9 9 12 11C9 13 6 14 6 18M18 4C18 8 15 9 12 11C15 13 18 14 18 18M9 6H15M9 16L12 14L15 16"/>',
+ boots_fury:'<path d="M6 15Q2 4 5 3Q9 2 12 13C12 7 15 2 18 3Q21 5 15 15"/><path d="M5 15H16L19 20L25 20Q29 20 29 25Q28 28 23 28H5Z M8 23H13M9 19H14"/>',
+ starfall_blade:'<path d="M5 27L18 11L21 13L8 29Z"/><path d="M4 10C10 3 22 2 27 10C30 15 30 21 26 26C27 17 24 12 17 10C12 8 8 8 4 10Z"/>',
+ sunchaser_bow:'<path d="M3 11H22V18H15L11 21L9 28H4L7 18H3Z M6 8H13Q15 8 15 11M19 11V18 M21 13H25V16H22"/><circle cx="27" cy="6" r="2.5"/><circle cx="29" cy="20" r="1.5"/>',
+ blood_scythe:'<path d="M14 18Q18 10 16 2Q24 7 19 18 M14 23V29H18V23"/><path d="M3 14Q10 15 16 20Q22 15 29 14L26 23Q23 19 20 24Q16 20 12 24Q9 19 6 23Z"/>',
+ piercing_spear:'<path d="M5 25Q10 11 28 3Q25 18 13 27Q9 30 5 25Z M10 16Q14 16 18 22M15 11Q19 11 23 16M21 7L25 10"/>',
+ phantom_edge:'<path d="M9 6C8 3 12 2 14 4C16 1 21 2 21 6C26 4 29 8 26 11L22 14"/><path d="M7 8L22 14L18 23L3 17Z M8 10L5 16M20 15L17 21 M10 20L7 28Q8 30 11 29L14 22"/>',
+ astral_staff:'<circle cx="20" cy="10" r="7"/><path d="M20 6V10L23 12 M14 14L4 27L7 29L17 17"/>',
+ void_crown:'<path d="M3 11L11 16L16 9L21 16L29 11L25 25H7Z M7 21H25"/><path d="M22 2L23.5 5.5L27 7L23.5 8.5L22 12L20.5 8.5L17 7L20.5 5.5Z"/>',
+ winter_scepter:'<path d="M10 29L16 17"/><circle cx="19" cy="11" r="6"/><path d="M13 10L7 7L8 14L14 13 M24 8L29 6L28 13L25 12 M16 11Q18 7 20 11Q21 14 23 11"/>',
+ sage_codex:'<path d="M3 7Q10 5 16 11Q23 5 29 7V25Q21 23 16 28Q10 23 3 25Z M16 11V28"/><path d="M6 18C3 13 8 12 9 15C10 10 15 13 12 17Q14 22 9 20Q5 22 6 18Z M20 14L25 12M20 18L25 16"/>',
+ guardian_plate:'<path d="M11 8C11 2 21 2 21 8 M10 8H22Q21 14 26 17L27 28H5L6 17Q11 14 10 8Z"/><path d="M20 18C19 14 12 14 11 19C10 24 17 26 20 22C22 19 17 17 15 19Q14 22 17 21"/>',
+ starweave_cloak:'<path d="M10 11C5 5 8 1 11 4L15 8M17 8L21 3Q25 2 23 10"/><path d="M9 12Q16 5 23 12L29 27Q25 25 22 28Q18 26 15 29Q11 26 5 28Z M10 12L16 17L22 12M16 17L12 25"/>',
+ undying_heart:'<path d="M12 8V7Q12 5 14 5V4Q14 2 16 2Q18 2 18 4V5Q20 5 20 7V8 M9 8H23V12H9Z"/><path d="M11 12Q8 17 8 20V25Q8 29 12 29H20Q24 29 24 25V20Q24 17 21 12Z M18 17H23M20 21H24M18 25H23"/>',
+ thorn_mail:'<path d="M16 5L20 3L21 7L27 5L26 10L30 10L27 19Q24 25 16 29Q7 25 5 19L2 10L7 11L6 5L12 8L13 3Z"/><path d="M8 18Q9 12 16 13L19 11V15L25 17L22 20Q13 25 8 18Z M19.5 17H19.6"/>',
+};
 /** Small line-art icons; accepts item and ability identifiers as loose aliases. */
 export function iconSVG(name, {size=32,color='currentColor'}={}) {
   let key=String(name||'magic').toLowerCase();
-  if(!ICONS[key]) {
+  const item=typeof name==='string' && Object.hasOwn(ITEM_ICONS,name) ? ITEM_ICONS[name] : null;
+  if(!item && !ICONS[key]) {
     if(/boot|shoe/.test(key)) key='boots'; else if(/plate|armor|mail|guard/.test(key)) key='armor';
     else if(/cloak|weave/.test(key)) key='cloak'; else if(/heart|blood|life|heal/.test(key)) key='heart';
     else if(/blade|sword|scythe/.test(key)) key='sword'; else if(/spear|pierc/.test(key)) key='spear';
@@ -292,7 +313,7 @@ export function iconSVG(name, {size=32,color='currentColor'}={}) {
   }
   const s=Math.max(8,Math.min(256,Number(size)||32));
   const c=String(color).replace(/[<>"']/g,'');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[key]}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 32 32" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item || ICONS[key]}</svg>`;
 }
 
 // Selection ratings from orig-ref/index.html, fH / Ad / hH.
