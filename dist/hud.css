@@ -781,7 +781,7 @@
 }
 
 /* 横屏比分与右上操作区 */
-@media(orientation:landscape) and (max-width:920px){
+@media(orientation:landscape) and (max-width:1024px){
   .sb-team>span,.hud-top-right .icon-button small{display:none}
   /* 战绩与补刀始终显示；紧凑布局而不是隐藏数字。 */
   .hud-top-right .kda{display:flex;gap:4px}
