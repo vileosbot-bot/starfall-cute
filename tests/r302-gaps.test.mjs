@@ -8,7 +8,7 @@ const asset = name => readFileSync(new URL('../dist/' + name, import.meta.url), 
 const app = asset('app.js');
 const concepts = {
   tank: [/率先接敌.*队友/, /Q 或 R.*击飞.*E.*护盾.*第三击.*减速/],
-  fighter: [/近战.*换血/, /E.*普攻.*回复.*R.*减伤/],
+  fighter: [/近战.*换血/, /E 团子冲锋贴近对手.*普攻.*回复.*R.*减伤/],
   mage: [/法术.*控制/, /E.*R.*Q.*三层.*眩晕/],
   marksman: [/远距离.*持续火力/, /攻速.*E.*必暴.*R/],
   assassin: [/落单.*爆发/, /爪印林.*低血量.*击杀或助攻.*Q、E/]

@@ -429,7 +429,7 @@ function skillNumbers(h,s){
 function radarSVG(values,labels){
   const n=values.length,pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI*2/n;return `${(60+Math.cos(a)*r).toFixed(1)},${(60+Math.sin(a)*r).toFixed(1)}`;};
   const grid=[14,28,42].map(r=>`<polygon points="${values.map((_,i)=>pt(i,r)).join(' ')}" fill="none" stroke="#7f95c044"/>`).join('');
-  return `<svg class="radar" viewBox="-14 -6 148 132" aria-hidden="true">${grid}${values.map((_,i)=>`<line x1="60" y1="60" x2="${pt(i,42).split(',')[0]}" y2="${pt(i,42).split(',')[1]}" stroke="#7f95c033"/>`).join('')}<polygon points="${values.map((v,i)=>pt(i,42*v/5)).join(' ')}" fill="#e7bd5540" stroke="#f1cf7a" stroke-width="1.5"/>${labels.map((t,i)=>{const [x,y]=pt(i,54).split(',');return `<text x="${x}" y="${y}" font-size="9.5" fill="#b9c8e2" text-anchor="middle" dominant-baseline="middle">${t}</text>`;}).join('')}</svg>`;
+  return `<svg class="radar" viewBox="-32 -31 184 181" aria-hidden="true">${grid}${values.map((_,i)=>`<line x1="60" y1="60" x2="${pt(i,42).split(',')[0]}" y2="${pt(i,42).split(',')[1]}" stroke="#7f95c033"/>`).join('')}<polygon points="${values.map((v,i)=>pt(i,42*v/5)).join(' ')}" fill="#e7bd5540" stroke="#f1cf7a" stroke-width="1.5"/>${labels.map((t,i)=>{const [x,y]=pt(i,68).split(',');return `<text x="${x}" y="${y}" font-size="21" fill="#b9c8e2" text-anchor="middle" dominant-baseline="middle">${t}</text>`;}).join('')}</svg>`;
 }
 const contrastInk = hex => {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
@@ -445,7 +445,7 @@ const SELECTION_GUIDANCE = {
   },
   fighter: {
     roleBrief:'擅长近战，边路换血时用奶瓶重锤回复生命。',
-    tip:'用 E 滚近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌方团子塔。'
+    tip:'用 E 团子冲锋贴近对手，每次施放技能后接普攻回复生命。R 能减伤，转圈时也要避开敌方团子塔。'
   },
   mage: {
     roleBrief:'用花环聚敌，再用范围法术控制整片战场。',
@@ -575,8 +575,8 @@ function showDifficulty(value,{locked=false}={}){
   const controls=$('#difficulty'), output=$('#coop-difficulty');
   if(role){
     controls.hidden=guest;
-    controls.setAttribute('aria-label','人机难度');
-    $('#difficulty-label').textContent='人机难度';
+    controls.setAttribute('aria-label','AI小伙伴难度');
+    $('#difficulty-label').textContent='AI小伙伴难度';
     output.hidden=!guest;
     if(guest)output.textContent=difficultyNames[value];
   }
@@ -585,7 +585,7 @@ function showDifficulty(value,{locked=false}={}){
     if(role)btn.disabled=locked||guest;
   });
   $('#difficulty-description').textContent=guest?'由房主设置':role==='host'
-    ?locked?'人机难度已锁定':'由你为本局统一设置':difficultyDescriptions[value];
+    ?locked?'AI小伙伴难度已锁定':'由你为本局统一设置':difficultyDescriptions[value];
 }
 $$('[data-difficulty]').forEach(btn=>btn.addEventListener('click',()=>{
   if(coopBridge?.role){

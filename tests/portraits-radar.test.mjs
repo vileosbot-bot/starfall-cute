@@ -318,7 +318,7 @@ test('comparison uses the same five axes and persists through hero and skill ref
     assert.ok(y+Number(score.attributes.dy)+6 < box.y+box.height);
   }
   observer.refresh();
-  assert.equal(chart.viewBox.baseVal.height,138);
+  assert.equal(chart.viewBox.baseVal.height,197);
   assert.ok(chart.axisLabels.every(axis => axis.children.length === 1));
   assert.ok(enemyNumbers().every(value => value === undefined));
   assert.equal(foe.chart,null);

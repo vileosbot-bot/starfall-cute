@@ -1525,9 +1525,9 @@ export function heroRadarSVG(hero) {
     `<polygon points="${points(radarVertices(maxima,r))}" fill="none" stroke="#7f95c044"/>`).join('');
   const spokes = radarVertices(maxima).map(({x,y}) =>
     `<line x1="60" y1="60" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#7f95c033"/>`).join('');
-  const labels = radarVertices(maxima,56).map(({x,y}, i) =>
-    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10" fill="#b9c8e2" text-anchor="middle" dominant-baseline="middle">${RADAR_AXES[i].label}</text>`).join('');
-  return `<svg class="radar" viewBox="-14 -6 148 126" role="img" aria-label="${description}">${rings}${spokes}<polygon points="${points(radarVertices(values))}" fill="#e7bd5540" stroke="#f1cf7a" stroke-width="1.5"/>${labels}</svg>`;
+  const labels = radarVertices(maxima,68).map(({x,y}, i) =>
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="21" fill="#b9c8e2" text-anchor="middle" dominant-baseline="middle">${RADAR_AXES[i].label}</text>`).join('');
+  return `<svg class="radar" viewBox="-32 -36 184 185" role="img" aria-label="${description}">${rings}${spokes}<polygon points="${points(radarVertices(values))}" fill="#e7bd5540" stroke="#f1cf7a" stroke-width="1.5"/>${labels}</svg>`;
 }
 
 // renderSelected replaces the direct children on both hero and skill changes.

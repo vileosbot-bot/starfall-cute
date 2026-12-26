@@ -568,11 +568,11 @@ export function observeRadarComparison(root) {
         box.height += 12;
       }
       scoreLabels = ownScores ? Array.from(chart.querySelectorAll('text'), (axis, i) => {
-        if (i === 0) axis.setAttribute('y', Number(axis.getAttribute('y'))-4);
+        if (i === 0) axis.setAttribute('y', Number(axis.getAttribute('y'))-10);
         const label = root.createElementNS(svgNS, 'tspan');
         label.setAttribute('data-radar-scores', '');
         label.setAttribute('x', axis.getAttribute('x'));
-        label.setAttribute('dy', '11');
+        label.setAttribute('dy', '24');
         label.textContent = String(ownScores[i]);
         axis.append(label);
         return label;
@@ -688,7 +688,7 @@ const portraitFramePresentation = `
   }
   #hero-detail .radar text {
     fill: #e3eaf6;
-    font-size: 11px;
+    font-size: 21px;
     font-weight: 600;
     paint-order: stroke;
     stroke: #0d192e;

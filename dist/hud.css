@@ -2285,7 +2285,7 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
     & .selection-hero-tip{grid-area:tip;align-self:start}
     & .selection-note{grid-area:note}
     & .ability{grid-area:attrs;display:flex;flex-direction:column;justify-content:start;gap:2px}
-    & .ability .radar{width:60px}
+    & .ability .radar{width:90px}
     & .stat-grid{width:100%;flex:none;gap:1px 5px;font-size:11px}
     & .ability .radar-compare{flex:none;max-width:100%;gap:2px;font-size:10px}
   }
@@ -2364,3 +2364,23 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 }
 #toast{z-index:70;pointer-events:none}
 .skill-cluster .sk-attack small{bottom:2px}
+/* Keep Q/E/R captions inside the button; leave the attack and utility labels alone. */
+#app #battle #hud #skill-controls .sk-skill small{
+  bottom:34%;padding-inline:1px;font-size:clamp(8px,calc(var(--sk) / 6),10px);
+  line-height:1.15;letter-spacing:-.02em;background:#30243e;text-shadow:none;
+}
+/* Reserve the upper half for the icon, lock or cooldown, clear of the caption. */
+.skill-cluster .sk-skill .skill-art{inset:4% 17% auto auto;margin:0;width:42%;height:42%;transform:none}
+.skill-cluster .sk-skill.on-cooldown .cooldown{
+  inset:7% 0 auto 28%;padding:0;font-size:clamp(12px,calc(var(--sk) * var(--sk-d,1) * .27),18px);
+}
+.skill-cluster .sk-skill.locked .sk-lock{background-position:50% 7%;background-size:42%}
+@media (orientation:landscape) and (min-width:1000px) and (min-height:531px) and (max-height:700px){
+  body:not([data-coop-role]) #selection #hero-detail .ability .radar{width:112px}
+}
+#shop-inventory button[data-sell]:not(:disabled){padding-bottom:16px}
+#shop-inventory button[data-sell] > small{bottom:2px;line-height:11px}
+#shop-grid .item-meta .shoe-stage{
+  flex:none;padding-inline:3px;border-radius:6px;background:#392949;color:#ffe5a3;
+  font-size:11px;line-height:14px;letter-spacing:.04em;
+}
