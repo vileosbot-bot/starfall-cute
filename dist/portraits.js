@@ -127,6 +127,58 @@ function bodyAssassin(skin,h) {
     oval(183,344,24,20,skin,5) + oval(93,338,25,22,skin,5);
 }
 
+// Square thumbnails show y=50…370. Keep the scene behind the silhouette
+// and the frame charms in the open space beside the hands.
+const SCENES = {
+  tank: {
+    sky:'#69c7ff', base:'#ffe4ee',
+    draw:() => pair(() =>
+      path('M0 99Q8 82 24 92C22 51 75 54 75 83Q103 75 108 109H0Z','#fff',0) +
+      path('M0 332Q9 308 30 317C39 284 87 301 85 337L124 420H0Z','#fff',0) +
+      sparkle(35,139,12) + sparkle(94,62,7)),
+  },
+  fighter: {
+    sky:'#ffac9d', base:'#fff1bc',
+    draw:() => pair(() => `<g transform="translate(43 99) rotate(-25)" stroke="#d77972">
+      <rect x="-17" y="-13" width="34" height="44" rx="10" fill="#fffaf0" stroke-width="3"/>
+      ${path('M-11 -16Q-12 -24 -5 -25C-10 -42 10 -42 5 -25Q12 -24 11 -16Z','#ffe379',3)}
+      <rect x="-19" y="-18" width="38" height="10" rx="5" fill="#93eee6" stroke-width="3"/>
+      ${path('M0 20C-22 6 -5 -1 0 7C5 -1 22 6 0 20','#ff8495',0)}</g>` +
+      sparkle(89,78,11) + oval(26,151,5,5,'white') +
+      path('M0 283Q46 240 87 288L116 420H0Z','#ffdbcb',0)),
+  },
+  mage: {
+    sky:'#ffc2e2', base:'#fff6b9',
+    draw:() => pair(() =>
+      path('M0 193Q14 167 32 189Q61 162 87 212V420H0Z','#a0ebc6',0) +
+      path('M33 333Q9 209 37 158M27 247Q45 226 48 207','none',4,'#48b78e') +
+      path('M27 216Q8 211 14 187Q32 196 27 216M29 292Q34 262 56 266Q51 288 29 292','#54cda0',0) +
+      `<g stroke="#ec8199">${flower(32,157,.45)}${flower(39,257,.41)}${flower(51,346,.42)}</g>`),
+  },
+  marksman: {
+    sky:'#9cefff', base:'#43b8ef',
+    draw:() => pair(() =>
+      path('M0 143Q27 125 63 141T160 143V420H0Z','#62dfdb',0) +
+      path('M19 172H58M26 182H42M18 298H65M24 309H39M39 368H73','none',4,'#d9fffb') +
+      path('M46 112L18 105C32 87 85 93 82 111C79 131 15 132 15 114Z','#74d663',3,'#39ab95') +
+      path('M49 108Q26 107 26 88L40 94L49 76L58 94L72 88Q72 107 49 108Z','#ffadd8',3,'#fff') +
+      oval(49,103,7,4,'#ffea83') + sparkle(31,268,12)),
+  },
+  assassin: {
+    sky:'#58449f', base:'#e8adff',
+    draw:() => path('M120 75A15 15 0 1 1 102 56A15 15 0 0 0 120 75','#ffe68a',0) +
+      pair(() => sparkle(73,65,9) + sparkle(29,133,13) + sparkle(42,269,8) +
+        sparkle(59,302,14) + oval(23,236,3,3,'#ffed98') + oval(112,38,3,3,'white')),
+  },
+};
+
+function frameCharms(h) {
+  return pair(() =>
+    path('M11 294V323Q11 347 30 349','none',3,'white') +
+    oval(23,341,11,11,h.accent,3) + sparkle(23,341,8) +
+    oval(11,307,3,3,'white'));
+}
+
 const BODIES={tank:bodyTank,fighter:bodyFighter,mage:bodyMage,marksman:bodyMarksman,assassin:bodyAssassin};
 // Use the stage clock so freeze, hero changes and disposal need no extra RAF.
 const rotatingStages = new WeakSet();
@@ -148,11 +200,12 @@ export function enableHeroShowcase(stage, secondsPerTurn=12) {
 export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
   const id=CAST[heroId]?heroId:'mage', h=CAST[id];
   const g=`sf-${safe(idPrefix)||'portrait'}-${id}-${++portraitSerial}`;
+  const scene=SCENES[id];
   const bg=`<rect width="320" height="420" fill="url(#${g}-bg)"/>
-    <circle cx="160" cy="204" r="144" fill="white" opacity=".23"/>
-    ${full ? sparkle(42,32,17)+sparkle(273,35,11)+sparkle(280,349,14)+sparkle(42,356,9) : ''}`;
+    <g data-part="portrait-scene" stroke-linecap="round" stroke-linejoin="round">${scene.draw()}</g>
+    ${full ? sparkle(42,32,17)+sparkle(273,35,11)+sparkle(269,384,14)+sparkle(49,385,9) : ''}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-label="${h.name}" preserveAspectRatio="xMidYMid slice"><defs>
-    <radialGradient id="${g}-bg" r="80%"><stop stop-color="white"/><stop offset="1" stop-color="${h.color}"/></radialGradient>
+    <linearGradient id="${g}-bg" x2="0" y2="1"><stop stop-color="${scene.sky}"/><stop offset="1" stop-color="${scene.base}"/></linearGradient>
     <linearGradient id="${g}-skin" x2=".25" y2="1"><stop stop-color="${h.skin}"/><stop offset=".65" stop-color="${h.skin}"/><stop offset="1" stop-color="${h.light}"/></linearGradient>
     <linearGradient id="${g}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".88" stop-color="#080e1b" stop-opacity="0"/><stop offset="1" stop-color="#080e1b" stop-opacity=".36"/></linearGradient>
     <linearGradient id="${g}-rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${h.light}"/><stop offset=".48" stop-color="${h.accent}"/><stop offset="1" stop-color="${h.dark}"/></linearGradient>
@@ -165,6 +218,7 @@ export function portraitSVG(heroId, {idPrefix='',full=false}={}) {
     <rect x="3" y="3" width="314" height="414" rx="10" stroke="#080e1b" stroke-width="6"/>
     <rect x="6" y="6" width="308" height="408" rx="7" stroke="url(#${g}-rim)" stroke-width="2" stroke-opacity=".8"/>
     <rect x="11" y="11" width="298" height="398" rx="4" stroke="${h.light}" stroke-opacity=".32"/>
+    <g stroke="${h.dark}" stroke-linecap="round">${frameCharms(h)}</g>
   </g></svg>`;
 }
 const urls=new Map();
