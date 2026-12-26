@@ -2114,7 +2114,7 @@ function showQuit(){
 function openHelp(tab='keys'){
   if(!['keys','touch','win'].includes(tab))tab='keys';
   clickSound();showModal('help',`<div class="help-tabs"><button data-help="keys" class="${tab==='keys'?'active':''}">键盘鼠标</button><button data-help="touch" class="${tab==='touch'?'active':''}">触屏操作</button><button data-help="win" class="${tab==='win'?'active':''}">怎么赢</button></div><div id="help-content"></div>`,{title:'操作说明',pause:screen==='battle'});
-  const tables={keys:[['W A S D','移动英雄'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭装备商店'],['Tab','按住查看双方战况'],['C','镜头回到英雄'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制英雄移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到英雄'],['商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
+  const tables={keys:[['W A S D','移动英雄'],['右键','移动到地面，或追击并攻击目标'],['Space','普通攻击附近目标'],['Q / E / R','进入技能瞄准；点击释放，右键取消'],['F / G / B','闪现 / 疗伤 / 回城'],['P','打开或关闭团子商店'],['Tab','按住查看双方战况'],['C','镜头回到英雄'],['V','循环切换战场视角（远 → 中 → 近 → 远）'],['Esc','取消瞄准、关闭面板或暂停']],touch:[['左侧摇杆','拖动控制英雄移动'],['攻击键','点击或按住攻击附近目标'],['技能键','轻触智能施放；拖动瞄准后松手释放'],['闪现 / 疗伤 / 回城','使用通用技能，回城需要保持原地'],['小地图','按住观察战场，松开回到英雄'],['商店 / 金币','点钱袋买装备，点右侧的视角键切换远、中、近'],['右上角暂停','暂停对局、调整设置']]};
   // GAP-447: orig-ref sf-howto @1522697 has a figure and numbered instructions.
   // The diagrams use only existing control labels; no original artwork is copied.
   const figures={
@@ -2191,7 +2191,7 @@ function openShop(){
   // GAP-501: orig-ref setOpen @1755984 resets the shop at every entrance.
   const steps=buildSteps(world.player);
   shopCategory='推荐';shopItemId=(steps.find(s=>s.next)||steps[0])?.item.id??ITEMS[0]?.id;
-  showModal('shop','<div id="shop-prog" class="sf-hud__shop-prog"></div><div class="shop-layout"><nav id="shop-categories" class="shop-categories" aria-label="装备分类"></nav><div class="shop-grid" id="shop-grid"></div><aside class="item-detail" id="item-detail"></aside></div><div class="shop-inventory" id="shop-inventory"></div><p class="setting-note" style="margin-top:22px">装备上限 6 件 · 鞋类可升级 · 出售返还 60% 金币</p>',{title:'装备商店',wide:'shop-modal'});renderShop();
+  showModal('shop','<div id="shop-prog" class="sf-hud__shop-prog"></div><div class="shop-layout"><nav id="shop-categories" class="shop-categories" aria-label="装备分类"></nav><div class="shop-grid" id="shop-grid"></div><aside class="item-detail" id="item-detail"></aside></div><div class="shop-inventory" id="shop-inventory"></div><p class="setting-note" style="margin-top:22px">装备上限 6 件 · 鞋类可升级 · 出售返还 60% 金币</p>',{title:'团子商店',wide:'shop-modal'});renderShop();
 }
 // GAP-499: orig-ref @1745400/@1749513/@1750336. A slot selection never sells by itself.
 function selectedShopSale(player){

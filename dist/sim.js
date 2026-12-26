@@ -951,7 +951,7 @@ export const HEROES = [
 export const ITEMS = [
   {
     "id": "boots",
-    "name": "移速草鞋",
+    "name": "移速云朵鞋",
     "price": 250,
     "category": "boots",
     "tier": 1,
@@ -965,7 +965,7 @@ export const ITEMS = [
   },
   {
     "id": "boots_guard",
-    "name": "护甲铁靴",
+    "name": "护甲龟壳靴",
     "price": 710,
     "category": "boots",
     "tier": 2,
@@ -980,7 +980,7 @@ export const ITEMS = [
   },
   {
     "id": "boots_arcane",
-    "name": "减冷却布靴",
+    "name": "减冷却沙漏靴",
     "price": 710,
     "category": "boots",
     "tier": 2,
@@ -995,7 +995,7 @@ export const ITEMS = [
   },
   {
     "id": "boots_fury",
-    "name": "攻速皮靴",
+    "name": "攻速兔爪靴",
     "price": 710,
     "category": "boots",
     "tier": 2,
@@ -1010,7 +1010,7 @@ export const ITEMS = [
   },
   {
     "id": "starfall_blade",
-    "name": "收割斩马剑",
+    "name": "收割月牙镰",
     "price": 2100,
     "category": "attack",
     "tier": 2,
@@ -1030,7 +1030,7 @@ export const ITEMS = [
   },
   {
     "id": "sunchaser_bow",
-    "name": "攻速角弓",
+    "name": "攻速泡泡水枪",
     "price": 1900,
     "category": "attack",
     "tier": 2,
@@ -1050,7 +1050,7 @@ export const ITEMS = [
   },
   {
     "id": "blood_scythe",
-    "name": "吸血环首刀",
+    "name": "吸血蝠牙刃",
     "price": 1800,
     "category": "attack",
     "tier": 2,
@@ -1065,7 +1065,7 @@ export const ITEMS = [
   },
   {
     "id": "piercing_spear",
-    "name": "破甲长戟",
+    "name": "破甲独角锥",
     "price": 2000.0,
     "category": "attack",
     "tier": 2,
@@ -1080,7 +1080,7 @@ export const ITEMS = [
   },
   {
     "id": "phantom_edge",
-    "name": "暴击吴钩",
+    "name": "暴击爆米花锤",
     "price": 2150,
     "category": "attack",
     "tier": 2,
@@ -1096,7 +1096,7 @@ export const ITEMS = [
   },
   {
     "id": "astral_staff",
-    "name": "减冷却法杖",
+    "name": "减冷却滴答杖",
     "price": 2000.0,
     "category": "magic",
     "tier": 2,
@@ -1112,7 +1112,7 @@ export const ITEMS = [
   },
   {
     "id": "void_crown",
-    "name": "法穿玉冠",
+    "name": "法穿星芒冠",
     "price": 2100,
     "category": "magic",
     "tier": 2,
@@ -1127,7 +1127,7 @@ export const ITEMS = [
   },
   {
     "id": "winter_scepter",
-    "name": "减速权杖",
+    "name": "减速黏糖杖",
     "price": 2000.0,
     "category": "magic",
     "tier": 2,
@@ -1147,7 +1147,7 @@ export const ITEMS = [
   },
   {
     "id": "sage_codex",
-    "name": "法强竹简",
+    "name": "法强花瓣书",
     "price": 2300,
     "category": "magic",
     "tier": 2,
@@ -1162,7 +1162,7 @@ export const ITEMS = [
   },
   {
     "id": "guardian_plate",
-    "name": "护甲重铠",
+    "name": "护甲肉桂围裙",
     "price": 1900,
     "category": "defense",
     "tier": 2,
@@ -1182,7 +1182,7 @@ export const ITEMS = [
   },
   {
     "id": "starweave_cloak",
-    "name": "魔抗狐裘",
+    "name": "魔抗绒耳披风",
     "price": 1850,
     "category": "defense",
     "tier": 2,
@@ -1202,7 +1202,7 @@ export const ITEMS = [
   },
   {
     "id": "undying_heart",
-    "name": "回血护心镜",
+    "name": "回血暖奶瓶",
     "price": 2000.0,
     "category": "defense",
     "tier": 2,
@@ -1220,7 +1220,7 @@ export const ITEMS = [
   },
   {
     "id": "thorn_mail",
-    "name": "反伤钉盾",
+    "name": "反伤刺猬盾",
     "price": 1750,
     "category": "defense",
     "tier": 2,

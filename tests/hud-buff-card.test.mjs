@@ -116,9 +116,9 @@ test('xpTooltip floors XP and reports max level',()=>{
 });
 
 test('itemTooltip reports details, passive and 60 percent sale return',()=>{
-  const item={name:'移速草鞋',description:'移动速度 +0.5',price:250,passive:null};
-  assert.deepEqual(itemTooltip(item).split('\n'),['移速草鞋','移动速度 +0.5','售价 250 金币 · 出售返还 150 金币']);
-  assert.deepEqual(itemTooltip({...item,passive:{name:'收割'}}).split('\n'),['移速草鞋','移动速度 +0.5','装备效果 · 收割','售价 250 金币 · 出售返还 150 金币']);
+  const item={name:'移速云朵鞋',description:'移动速度 +0.5',price:250,passive:null};
+  assert.deepEqual(itemTooltip(item).split('\n'),['移速云朵鞋','移动速度 +0.5','售价 250 金币 · 出售返还 150 金币']);
+  assert.deepEqual(itemTooltip({...item,passive:{name:'收割'}}).split('\n'),['移速云朵鞋','移动速度 +0.5','装备效果 · 收割','售价 250 金币 · 出售返还 150 金币']);
   assert.equal(itemTooltip(null),'空装备栏');
   assert.equal(itemTooltip(undefined),'空装备栏');
 });

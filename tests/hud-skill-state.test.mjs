@@ -114,7 +114,7 @@ test('auto-buy hides the permanent saving card and only shows transient pill or 
   assert.equal(model(), null);
   p.gold = 250;
   assert.equal(model(), null);
-  const recent = { time: 1.5, player: p, events: [{ type: 'purchase', auto: true, itemId: 'boots', text: '已自动购买 移速草鞋', time: 1.2 }] };
+  const recent = { time: 1.5, player: p, events: [{ type: 'purchase', auto: true, itemId: 'boots', text: '已自动购买 移速云朵鞋', time: 1.2 }] };
   assert.equal(model(recent).item.id, 'boots');
   assert.equal(model(recent).warn, false);
   assert.equal(model(recent).tag, '已自动购买');
@@ -140,7 +140,7 @@ test('full inventory permits a discounted boot upgrade and hides once complete o
   p.items[0] = model().item.id;
   assert.equal(model(), null);
   p.autoBuy = true;
-  const upgraded = { time: 20.5, player: p, events: [{ type: 'purchase', auto: true, itemId: 'boots_guard', text: '已自动升级 护甲铁靴', time: 20 }] };
+  const upgraded = { time: 20.5, player: p, events: [{ type: 'purchase', auto: true, itemId: 'boots_guard', text: '已自动升级 护甲龟壳靴', time: 20 }] };
   assert.equal(model(upgraded).item.id, 'boots_guard');
   assert.equal(model(upgraded).price, 560);
   assert.equal(model(upgraded).tag, '已自动升级');
