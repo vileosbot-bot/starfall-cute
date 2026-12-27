@@ -2472,6 +2472,8 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 
 @media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
   #modal.shop-modal #item-detail p{text-wrap:pretty}
+  /* Keep the bow's movement stat and value together in both shop views. */
+  #modal.shop-modal:not(:has(.item-card.selected[data-item="sunchaser_bow"],[data-sell][aria-pressed="true"][aria-label="选择 攻速泡泡水枪"])) #item-detail>h3+p{text-wrap:balance}
 }
 
 @media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
@@ -2479,4 +2481,12 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   /* Spend four pixels of card padding on the subtitle/price gap, not on taller rows. */
   #modal.shop-modal .item-card{padding-block:2px}
   #modal.shop-modal .item-card small{margin-block-start:4px}
+}
+/* Name the wide HUD's counters; stack the personal captions to leave room for multi-digit scores. */
+@media(min-width:1200px){
+.sb-towers small::before{content:"塔" / ""}
+.sb-team>b::before{content:"杀" / ""}
+#kda::before{content:"杀/亡/助" / "";display:block;font-size:10px;line-height:1.1;color:#ffe2a8}
+.hud-cs #cs::before{content:"收尾" / "";display:block;font-size:10px;line-height:1.1;color:#b9f4c9}
+.sb-towers small::before,.sb-team>b::before{font-size:10px;margin-right:2px;color:#ffe2a8;font-weight:700}
 }

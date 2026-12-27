@@ -19,14 +19,13 @@ const roomDisplay = embeddedRoom?.display(window.frameElement) ||
 let displayListener;
 if (roomDisplay) {
   $('room-display').onclick = event => { if (event.isTrusted) roomDisplay.toggle(); };
-  roomDisplay.observe(({active,enabled,optedOut,phase,rotate}) => {
+  roomDisplay.observe(({active,enabled,phase,rotate}) => {
     const bar = $('room-display-bar'), button = $('room-display'), note = $('room-display-note');
     button.hidden = !enabled;
     button.textContent = active ? '退出全屏' : '进入全屏';
     button.setAttribute('aria-pressed', String(active));
     note.textContent = rotate ? '请手动转为' + (rotate === 'portrait' ? '竖屏' : '横屏') :
-      !enabled ? '当前浏览器不支持全屏，可继续游玩。' :
-      !active && !optedOut ? '轻点恢复全屏' : '';
+      !enabled ? '当前浏览器不支持全屏，可继续游玩。' : '';
     note.hidden = !note.textContent;
     document.body.dataset.roomDisplayPhase = phase;
     bar.hidden = active && phase === 'battle' && !rotate;

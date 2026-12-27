@@ -209,7 +209,8 @@ test('mobile formal lobby keeps native fullscreen through draft and battle; deni
     await guest.goto(server.url+'coop-game.html');
     await guest.evaluate(()=>{window.denyFirstRoomFullscreen=true;});
     await guest.locator('#join').tap();
-    await guest.locator('#room-display-note').filter({hasText:'恢复全屏'}).waitFor();
+    await guest.locator('#room-display').filter({hasText:'进入全屏'}).waitFor();
+    assert.ok(await guest.locator('#room-display-note').isHidden(),'the recovery button needs no duplicate hint');
     assert.equal(await guest.evaluate(()=>document.fullscreenElement),null);
     assert.ok(await guest.locator('#key').isVisible(),'fullscreen denial cannot prevent joining');
     if(shots)await guest.screenshot({path:join(shots,'room-guest-denied-recovery.png')});
