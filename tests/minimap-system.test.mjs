@@ -107,6 +107,23 @@ test('countdown badges stay inside the field and off their rings at all four cor
   }
 });
 
+test('countdowns avoid visible unit footprints without revealing hidden enemies', () => {
+  const camp = { x: 0, y: 0, variant: 'frost_golem', alive: false, respawnIn: 3, respawnTotal: 25 };
+  for (const viewSign of [1, -1]) {
+    const badge = (entities, player) => draw({ camps: [camp], entities, player }, null, { viewSign })('roundRect')[0].args;
+    const initial = badge([]);
+    for (const [type, extent] of [['tower', 4.3], ['core', 11.4 * 172 / 121], ['hero', 11], ['minion', 2]]) {
+      // Put a marker beneath the camp where the unobstructed label would sit.
+      const unit = { type, team: 'blue', x: 0, y: viewSign * 10 };
+      const { x, y } = mapToMini(unit.x, unit.y, 172, viewSign);
+      const intersects = ([l, t, w, h]) => l < x + extent && l + w > x - extent && t < y + extent && t + h > y - extent;
+      assert.ok(intersects(initial), type);
+      assert.ok(!intersects(badge([unit], type === 'hero' ? unit : undefined)), type);
+    }
+    assert.deepEqual(badge([{ type: 'hero', team: 'red', x: 0, y: viewSign * 10, visibleTo: { blue: false } }]), initial);
+  }
+});
+
 test('tower drawing follows protection changes when the outer tower is destroyed', () => {
   const world = new World();
   const [outer, inner] = world.entities.filter(e => e.type === 'tower' && e.team === 'red' && e.lane === 'mid');

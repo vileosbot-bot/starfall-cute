@@ -2451,3 +2451,7 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   .skill-cluster .sk-skill .skill-art{inset:0 0 auto;margin:0 auto;transform:none}
   .skill-cluster .sk-skill:not(.locked,.on-cooldown) .sf-hud__sk-pips{inset:auto auto 16%;width:54%}
 }
+
+/* Home secondary actions share one width, with or without an icon. */
+#home .home-actions:has([data-action="saves"]) > button{flex:1 1 0}
+#home .home-footer,#home .tutorial-toggle small{font-size:13px;color:#fff5ff}

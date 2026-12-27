@@ -267,9 +267,11 @@ function terrain(size, viewerTeam) {
   cache = { size, team: viewerTeam, canvas }; return canvas;
 }
 
-function drawTower(c, tower, x, y, d, color, inset) {
+function drawTower(c, tower, x, y, d, color, inset, obstacles) {
   const r = 3.3 * d, edge = Math.max(1, d), side = 2 * r;
-  x = inset(x, r + edge); y = inset(y, r + edge);
+  const extent = r + edge;
+  x = inset(x, extent); y = inset(y, extent);
+  obstacles?.push({ x, y, hw: extent, hh: extent });
   const destroyed = tower.alive === false;
   c.fillStyle = 'rgba(6, 10, 22, 0.9)';
   c.fillRect(x - r - edge, y - r - edge, side + 2 * edge, side + 2 * edge);
@@ -297,12 +299,13 @@ function drawTower(c, tower, x, y, d, color, inset) {
   }
 }
 
-function drawCore(c, core, x, y, d, color, inset) {
+function drawCore(c, core, x, y, d, color, inset, obstacles) {
   const r = 6.4 * d;
   const diamondExtent = r + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2);
   const k = d * 172 / (2 * B);
   const extent = Math.max(diamondExtent, 8.5 * k) + BASE_MARKER_GAP * k;
   x = inset(x, extent); y = inset(y, extent);
+  obstacles?.push({ x, y, hw: extent, hh: extent });
   markerPath(c, 'diamond', x, y, r + 2 * d);
   c.fillStyle = 'rgba(6, 10, 22, 0.85)'; c.fill();
 
@@ -337,12 +340,13 @@ const heroMarks = {
   assassin: ['#341947', [0,-8, 3,-3, 7,0, 3,3, 0,8, -3,3, -7,0, -3,-3]],
 };
 
-function drawHero(c, hero, player, team, x, y, d, color, inset) {
+function drawHero(c, hero, player, team, x, y, d, color, inset, obstacles) {
   const me = hero === player, ally = hero.team === team;
   const r = (me ? 7.4 : ally ? 6.2 : 5.4) * d;
   const extent = me ? r + 3 * d + Math.max(1, 1.2 * d) / 2
     : r + Math.max(1.4 * d, Math.max(1.2, (ally ? 1.7 : 1.4) * d) / 2);
   x = inset(x, extent); y = inset(y, extent);
+  obstacles?.push({ x, y, hw: extent, hh: extent });
   c.beginPath(); c.arc(x, y, r + 1.4 * d, 0, TAU);
   c.fillStyle = 'rgba(6, 10, 22, 0.92)'; c.fill();
   c.beginPath(); c.arc(x, y, r, 0, TAU);
@@ -435,17 +439,21 @@ export function drawMinimap(canvas, world, renderer, markers) {
     if (e.type === 'minion' && e.team === team) return true;
     return visibleToTeam(e, team);
   }).sort((a, b) => layer(a) - layer(b));
+  // Only rendered units obstruct labels; skip their box allocations when no timer is due.
+  const obstacles = timers.length ? occupied : null;
   for (const e of list) {
     const x = X(e.x), y = X(e.y), paletteTeam = relativeTeam(e.team, team), col = COLORS[paletteTeam];
     if (e.type === 'minion') {
       const m = minionMarker(paletteTeam, size), extent = (m.side + Math.max(.8, .8 * d)) / 2;
-      const left = inset(x, extent) - m.side / 2, top = inset(y, extent) - m.side / 2;
+      const cx = inset(x, extent), cy = inset(y, extent);
+      obstacles?.push({ x: cx, y: cy, hw: extent, hh: extent });
+      const left = cx - m.side / 2, top = cy - m.side / 2;
       c.fillStyle = m.color; c.fillRect(left, top, m.side, m.side);
       c.strokeStyle = 'rgba(6, 10, 22, 0.95)'; c.lineWidth = Math.max(.8, .8 * d);
       c.strokeRect(left, top, m.side, m.side);
-    } else if (e.type === 'tower') drawTower(c, e, x, y, d, col, inset);
-    else if (e.type === 'core') drawCore(c, e, x, y, d, col, inset);
-    else if (e.type === 'hero') drawHero(c, e, world.player, team, x, y, d, col, inset);
+    } else if (e.type === 'tower') drawTower(c, e, x, y, d, col, inset, obstacles);
+    else if (e.type === 'core') drawCore(c, e, x, y, d, col, inset, obstacles);
+    else if (e.type === 'hero') drawHero(c, e, world.player, team, x, y, d, col, inset, obstacles);
   }
   // Place the crowded central camps first; never shift the markers or the projection.
   for (const badge of [...timers].sort((a, b) => a.rank - b.rank)) {
