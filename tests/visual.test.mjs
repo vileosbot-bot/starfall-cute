@@ -1317,6 +1317,11 @@ test('settings: objectiveHints toggle hides/restores #objective cleanly across 5
     await page.click('#pause-button');
     await page.click('#setting-objective-hints');
     await page.click('#settings-done');
+    // Quit to clear the autosave so reload opens the title screen.
+    await page.click('#pause-button');
+    await page.click('#quit-match');
+    await page.click('#confirm-quit');
+    await page.waitForFunction(() => window.__starfall.screen === 'home', null, { timeout: 10000 });
     await page.reload();
     await page.waitForFunction(() => !!window.__starfall, null, { timeout: 30000 });
     await page.evaluate(() => window.__starfall.freeze(true));
