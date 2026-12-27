@@ -528,7 +528,7 @@ test('killfeed portraits, assists, sword icon, tower plain row and announce wiri
       });
       const tag = `${view.width}x${view.height}`;
       assert.equal(res.rowCount, 2, `kill and tower rows both rendered at ${tag}`);
-      assert.equal(res.killText, '首杀 · 库洛米 拍倒了 小黄鸭', `legacy kill verb translated at ${tag}`);
+      assert.equal(res.killText, '首杀 · 我方·库洛米 拍倒了 敌方·小黄鸭', `legacy kill verb translated at ${tag}`);
       assert.equal(res.killHasFaces, true, `kill row flagged with faces at ${tag}`);
       assert.equal(res.killIsMe, true, `player kill row flagged is-me at ${tag}`);
       assert.equal(res.killerAlt, '库洛米', `killer portrait renders 库洛米 at ${tag}`);

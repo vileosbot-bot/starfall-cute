@@ -2471,3 +2471,10 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 @media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
   #modal.shop-modal #item-detail p{text-wrap:pretty}
 }
+
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #modal.shop-modal:has(.item-card.selected[data-item="starweave_cloak"],[data-sell][aria-pressed="true"][aria-label^="选择 魔抗绒耳披风，"]) #item-detail>h3+p{text-wrap:balance}
+  /* Spend four pixels of card padding on the subtitle/price gap, not on taller rows. */
+  #modal.shop-modal .item-card{padding-block:2px}
+  #modal.shop-modal .item-card small{margin-block-start:4px}
+}

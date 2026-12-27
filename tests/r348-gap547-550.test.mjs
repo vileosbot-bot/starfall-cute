@@ -144,7 +144,7 @@ test('GAP-550: assisted hero row keeps one assist group before killer, a single 
   assert.equal(row.classList.contains('has-faces'), true);
   assert.equal(row.attributes.role, 'img');
   assert.equal(row.attributes['aria-label'], text);
-  assert.ok(row.innerHTML.includes('<span class="feed-name me">小元宝</span> &lt;击败&gt; <span class="feed-name enemy">美乐蒂</span>（大耳狗助攻）'));
+  assert.ok(row.innerHTML.includes('<span class="feed-name me">我方·小元宝</span> &lt;击败&gt; <span class="feed-name enemy">敌方·美乐蒂</span>（大耳狗助攻）'));
   assert.match(row.innerHTML, /feed-assists"><span class="feed-face ally assist"/);
   assert.match(row.innerHTML, /data-ico="sword".*feed-face enemy victim dead/);
   assert.match(css, /\.killfeed \.feed-assists\{[^}]*\border:-1\}/);
@@ -166,7 +166,7 @@ test('mirrored hero names are escaped and coloured per entity from either seat; 
     ]) {
       const row = add({ killerId, victimId, text: `首杀 · ${name} 击败 ${name}` });
       const safe = '大耳狗&lt;&amp;&quot;&#39;&gt;';
-      assert.ok(row.innerHTML.includes(`首杀 · <span class="feed-name ${first}">${safe}</span> 拍倒了 <span class="feed-name ${last}">${safe}</span>`));
+      assert.ok(row.innerHTML.includes(`首杀 · <span class="feed-name ${first}">${first === 'enemy' ? '敌方' : '我方'}·${safe}</span> 拍倒了 <span class="feed-name ${last}">${last === 'enemy' ? '敌方' : '我方'}·${safe}</span>`));
       assert.equal(row.attributes['aria-label'], `首杀 · ${name} 拍倒了 ${name}`);
     }
   }

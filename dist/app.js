@@ -1055,7 +1055,7 @@ function buildFeedRow(e){
     let label=escape(text);
     // Match each slot, not every occurrence of a name (mirror picks are common).
     if(killer.name&&target&&text.startsWith(killer.name,from)&&to>=from+killer.name.length){
-      const name=h=>`<span class="feed-name ${h.id===world.player.id?'me':h.team===world.player.team?'ally':'enemy'}">${escape(h.name)}</span>`;
+      const name=h=>`<span class="feed-name ${h.id===world.player.id?'me':h.team===world.player.team?'ally':'enemy'}">${h.team===world.player.team?'我方':'敌方'}·${escape(h.name)}</span>`;
       label=escape(text.slice(0,from))+name(killer)+escape(text.slice(from+killer.name.length,to))+name(victim)+escape(text.slice(to+target.length));
     }
     row.innerHTML=`${feedFace(killer,'killer')}${assistHTML}<span class="feed-ico" aria-hidden="true">${iconSVG('sword',{size:15,color:'currentColor'})}</span><span class="feed-text">${label}</span>${feedFace(victim,'victim dead')}`;
