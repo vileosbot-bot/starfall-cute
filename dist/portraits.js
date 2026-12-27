@@ -201,8 +201,9 @@ export function enableHeroShowcase(stage, secondsPerTurn=12) {
   const yawVel=2*Math.PI/secondsPerTurn;
   stage.getShowcaseState=function(t=this.clock) {
     const state=sample.call(this,t);
-    state.yaw=state.preset.baseYaw+t*yawVel;
-    state.yawVel=yawVel;
+    const {baseYaw,swayAmp}=state.preset, phase=t*yawVel;
+    state.yaw=baseYaw+swayAmp*Math.sin(phase);
+    state.yawVel=swayAmp*yawVel*Math.cos(phase);
     return state;
   };
 }

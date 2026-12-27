@@ -6,6 +6,8 @@ import { MAP } from './sim.js';
 
 const TAU = Math.PI * 2, BOUND = Number(MAP.bound || 57.5);
 const B = BOUND + 3; // Half-width of the minimap projection, including its margin.
+// Map units: at least 2 CSS px inside the green field even at 88px content width.
+const BASE_MARKER_GAP = 2.9;
 const COLORS = { blue: '#3f9bff', red: '#f0483e', neutral: '#e2b53e' };
 // These are visual palette keys, never simulation teams. Neutral objectives
 // remain neutral; the current viewer's army always uses the friendly palette.
@@ -244,7 +246,7 @@ function terrain(size, viewerTeam) {
   c.strokeStyle = '#c4ad76'; c.lineWidth = Math.max(.6, .5 * k); for (const lane of Object.values(MAP.lanes)) { path(lane); c.stroke(); }
   const fieldInset = mapPixel(-BOUND + 1.5, size, 1);
   const fit = (v, extent) => {
-    const pad = Math.min(size / 2, fieldInset + (extent + 2.1 * k));
+    const pad = Math.min(size / 2, fieldInset + (extent + BASE_MARKER_GAP * k));
     return Math.max(pad, Math.min(size - pad, X(v)));
   };
   const coreR = 8.5 * k, fountainR = 6.2 * k, ringR = 4.2 * k, ringWidth = Math.max(1, .9 * k);
@@ -299,7 +301,7 @@ function drawCore(c, core, x, y, d, color, inset) {
   const r = 6.4 * d;
   const diamondExtent = r + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2);
   const k = d * 172 / (2 * B);
-  const extent = Math.max(diamondExtent, 8.5 * k) + 2.1 * k;
+  const extent = Math.max(diamondExtent, 8.5 * k) + BASE_MARKER_GAP * k;
   x = inset(x, extent); y = inset(y, extent);
   markerPath(c, 'diamond', x, y, r + 2 * d);
   c.fillStyle = 'rgba(6, 10, 22, 0.85)'; c.fill();

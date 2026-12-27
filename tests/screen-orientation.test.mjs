@@ -85,6 +85,11 @@ test('trusted solo and same-origin room entries both use the stored orientation 
     assert.deepEqual(await page.evaluate(()=>[...displayCalls]),['fullscreen','landscape']);
     assert.ok(await page.locator('#overlay').isHidden());
     if(shot)await page.screenshot({path:join(shot,'ort-02-solo-native-fullscreen.png')});
+    // A reload in battle resumes the solo autosave. Quit normally before returning to title settings.
+    await page.click('#pause-button');
+    await page.click('#quit-match');
+    await page.click('#confirm-quit');
+    await page.waitForFunction(() => window.__starfall.screen === 'home', null, { timeout: 10000 });
     // Return to a physical portrait viewport and save the alternate preference in solo settings.
     await page.goto(server.url+'?renderer=2d');
     await page.setViewportSize({width:390,height:844});

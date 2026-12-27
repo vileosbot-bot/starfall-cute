@@ -126,7 +126,7 @@ test('crystal redraws as protected, attackable and destroyed in one match', () =
   const markers = () => draw({ entities: [core] });
   const pxPerUnit = 172 / 121;
   // At this size the 8.5-unit halo is wider than the 8.4px diamond.
-  const margin = (4.5 + 8.5 + 2.1) * pxPerUnit;
+  const margin = (4.5 + 8.5 + 2.9) * pxPerUnit;
   const expectedAxis = v => Math.min(172 - margin, Math.max(margin, (v + 60.5) * pxPerUnit));
   const x = expectedAxis(core.x), y = expectedAxis(core.y);
 
@@ -152,6 +152,17 @@ test('crystal redraws as protected, attackable and destroyed in one match', () =
   assert.deepEqual(fallen('stroke').map(c => [c.stroke, c.alpha]), [['#f0483e', .45], ['#aeb8c9', 1]]);
   assert.equal(fallen('lineTo').length, 8);
   assert.equal(fallen('fillRect').length, 0);
+});
+
+test('the corner diamond and its halo keep two CSS pixels inside even on a narrow map', () => {
+  const k = 172 / 121, cssScale = 88 / 172;
+  for (const viewSign of [1, -1]) for (const x of [-57.5, 57.5]) for (const y of [-57.5, 57.5]) {
+    const core = { type: 'core', team: 'blue', x, y, protected: true };
+    const [bar] = draw({ entities: [core] }, null, { viewSign })('fillRect');
+    const cx = bar.args[0] + bar.args[2] / 2, cy = bar.args[1] + bar.args[3] / 2;
+    const toField = Math.min(cx, cy, 172 - cx, 172 - cy) - 4.5 * k;
+    for (const radius of [8.4, 8.5 * k]) assert.ok((toField - radius) * cssScale >= 2);
+  }
 });
 
 test('cached grass polygons are drawn above the river and lanes', () => {

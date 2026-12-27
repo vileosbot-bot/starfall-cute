@@ -6487,13 +6487,13 @@ export const STAGE_CAMERA_FOV = 28; // degrees (orig gB k() @1352105)
 export const STAGE_CAMERA_MARGINS = Object.freeze({ side: 0.07, top: 0.06, bottom: 0.12 }); // orig Ac
 export const STAGE_PEDESTAL_CONSTRAINTS = Object.freeze({ top: 3.2, halfW: 1.2, baseY: 0.43 }); // orig a4
 
-// Per-hero yaw ranges (GAP-504, orig v3 @1347657: panyue [-.44,.44], chijin [-.38,.44], others [.25,.8])
+// Sample the same front-facing pet sweep for camera framing and selection.
 export const HERO_STAGE_YAW_RANGES = Object.freeze({
   tank:     Object.freeze([-0.44, 0.44]),
-  fighter:  Object.freeze([-0.38, 0.44]),
-  mage:     Object.freeze([0.25, 0.80]),
-  marksman: Object.freeze([0.25, 0.80]),
-  assassin: Object.freeze([0.25, 0.80]),
+  fighter:  Object.freeze([-0.41, 0.41]),
+  mage:     Object.freeze([-0.230, 0.320]),
+  marksman: Object.freeze([-0.190, 0.360]),
+  assassin: Object.freeze([-0.245, 0.305]),
 });
 
 // Per-hero external play(action) mapping (GAP-504, orig cB @1347657)
@@ -6541,7 +6541,7 @@ export const HERO_STAGE_PRESETS = {
     ],
   },
   fighter: {
-    baseYaw: 0.03, swayAmp: 0.41, yawRange: HERO_STAGE_YAW_RANGES.fighter, idleSpan: 3.2, cycleDur: 5.0,
+    baseYaw: 0, swayAmp: 0.41, yawRange: HERO_STAGE_YAW_RANGES.fighter, idleSpan: 3.2, cycleDur: 5.0,
     actions: [
       { kind: 'attack', variant: 0 },
       { kind: 'attack', variant: 1 },
@@ -6549,7 +6549,7 @@ export const HERO_STAGE_PRESETS = {
     ],
   },
   mage: {
-    baseYaw: 0.525, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.mage, idleSpan: 3.2, cycleDur: 5.2,
+    baseYaw: 0.045, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.mage, idleSpan: 3.2, cycleDur: 5.2,
     actions: [
       { kind: 'attack', variant: 0 },
       { kind: 'skill', skill: 's1' },
@@ -6557,7 +6557,7 @@ export const HERO_STAGE_PRESETS = {
     ],
   },
   marksman: {
-    baseYaw: 0.525, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.marksman, idleSpan: 3.2, cycleDur: 5.0,
+    baseYaw: 0.085, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.marksman, idleSpan: 3.2, cycleDur: 5.0,
     actions: [
       { kind: 'attack', variant: 0 },
       { kind: 'skill', skill: 's1' },
@@ -6565,7 +6565,7 @@ export const HERO_STAGE_PRESETS = {
     ],
   },
   assassin: {
-    baseYaw: 0.525, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.assassin, idleSpan: 3.2, cycleDur: 5.2,
+    baseYaw: 0.030, swayAmp: 0.275, yawRange: HERO_STAGE_YAW_RANGES.assassin, idleSpan: 3.2, cycleDur: 5.2,
     actions: [
       { kind: 'attack', variant: 0 },
       { kind: 'attack', variant: 1 },

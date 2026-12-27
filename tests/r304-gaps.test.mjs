@@ -129,7 +129,7 @@ test('12 fighter carries between automatic axe actions and honors explicit attac
   }
 });
 
-test('13 continuous stage rotation follows clock across turns and hero changes',()=>{
+test('13 selection starts face-on and sways inside framing bounds across cycles and hero changes',()=>{
   for(const period of [12,7]) {
     const stage=stageFor('fighter',period===12?undefined:period);
     const sample=stage.getShowcaseState;
@@ -137,11 +137,16 @@ test('13 continuous stage rotation follows clock across turns and hero changes',
     assert.equal(stage.getShowcaseState,sample);
     for(const id of ['fighter','mage','tank','marksman','assassin']) {
       stage.setHero(id);
+      close(stage.clock,0);
+      const start=stage.getShowcaseState();
+      assert.ok(Math.abs(start.yaw)<.1, 'starts face-on: '+id);
       for(let i=0;i<=32;i++) {
         stage.clock=i*period/8;
         const s=stage.getShowcaseState();
-        close(s.yaw-s.preset.baseYaw,i*TAU/8);
-        close(s.yawVel,TAU/period);
+        const phase=i*TAU/8, [lo,hi]=s.preset.yawRange;
+        close(s.yaw,s.preset.baseYaw+s.preset.swayAmp*Math.sin(phase));
+        close(s.yawVel,s.preset.swayAmp*TAU/period*Math.cos(phase));
+        assert.ok(s.yaw>=lo-1e-6 && s.yaw<=hi+1e-6 && Math.cos(s.yaw)>.90, id);
         assert.equal(stage.getShowcaseState().yaw,s.yaw);
         assert.deepEqual(s.poseSt,HeroStage.prototype.getShowcaseState.call(stage).poseSt);
       }

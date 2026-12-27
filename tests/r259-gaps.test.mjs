@@ -242,18 +242,18 @@ test('r259 GAP-503: HeroStage samples skinned bbox (9 idle + 18 attack, +25% wid
 });
 
 // ---- GAP-504: HeroStage external play(action), skill durations, leap/spin, attack variant & v3 yaw ----
-test('r259 GAP-504: HeroStage play(action) supports cB skill mapping, tank leap / fighter spin, attack variant increment, return to idle, and v3 yaw ranges', () => {
-  // v3 yaw ranges
+test('r259 GAP-504: HeroStage play(action) supports cB skill mapping, tank leap / fighter spin, attack variant increment, return to idle, and pet framing ranges', () => {
+  // Camera bounds sample the full front-facing sweep used in selection.
   assert.deepEqual(HERO_STAGE_YAW_RANGES.tank, [-0.44, 0.44]);
-  assert.deepEqual(HERO_STAGE_YAW_RANGES.fighter, [-0.38, 0.44]);
-  for (const id of ['mage', 'marksman', 'assassin']) {
-    assert.deepEqual(HERO_STAGE_YAW_RANGES[id], [0.25, 0.80]);
-  }
+  assert.deepEqual(HERO_STAGE_YAW_RANGES.fighter, [-0.41, 0.41]);
+  assert.deepEqual(HERO_STAGE_YAW_RANGES.mage, [-0.230, 0.320]);
+  assert.deepEqual(HERO_STAGE_YAW_RANGES.marksman, [-0.190, 0.360]);
+  assert.deepEqual(HERO_STAGE_YAW_RANGES.assassin, [-0.245, 0.305]);
   for (const id of HERO_IDS) {
     const p = HERO_STAGE_PRESETS[id];
     const [lo, hi] = HERO_STAGE_YAW_RANGES[id];
-    close(p.baseYaw - p.swayAmp, lo, 1e-6, `${id} min yaw matches v3`);
-    close(p.baseYaw + p.swayAmp, hi, 1e-6, `${id} max yaw matches v3`);
+    close(p.baseYaw - p.swayAmp, lo, 1e-6, `${id} min yaw matches framing sample`);
+    close(p.baseYaw + p.swayAmp, hi, 1e-6, `${id} max yaw matches framing sample`);
     assert.ok(p.actions.length >= 3, `${id} retains fallback auto-rotation actions`);
   }
 
