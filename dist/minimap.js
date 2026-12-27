@@ -244,16 +244,18 @@ function terrain(size, viewerTeam) {
   c.strokeStyle = '#c4ad76'; c.lineWidth = Math.max(.6, .5 * k); for (const lane of Object.values(MAP.lanes)) { path(lane); c.stroke(); }
   const fieldInset = mapPixel(-BOUND + 1.5, size, 1);
   const fit = (v, extent) => {
-    const pad = Math.min(size / 2, fieldInset + extent);
+    const pad = Math.min(size / 2, fieldInset + (extent + 2.1 * k));
     return Math.max(pad, Math.min(size - pad, X(v)));
   };
   const coreR = 8.5 * k, fountainR = 6.2 * k, ringR = 4.2 * k, ringWidth = Math.max(1, .9 * k);
+  const d = size / 172;
+  const coreExtent = Math.max(coreR, 6.4 * d + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2));
   const fountainExtent = Math.max(fountainR, ringR + ringWidth / 2);
   for (const team of ['blue', 'red']) {
     const f = MAP.fountains[team], o = MAP.cores[team];
     const fx = fit(f.x, fountainExtent), fy = fit(f.y, fountainExtent);
     c.fillStyle = '#b9b3a2';
-    c.beginPath(); c.arc(fit(o.x, coreR), fit(o.y, coreR), coreR, 0, TAU); c.fill();
+    c.beginPath(); c.arc(fit(o.x, coreExtent), fit(o.y, coreExtent), coreR, 0, TAU); c.fill();
     c.beginPath(); c.arc(fx, fy, fountainR, 0, TAU); c.fill();
     c.strokeStyle = COLORS[relativeTeam(team, viewerTeam)]; c.lineWidth = ringWidth;
     c.beginPath(); c.arc(fx, fy, ringR, 0, TAU); c.stroke();
@@ -295,7 +297,9 @@ function drawTower(c, tower, x, y, d, color, inset) {
 
 function drawCore(c, core, x, y, d, color, inset) {
   const r = 6.4 * d;
-  const extent = r + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2);
+  const diamondExtent = r + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2);
+  const k = d * 172 / (2 * B);
+  const extent = Math.max(diamondExtent, 8.5 * k) + 2.1 * k;
   x = inset(x, extent); y = inset(y, extent);
   markerPath(c, 'diamond', x, y, r + 2 * d);
   c.fillStyle = 'rgba(6, 10, 22, 0.85)'; c.fill();
