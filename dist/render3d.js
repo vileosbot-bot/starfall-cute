@@ -6317,21 +6317,41 @@ export class Renderer3D extends GLBase {
       const b = sampleHealth(e, st);
       rows.push({ e, b, structure, epic: isEpic(e), sx: Math.round(s.x), sy: Math.round(s.y), baseY: Math.round(s.y), alpha: Math.min(1, opacity / .4) });
     }
-    // GAP-450: yz.declutter @916487. Move the lower overlapping hero row
-    // upward; the local player's anchor wins ties and is never displaced.
+    // GAP-450: merge colliding rows into one vertical band; never displace the local player.
     const heroes = rows.filter(row => row.e.type === 'hero');
-    const pitch = 31 * k, maxLift = 2.1 * pitch;
-    for (let pass = 0; pass < 4; pass++) {
-      let changed = false;
-      for (let i = 0; i < heroes.length; i++) for (let j = i + 1; j < heroes.length; j++) {
+    const pitch = 31 * k, nominalStep = Math.ceil(36 * k + 2);
+    for (let pass = 1; pass < heroes.length; pass++) {
+      let band;
+      findPair: for (let i = 0; i < heroes.length; i++) for (let j = i + 1; j < heroes.length; j++) {
         const a = heroes[i], b = heroes[j];
+        if (a.band && a.band === b.band) continue;
         if (Math.abs(a.sx - b.sx) >= 104 * k || Math.abs(a.sy - b.sy) >= pitch) continue;
-        const move = a.e === p ? b : b.e === p ? a : a.sy > b.sy ? a : b;
-        const fixed = move === a ? b : a;
-        const y = Math.min(move.sy, Math.max(move.baseY - maxLift, fixed.sy - pitch));
-        if (y < move.sy) { move.sy = y; changed = true; }
+        band = (a.band || [a]).concat(b.band || [b]);
+        break findPair;
       }
-      if (!changed) break;
+      if (!band) break;
+      band.sort((a, b) => a.baseY - b.baseY || a.e.id - b.e.id);
+      const last = band.length - 1, pin = band.find(row => row.e === p);
+      const mean = band.reduce((sum, row) => sum + row.baseY, 0) / band.length;
+      const head = Math.ceil(22 * k + 1), foot = Math.max(head, this.height - Math.ceil(13 * k + 2));
+      let step = Math.min(nominalStep, Math.max(1, Math.floor((foot - head) / last)));
+      // Spare room protects the top HUD, but must not consume a slot for an off-centre pin.
+      const top = head + Math.min(104, Math.floor(this.height * .18), Math.max(0, foot - head - band.length * step));
+      let start = clamp(Math.round(mean - last * step / 2), top, foot - last * step);
+      if (pin) {
+        const pivot = clamp(pin.baseY, top, foot);
+        // An integer slot on either side of the pin: use the full spacing whenever it fits.
+        for (; step > 0; step--) {
+          const lo = Math.max(0, last - Math.floor((foot - pivot) / step));
+          const hi = Math.min(last, Math.floor((pivot - top) / step));
+          if (lo > hi) continue;
+          const slot = clamp(Math.round((pivot - mean) / step + last / 2), lo, hi);
+          band.splice(band.indexOf(pin), 1); band.splice(slot, 0, pin);
+          start = pivot - slot * step;
+          break;
+        }
+      }
+      band.forEach((row, i) => { row.band = band; if (row !== pin) row.sy = start + i * step; });
     }
     // GAP-460: yz @916487. Use the real top HUD boxes in overlay CSS pixels
     // rather than inventing the two original default rectangles (not in brief).
@@ -6382,12 +6402,16 @@ export class Renderer3D extends GLBase {
         bar(sx, sy, w, h, frac, color, health);
         ticks(sx, sy, w, h, b.max, denom, 1000, true);
         if (e.maxMp > 0) bar(sx, sy + h + 2, w, Math.max(2, Math.round(2.5 * k)), e.mp / e.maxMp, '#4aa3ff');
-        const badgeX = Math.round(left - 9 * k), badgeY = Math.round(sy + h * .6);
+        const badgeEdge = 8.5 * k + .75; // radius plus half the 1.5px stroke
+        const badgeX = left - 1 - Math.ceil(badgeEdge + 2 * k), badgeY = Math.round(sy + h * .6);
         // GAP-454 (partial): yz.hero @916487, self/other badge outline, not team color.
         c.fillStyle = 'rgba(8,12,22,.9)'; c.beginPath(); c.arc(badgeX, badgeY, 8.5 * k, 0, TAU); c.fill(); c.strokeStyle = e === p ? '#d8ff7a' : '#f0c860'; c.lineWidth = 1.5; c.stroke();
         c.font = `700 ${Math.round(10.5 * k)}px system-ui,sans-serif`; c.fillStyle = '#fff'; c.fillText(String(e.level || 1), badgeX, badgeY + .5);
         const fontSize = Math.round(12.5 * k), fill = e === p ? '#ffe9a6' : ally ? '#cfe6ff' : '#ffd0cb';
-        const sprite = this._nameSprite(e.name, fontSize, fill), nameTop = Math.round(sy - 10 * k - sprite.h / 2);
+        const sprite = this._nameSprite(e.name, fontSize, fill);
+        // Only a wide name reaching past the bar's backplate needs to clear the badge vertically.
+        const nameBase = Math.round(sx - sprite.w / 2) < left - 1 ? badgeY - badgeEdge : sy - 1;
+        const nameTop = Math.floor(nameBase - 2 * k) - sprite.h;
         c.imageSmoothingEnabled = false;
         c.drawImage(sprite.canvas, Math.round(sx - sprite.w / 2), nameTop, sprite.w, sprite.h);
         c.imageSmoothingEnabled = true;

@@ -154,8 +154,8 @@ test('GAP-566 real overlay uses the new sprite dimensions for heroes and both ep
   assert.equal(images.length, 5);
   const expected = [
     [dragon, '河道泡泡龙', '#ffe9a6', 273, 1], [giant, '星星团子王', '#ffe9a6', 273, 1],
-    [ally, ally.name, '#cfe6ff', 279, 1], [enemy, enemy.name, '#ffd0cb', 279, .5],
-    [player, player.name, '#ffe9a6', 279, 1],
+    [ally, ally.name, '#cfe6ff', 274, 1], [enemy, enemy.name, '#ffd0cb', 274, .5],
+    [player, player.name, '#ffe9a6', 274, 1],
   ];
   for (let i = 0; i < expected.length; i++) {
     const [e, name, fill, y, alpha] = expected[i];

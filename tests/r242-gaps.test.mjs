@@ -17,9 +17,9 @@ function harness(units, player = null) {
     restore() { assert.ok(stack.length, 'balanced Canvas save/restore'); Object.assign(this, stack.pop()); },
     fillRect(...args) { ops.push({ kind: 'rect', args, color: this.fillStyle, alpha: this.globalAlpha }); },
     strokeRect(...args) { ops.push({ kind: 'strokeRect', args, color: this.strokeStyle, alpha: this.globalAlpha }); },
-    beginPath() {}, moveTo(...args) { this.from = args; }, lineTo(...args) { this.to = args; },
-    arc(...args) { ops.push({ kind: 'arc', args, alpha: this.globalAlpha }); this.from = this.to = null; },
-    fill() {}, stroke() { if (this.from && this.to) ops.push({ kind: 'line', args: [...this.from, ...this.to], color: this.strokeStyle }); this.from = this.to = null; },
+    beginPath() { this.circle = null; }, moveTo(...args) { this.from = args; }, lineTo(...args) { this.to = args; },
+    arc(...args) { this.circle = { kind: 'arc', args, alpha: this.globalAlpha }; ops.push(this.circle); this.from = this.to = null; },
+    fill() {}, stroke() { if (this.circle) this.circle.width = this.lineWidth; if (this.from && this.to) ops.push({ kind: 'line', args: [...this.from, ...this.to], color: this.strokeStyle }); this.from = this.to = null; },
     fillText(label, ...args) { ops.push({ kind: 'text', label, args, alpha: this.globalAlpha }); },
     strokeText() {}, drawImage(sprite, ...args) { ops.push({ kind: 'name', label: sprite.label, args, alpha: this.globalAlpha }); }
   };
@@ -38,7 +38,9 @@ function harness(units, player = null) {
   };
   const rects = color => ops.filter(op => op.kind === 'rect' && op.color === color);
   const names = () => ops.filter(op => op.kind === 'name');
-  const heroY = e => names().find(op => op.label === e.name).args[1] + 20;
+  // Observe the actual HP anchor, not a fixed historical offset from the name sprite.
+  const heroY = e => ops.slice(0, ops.indexOf(names().find(op => op.label === e.name)))
+    .findLast(op => op.kind === 'rect' && [BLUE, RED, '#4fdc5c'].includes(op.color)).args[1];
   return { r, world, draw, ops, rects, names, heroY };
 }
 
@@ -55,19 +57,27 @@ test('GAP-449 stable type order, player last, input order unchanged', () => {
   assert.deepEqual(units.map(e => e.id), [1, 3, 6, 2, 4, 5]);
 });
 
-test('GAP-450 strict 104x31 declutter, self fixed, crowd lift bounded', () => {
+test('GAP-450 strict 104x31 declutter, fixed player and on-screen crowd spacing', () => {
   const p = unit(1, 'hero', 200, 200), close = unit(2, 'hero', 200, 210);
   const side = unit(3, 'hero', 304, 200);
   const h = harness([close, side, p], p); h.draw(0);
-  assert.equal(h.heroY(p), 200); assert.equal(h.heroY(close), 169);
+  assert.equal(h.heroY(p), 200); assert.ok(Math.abs(h.heroY(close) - 200) >= 31);
   assert.equal(h.heroY(side), 200, '104px boundary is not overlapping');
   const exactY = unit(4, 'hero', 200, 169), boundary = harness([exactY, p], p); boundary.draw(0);
   assert.equal(boundary.heroY(exactY), 169, '31px boundary is not overlapping');
-  const crowd = [p, ...Array.from({ length: 8 }, (_, i) => unit(10 + i, 'hero', 200, 200))];
-  const dense = harness(crowd, p); dense.draw(0);
-  assert.equal(dense.heroY(p), 200);
-  for (const e of crowd) assert.ok(dense.heroY(e) <= 200 && dense.heroY(e) >= 200 - Math.ceil(2.1 * 31));
-  assert.ok(crowd.some(e => dense.heroY(e) < 200));
+  for (const n of [5, 10]) for (const base of [100, 300, 550]) {
+    const crowd = Array.from({ length: n }, (_, i) => unit(10 + i, 'hero', 640, base));
+    const player = crowd[Math.floor(n / 2)], dense = harness(crowd, player);
+    dense.r.width = 1280; dense.r.height = 599; dense.draw(0);
+    const ys = crowd.map(e => dense.heroY(e)).sort((a, b) => a - b);
+    assert.equal(dense.heroY(player), base, 'player in the middle of the input stays pinned');
+    assert.ok(ys[0] - 20 >= 0 && ys.at(-1) + 14 <= 599, 'name sprite and level badge stay on screen');
+    if (base === 300) assert.ok(ys[0] - 20 >= 100, 'normal central spawn leaves top HUD clear');
+    assert.ok(ys.slice(1).every((y, i) => y - ys[i] >= 31), 'every adjacent pair clears a pitch');
+    for (const [i, e] of crowd.entries()) dense.r.state.get(e.id).x = 100 + 105 * i;
+    dense.draw(.016);
+    assert.ok(crowd.every(e => dense.heroY(e) === base), 'scattering restores all original anchors');
+  }
 });
 
 test('GAP-451 status icons, mark cap, deduplicated slow, tower stacks, control time and expiry', () => {
@@ -204,4 +214,26 @@ test('GAP-460 top HUD avoidance in overlay coordinates; cascading blockers and e
   assert.deepEqual(h.rects(BLUE).map(op => op.args[1]), [40, 93, 150]);
   assert.equal(h.rects(NEUTRAL)[0].args[1], 116, 'epic bar also clears name sprite');
   assert.ok(h.names()[0].args[1] > 90, 'epic name below blocker');
+});
+
+test('hero badge, HP backplate, name and status keep clear at every overlay scale', () => {
+  const e = unit(1, 'hero', 640.5, 300.5, { stunTimer: 1 });
+  const h = harness([e], e);
+  for (let i = 70; i <= 150; i++) for (const wide of [false, true]) {
+    const k = i / 100;
+    h.r.scale = 44 * k;
+    h.r._nameSprite = label => ({ canvas: { label }, w: Math.round((wide ? 110 : 38) * k), h: Math.ceil(23 * k) });
+    h.draw(0);
+    const [barLeft, barTop] = h.rects(BG)[0].args;
+    const circle = h.ops.find(op => op.kind === 'arc');
+    const [cx, cy, r] = circle.args, edge = r + circle.width / 2;
+    const [nx, ny, , nh] = h.names()[0].args;
+    const [, iy, , ih] = h.rects('rgba(8,12,22,.72)')[0].args;
+    const gap = barLeft - (cx + edge), bottom = ny + nh;
+    assert.ok(gap >= 2 * k - 1e-7 && gap < 2 * k + 1.000001, `badge clearance at k=${k}`);
+    assert.equal(nx < barLeft, wide);
+    const nameGap = (wide ? cy - edge : barTop) - bottom;
+    assert.ok(nameGap >= 2 * k - 1e-7 && nameGap < 2 * k + 1.000001, `name clearance at k=${k}`);
+    near(ny - (iy + ih), 3 * k);
+  }
 });
