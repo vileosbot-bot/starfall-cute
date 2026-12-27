@@ -2455,3 +2455,15 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 /* Home secondary actions share one width, with or without an icon. */
 #home .home-actions:has([data-action="saves"]) > button{flex:1 1 0}
 #home .home-footer,#home .tutorial-toggle small{font-size:13px;color:#fff5ff}
+/* Short desktop: separate the subtitle from the model silhouette and share a row for title and lane. */
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #selection #stage-title{box-shadow:0 0 0 2px #352447,0 0 0 3px #dfbee9}
+  #selection #roster .card-info{display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:center;align-items:center;column-gap:6px}
+  #selection #roster .card-info>strong,#selection #roster .card-info>.difficulty-stars{grid-column:1/-1}
+}
+
+/* Give each stat and its value room; the two-character category rail lends
+   the space, so the catalogue keeps the same width and number of columns. */
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #modal.shop-modal .shop-layout{grid-template-columns:65px minmax(0,1fr) 265px}
+}
