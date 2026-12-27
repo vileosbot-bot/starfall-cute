@@ -271,7 +271,7 @@ function drawTower(c, tower, x, y, d, color, inset, obstacles) {
   const r = 3.3 * d, edge = Math.max(1, d), side = 2 * r;
   const extent = r + edge;
   x = inset(x, extent); y = inset(y, extent);
-  obstacles?.push({ x, y, hw: extent, hh: extent });
+  obstacles?.push({ x, y, hw: extent, hh: extent, priority: true });
   const destroyed = tower.alive === false;
   c.fillStyle = 'rgba(6, 10, 22, 0.9)';
   c.fillRect(x - r - edge, y - r - edge, side + 2 * edge, side + 2 * edge);
@@ -346,7 +346,7 @@ function drawHero(c, hero, player, team, x, y, d, color, inset, obstacles) {
   const extent = me ? r + 3 * d + Math.max(1, 1.2 * d) / 2
     : r + Math.max(1.4 * d, Math.max(1.2, (ally ? 1.7 : 1.4) * d) / 2);
   x = inset(x, extent); y = inset(y, extent);
-  obstacles?.push({ x, y, hw: extent, hh: extent });
+  obstacles?.push({ x, y, hw: extent, hh: extent, priority: true });
   c.beginPath(); c.arc(x, y, r + 1.4 * d, 0, TAU);
   c.fillStyle = 'rgba(6, 10, 22, 0.92)'; c.fill();
   c.beginPath(); c.arc(x, y, r, 0, TAU);
@@ -464,22 +464,43 @@ export function drawMinimap(canvas, world, renderer, markers) {
     const hw = Math.max(ink.width / 2, ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) + 2 * d;
     const hh = Math.max(px / 2, ink.actualBoundingBoxAscent, ink.actualBoundingBoxDescent) + d;
     const gap = extent + 2 * d, dy = hh + gap, dx = (hw + gap) * (x < size / 2 ? -1 : 1);
-    let tx = inset(x, hw), ty = inset(y + dy, hh), best = Infinity;
-    // Try below/above first, then beside the marker or slightly off centre.
-    for (const [ox, oy] of [[0,dy], [0,-dy], [dx,0], [-dx,0],
-      [dx/2,dy], [-dx/2,dy], [dx/2,-dy], [-dx/2,-dy]]) {
+    let tx = inset(x, hw), ty = inset(y + dy, hh), best = Infinity, bestCenters = Infinity, bestBadgeArea = Infinity;
+    const trySite = (ox, oy) => {
       const cx = inset(x + ox, hw), cy = inset(y + oy, hh);
-      if (Math.max(Math.abs(cx - x) - hw, Math.abs(cy - y) - hh) < gap - 1e-8) continue;
-      let score = 0;
+      if (Math.max(Math.abs(cx - x) - hw, Math.abs(cy - y) - hh) < gap - 1e-8) return;
+      let score = 0, centers = 0, badgeArea = 0;
       for (const a of occupied) {
         const w = Math.min(cx + hw, a.x + a.hw) - Math.max(cx - hw, a.x - a.hw);
         const h = Math.min(cy + hh, a.y + a.hh) - Math.max(cy - hh, a.y - a.hh);
-        score += Math.max(0, w + .2 * d) * Math.max(0, h + .2 * d);
+        if (a.priority && Math.abs(cx - a.x) <= hw && Math.abs(cy - a.y) <= hh) centers++;
+        if (a.badge) badgeArea += Math.max(0, w) * Math.max(0, h);
+        score += Math.max(0, w + .2 * d) * Math.max(0, h + .2 * d) * (a.priority ? 4 : 1);
       }
-      if (score < best) { best = score; tx = cx; ty = cy; }
+      // Never trade a visible tower/hero center for area alone; then keep labels apart.
+      if (centers < bestCenters || (centers === bestCenters &&
+          (badgeArea < bestBadgeArea || (badgeArea === bestBadgeArea && score < best)))) {
+        bestCenters = centers; bestBadgeArea = badgeArea; best = score; tx = cx; ty = cy;
+      }
+    };
+    // Keep the eight nearby sites (and their tie order) whenever one is clear.
+    for (const [ox, oy] of [[0,dy], [0,-dy], [dx,0], [-dx,0],
+      [dx/2,dy], [-dx/2,dy], [dx/2,-dy], [-dx/2,-dy]]) {
+      trySite(ox, oy);
       if (!best) break;
     }
-    occupied.push({ x: tx, y: ty, hw, hh });
+    // Crowded camps only: probe bounded skirts, stopping at the first clear site.
+    // Each skirt also slides along the edge, rather than just scaling eight rays.
+    for (let ring = 1; best && ring <= 3; ring++) {
+      const step = ring * 6 * d;
+      for (let side = 1; best && side >= -1; side -= 2) {
+        for (const slide of [0, .5, -.5, 1, -1]) {
+          if (!best) break;
+          trySite(slide * (dx + Math.sign(dx) * step), side * (dy + step));
+          if (best) trySite(side * (dx + Math.sign(dx) * step), slide * (dy + step));
+        }
+      }
+    }
+    occupied.push({ x: tx, y: ty, hw, hh, badge: true });
     Object.assign(badge, { tx, ty, hw, hh });
   }
   // All backplates before any text: even a crowded fallback cannot paint over glyphs.

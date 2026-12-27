@@ -124,6 +124,33 @@ test('countdowns avoid visible unit footprints without revealing hidden enemies'
   }
 });
 
+test('four simultaneous camp badges leave crowded hero and tower centers visible', () => {
+  // A synthetic 02:03 snapshot: use the map's camp/tower layout and fight near the timers.
+  const world = new World(), camps = world.camps.map(c => {
+    const t = c.variant === 'star_colossus' ? 147 : c.variant === 'ember_golem' ? 8
+      : c.variant === 'mossback' && c.x < 0 ? 1 : null;
+    return { ...c, alive: t === null, respawnIn: t, respawnTotal: 200 };
+  });
+  const heroes = [[-28,12],[-9,48],[24,-3],[20,11],[-33,14],[1,37],[35,-11],[27,32],[-13,-2],[-13,46]]
+    .map(([x,y], i) => ({ x, y, type: 'hero', team: i < 5 ? 'blue' : 'red' }));
+  const entities = world.entities.filter(e => e.type === 'tower' || e.type === 'core').concat(heroes);
+  for (const viewSign of [1, -1]) {
+    const calls = draw({ time: 123, camps, entities, player: heroes[0] }, null, { viewSign });
+    assert.deepEqual(calls('fillText').map(c => c.args[0]).sort(), ['星2:27','红0:08','红0:08','野0:01'].sort());
+    const boxes = calls('roundRect').map(c => c.args), edge = 4.5 * 172 / 121;
+    // Read the painted tower backing squares and hero backing discs, not placement internals.
+    const units = calls('fillRect').filter(c => c.fill === 'rgba(6, 10, 22, 0.9)')
+      .map(({ args: [x, y, w, h] }) => [x + w / 2, y + h / 2]);
+    const discs = calls('arc').filter(c => [8.8, 7.6, 6.8].some(r => Math.abs(c.args[2] - r) < 1e-9));
+    units.push(...discs.map(c => c.args.slice(0, 2)));
+    assert.equal(units.length, entities.filter(e => e.type !== 'core').length);
+    for (const [l,t,w,h] of boxes) {
+      assert.ok(Math.min(l, t, 172 - l - w, 172 - t - h) >= edge - 1e-8);
+      for (const [x,y] of units) assert.ok(x < l || x > l + w || y < t || y > t + h, 'covered marker center');
+    }
+  }
+});
+
 test('tower drawing follows protection changes when the outer tower is destroyed', () => {
   const world = new World();
   const [outer, inner] = world.entities.filter(e => e.type === 'tower' && e.team === 'red' && e.lane === 'mid');

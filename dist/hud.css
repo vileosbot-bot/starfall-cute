@@ -2467,3 +2467,7 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 @media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
   #modal.shop-modal .shop-layout{grid-template-columns:65px minmax(0,1fr) 265px}
 }
+
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #modal.shop-modal #item-detail p{text-wrap:pretty}
+}
