@@ -16,6 +16,8 @@ function context() {
     },
     restore() { Object.assign(this, stack.pop()); },
     setLineDash(dash) { this.dash = dash; },
+    measureText(text) { return { width: text.length * 5, actualBoundingBoxLeft: text.length * 2.5,
+      actualBoundingBoxRight: text.length * 2.5 }; },
   };
   for (const name of ['setTransform','drawImage','beginPath','moveTo','lineTo','closePath','arc',
     'fill','stroke','fillRect','strokeRect','strokeText','fillText']) {

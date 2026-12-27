@@ -248,8 +248,9 @@ function terrain(size, viewerTeam) {
   cache = { size, team: viewerTeam, canvas }; return canvas;
 }
 
-function drawTower(c, tower, x, y, d, color) {
+function drawTower(c, tower, x, y, d, color, inset) {
   const r = 3.3 * d, edge = Math.max(1, d), side = 2 * r;
+  x = inset(x, r + edge); y = inset(y, r + edge);
   const destroyed = tower.alive === false;
   c.fillStyle = 'rgba(6, 10, 22, 0.9)';
   c.fillRect(x - r - edge, y - r - edge, side + 2 * edge, side + 2 * edge);
@@ -277,8 +278,10 @@ function drawTower(c, tower, x, y, d, color) {
   }
 }
 
-function drawCore(c, core, x, y, d, color) {
+function drawCore(c, core, x, y, d, color, inset) {
   const r = 6.4 * d;
+  const extent = r + Math.max(2 * d, Math.max(1, d) * Math.SQRT1_2);
+  x = inset(x, extent); y = inset(y, extent);
   markerPath(c, 'diamond', x, y, r + 2 * d);
   c.fillStyle = 'rgba(6, 10, 22, 0.85)'; c.fill();
 
@@ -313,9 +316,12 @@ const heroMarks = {
   assassin: ['#341947', [0,-8, 3,-3, 7,0, 3,3, 0,8, -3,3, -7,0, -3,-3]],
 };
 
-function drawHero(c, hero, player, team, x, y, d, color) {
+function drawHero(c, hero, player, team, x, y, d, color, inset) {
   const me = hero === player, ally = hero.team === team;
   const r = (me ? 7.4 : ally ? 6.2 : 5.4) * d;
+  const extent = me ? r + 3 * d + Math.max(1, 1.2 * d) / 2
+    : r + Math.max(1.4 * d, Math.max(1.2, (ally ? 1.7 : 1.4) * d) / 2);
+  x = inset(x, extent); y = inset(y, extent);
   c.beginPath(); c.arc(x, y, r + 1.4 * d, 0, TAU);
   c.fillStyle = 'rgba(6, 10, 22, 0.92)'; c.fill();
   c.beginPath(); c.arc(x, y, r, 0, TAU);
@@ -341,6 +347,14 @@ export function drawMinimap(canvas, world, renderer, markers) {
   const size = canvas.width, c = canvas.getContext('2d'), d = markerScale(size);
   const sign = renderer?.viewSign ?? 1, team = world.player?.team || 'blue';
   const X = v => mapPixel(v, size, sign);
+  const clampPixel = (pixel, extent) => {
+    const pad = Math.min(size / 2, extent);
+    return Math.max(pad, Math.min(size - pad, pixel));
+  };
+  // Match the inner green rectangle in terrain(); do not change input projection.
+  const fieldInset = mapPixel(-BOUND + 1.5, size, 1);
+  const inset = (pixel, extent) => clampPixel(pixel, fieldInset + extent);
+  const timers = [];
   // Rotate the cached terrain only. Markers and labels use rotated points but stay upright.
   const origin = sign < 0 ? size : 0;
   c.setTransform(sign, 0, 0, sign, origin, origin); c.globalAlpha = 1; c.drawImage(terrain(size, team), 0, 0);
@@ -350,7 +364,15 @@ export function drawMinimap(canvas, world, renderer, markers) {
   for (const camp of world.camps || []) {
     const m = campMarker(camp, size, world.time);
     if (!m) continue;
-    const x = X(camp.x), y = X(camp.y);
+    const outer = m.rings.at(-1)?.radius ?? m.r;
+    const stroke = Math.max(1, 1.2 * d);
+    // Include shape tips, mitered outlines and the outermost active ring.
+    const silhouette = m.shape === 'triangle' ? 1.1 * (outer + stroke)
+      : outer + stroke * (m.shape === 'dot' ? .5 : Math.SQRT1_2);
+    const track = m.respawnProgress == null ? 0
+      : m.r + (m.shape === 'dot' ? 2 : 1.8) * d + Math.max(1, 1.3 * d) / 2;
+    const extent = Math.max(silhouette, track);
+    const x = inset(X(camp.x), extent), y = inset(X(camp.y), extent);
     markerPath(c, m.shape, x, y, m.r);
     if (m.alive) {
       c.fillStyle = m.color; c.fill();
@@ -372,14 +394,7 @@ export function drawMinimap(canvas, world, renderer, markers) {
         }
       }
     }
-    if (m.timerText) {
-      const dy = (m.epic ? 8 : 7) * d;
-      c.font = `700 ${Math.max(6, Math.round((m.epic ? 8.5 : 7) * d))}px system-ui,sans-serif`;
-      c.lineWidth = Math.max(2, 2.4 * d); c.strokeStyle = 'rgba(6, 10, 22, 0.9)';
-      c.strokeText(m.timerText, x, y + m.r + dy);
-      c.fillStyle = m.epic ? '#f4ecff' : '#fff4c6';
-      c.fillText(m.timerText, x, y + m.r + dy);
-    }
+    if (m.timerText) timers.push({ m, x, y });
   }
   // Keep the view frame below the units and signals it points to.
   const corners = renderer?.viewCorners?.();
@@ -401,13 +416,26 @@ export function drawMinimap(canvas, world, renderer, markers) {
   for (const e of list) {
     const x = X(e.x), y = X(e.y), paletteTeam = relativeTeam(e.team, team), col = COLORS[paletteTeam];
     if (e.type === 'minion') {
-      const m = minionMarker(paletteTeam, size), left = x - m.side / 2, top = y - m.side / 2;
+      const m = minionMarker(paletteTeam, size), extent = (m.side + Math.max(.8, .8 * d)) / 2;
+      const left = inset(x, extent) - m.side / 2, top = inset(y, extent) - m.side / 2;
       c.fillStyle = m.color; c.fillRect(left, top, m.side, m.side);
       c.strokeStyle = 'rgba(6, 10, 22, 0.95)'; c.lineWidth = Math.max(.8, .8 * d);
       c.strokeRect(left, top, m.side, m.side);
-    } else if (e.type === 'tower') drawTower(c, e, x, y, d, col);
-    else if (e.type === 'core') drawCore(c, e, x, y, d, col);
-    else if (e.type === 'hero') drawHero(c, e, world.player, team, x, y, d, col);
+    } else if (e.type === 'tower') drawTower(c, e, x, y, d, col, inset);
+    else if (e.type === 'core') drawCore(c, e, x, y, d, col, inset);
+    else if (e.type === 'hero') drawHero(c, e, world.player, team, x, y, d, col, inset);
+  }
+  // Draw all countdowns above unit markers; keep their original vertical offsets.
+  for (const { m, x, y } of timers) {
+    const dy = (m.epic ? 8 : 7) * d;
+    c.font = `700 ${Math.max(6, Math.round((m.epic ? 8.5 : 7) * d))}px system-ui,sans-serif`;
+    c.lineWidth = Math.max(2, 2.4 * d); c.strokeStyle = 'rgba(6, 10, 22, 0.9)';
+    const ink = c.measureText(m.timerText);
+    const stroke = c.lineWidth * (c.lineJoin === 'miter' ? c.miterLimit : 1) / 2;
+    const tx = clampPixel(x, Math.max(ink.width / 2, ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) + stroke + 1);
+    c.strokeText(m.timerText, tx, y + m.r + dy);
+    c.fillStyle = m.epic ? '#f4ecff' : '#fff4c6';
+    c.fillText(m.timerText, tx, y + m.r + dy);
   }
   // An explicit overlay (including null to hide it) takes precedence over world data.
   if (markers === undefined && (world.ping || world.alerts?.length)) markers = world;
