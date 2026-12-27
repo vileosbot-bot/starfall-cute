@@ -48,7 +48,7 @@ function writeEnvelope(store, key, world, settings, tutorial, savedAt) {
   const payload = { meta, settings: { ...settings }, tutorial, snapshot: world.serialize() };
   const json = JSON.stringify(payload);
   // One atomic setItem: quota failures must never delete the previous slot.
-  store.setItem(key, JSON.stringify({ version: SAVE_SLOT_VERSION, checksum: saveChecksum(json), payload }));
+  store.setItem(key, `{"version":${SAVE_SLOT_VERSION},"checksum":${JSON.stringify(saveChecksum(json))},"payload":${json}}`);
   return meta;
 }
 export function loadSaveSlot(store, slot) {

@@ -10,6 +10,19 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1128'/%3E%3Cpath d='M32 5Q35 27 59 32Q35 37 32 59Q29 37 5 32Q29 27 32 5Z' fill='%23f3cf85'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./hud.css">
+  <style>
+    .sf-restore-pending #home{display:none!important}
+    .sf-restore-pending #match-loading{display:grid!important}
+  </style>
+  <script>
+    try {
+      const room = window.parent && window.parent !== window && new URLSearchParams(location.search).get('coop') === '1' && window.parent.__starfallCoopBridge;
+      if (!room && localStorage.getItem('sf-cute-autosave-v1')) {
+        document.documentElement.classList.add('sf-restore-pending');
+        window.sfRestoreTimer = setTimeout(() => document.documentElement.classList.remove('sf-restore-pending'), 12000);
+      }
+    } catch {}
+  </script>
 </head>
 <body>
   <main id="app" aria-label="星陨萌宠战纪">

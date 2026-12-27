@@ -383,6 +383,7 @@ test('viewport and container events reflow a paused battle on the next drawable 
   const time = world.time;
   const priorDraws = draws.length;
 
+  const settle = captureLayoutTimer(ctx);
   Object.assign(box, { width: 0, height: 0 });
   listeners.resize();
   listeners.visualResize();
@@ -391,6 +392,7 @@ test('viewport and container events reflow a paused battle on the next drawable 
   listeners.containerResize();
   assert.equal(game.fullscreenUpdates, 1);
   assert.equal(resizes.length, 1, 'event handlers defer measurement');
+  settle();
   frames(1, 16);
   assert.equal(resizes.length, 1, 'empty layout preserves existing buffers');
   assert.equal(draws.length, priorDraws);
@@ -420,7 +422,6 @@ test('viewport and container events reflow a paused battle on the next drawable 
   assert.equal(resizes.length, 2);
 
   Object.assign(box, { width: 700, height: 400 });
-  const settle = captureLayoutTimer(ctx);
   listeners.containerResize();
   settle();
   frames(1, 16);
@@ -625,7 +626,7 @@ test('battle settings apply all three tiers to the next draw without replacing t
 function captureLayoutTimer(ctx) {
   const timers = new Set();
   ctx.setTimeout = (callback, delay) => {
-    assert.equal(delay, 200);
+    assert.equal(delay, 160);
     timers.add(callback);
     return callback;
   };
@@ -643,11 +644,13 @@ test('battle viewport commits before the next frame, without drawing or advancin
   ctx.resizeBattle();
   ctx.showModal('settings', '', { pause: true });
   const prior = { time: world.time, draws: draws.length, sizes: resizes.length };
+  const settle = captureLayoutTimer(ctx);
   Object.assign(box, { width: 690, height: 384 });
   listeners.resize();
   listeners.visualResize();
   listeners.orientationchange();
   listeners.containerResize();
+  settle();
   assert.equal(layoutTasks.length, 1, 'coalesce repeated visibility/layout signals within the task');
   assert.equal(resizes.length, prior.sizes);
   layoutTasks.shift()();
@@ -667,9 +670,11 @@ test('Canvas2D viewport still reflows on the existing paint frame', () => {
   renderer.is3D = false;
   ctx.resizeBattle();
   const prior = { sizes: resizes.length, draws: draws.length };
+  const settle = captureLayoutTimer(ctx);
   Object.assign(box, { width: 690, height: 384 });
   listeners.resize();
   listeners.containerResize();
+  settle();
   assert.equal(layoutTasks.length, 0);
   assert.equal(resizes.length, prior.sizes);
   frames(1, 16);
