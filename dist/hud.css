@@ -2490,3 +2490,8 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 .hud-cs #cs::before{content:"收尾" / "";display:block;font-size:10px;line-height:1.1;color:#b9f4c9}
 .sb-towers small::before,.sb-team>b::before{font-size:10px;margin-right:2px;color:#ffe2a8;font-weight:700}
 }
+
+/* Keep short-desktop skill descriptions from ending in a one-character line. */
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+#selection .skill-description > p:not(.passive-line){text-wrap:pretty}
+}
