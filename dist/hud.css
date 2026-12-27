@@ -2440,3 +2440,14 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
   #overlay #modal.settings-modal:has(.pause-label) :is(.modal-header,.modal-footer){padding-block:5px}
   #selection #hero-detail .selection-note{max-inline-size:26em;text-wrap:balance}
 }
+
+/* Short, wide battle HUD: use the circle's widest chord for the skill name. */
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #app #battle #hud #skill-controls .sk-skill:is(.sk-q,.sk-e,.sk-r) small{
+    top:45%;bottom:auto;padding-inline:0;font-size:9.5px;line-height:1;letter-spacing:-.02em;
+    transform:translateX(-50%) scaleX(var(--caption-scale,.67));
+  }
+  .skill-cluster .sk-r{--caption-scale:.81}
+  .skill-cluster .sk-skill .skill-art{inset:0 0 auto;margin:0 auto;transform:none}
+  .skill-cluster .sk-skill:not(.locked,.on-cooldown) .sf-hud__sk-pips{inset:auto auto 16%;width:54%}
+}

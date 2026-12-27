@@ -375,7 +375,7 @@ export function drawMinimap(canvas, world, renderer, markers) {
   // Match the inner green rectangle in terrain(); do not change input projection.
   const fieldInset = mapPixel(-BOUND + 1.5, size, 1);
   const inset = (pixel, extent) => clampPixel(pixel, fieldInset + extent);
-  const timers = [];
+  const occupied = [], timers = [];
   // Rotate the cached terrain only. Markers and labels use rotated points but stay upright.
   const origin = sign < 0 ? size : 0;
   c.setTransform(sign, 0, 0, sign, origin, origin); c.globalAlpha = 1; c.drawImage(terrain(size, team), 0, 0);
@@ -415,7 +415,8 @@ export function drawMinimap(canvas, world, renderer, markers) {
         }
       }
     }
-    if (m.timerText) timers.push({ m, x, y });
+    occupied.push({ x, y, hw: extent, hh: extent });
+    if (m.timerText) timers.push({ m, x, y, extent, rank: (x - size / 2) ** 2 + (y - size / 2) ** 2 });
   }
   // Keep the view frame below the units and signals it points to.
   const corners = renderer?.viewCorners?.();
@@ -446,17 +447,42 @@ export function drawMinimap(canvas, world, renderer, markers) {
     else if (e.type === 'core') drawCore(c, e, x, y, d, col, inset);
     else if (e.type === 'hero') drawHero(c, e, world.player, team, x, y, d, col, inset);
   }
-  // Draw all countdowns above unit markers; keep their original vertical offsets.
-  for (const { m, x, y } of timers) {
-    const dy = (m.epic ? 8 : 7) * d;
-    c.font = `700 ${Math.max(6, Math.round((m.epic ? 8.5 : 7) * d))}px system-ui,sans-serif`;
-    c.lineWidth = Math.max(2, 2.4 * d); c.strokeStyle = 'rgba(6, 10, 22, 0.9)';
+  // Place the crowded central camps first; never shift the markers or the projection.
+  for (const badge of [...timers].sort((a, b) => a.rank - b.rank)) {
+    const { m, x, y, extent } = badge;
+    const px = Math.max(m.epic ? 9 : 8, Math.round((m.epic ? 10.5 : 9.5) * d));
+    badge.font = c.font = `700 ${px}px system-ui,sans-serif`;
     const ink = c.measureText(m.timerText);
-    const stroke = c.lineWidth * (c.lineJoin === 'miter' ? c.miterLimit : 1) / 2;
-    const tx = clampPixel(x, Math.max(ink.width / 2, ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) + stroke + 1);
-    c.strokeText(m.timerText, tx, y + m.r + dy);
+    const hw = Math.max(ink.width / 2, ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) + 2 * d;
+    const hh = Math.max(px / 2, ink.actualBoundingBoxAscent, ink.actualBoundingBoxDescent) + d;
+    const gap = extent + 2 * d, dy = hh + gap, dx = (hw + gap) * (x < size / 2 ? -1 : 1);
+    let tx = inset(x, hw), ty = inset(y + dy, hh), best = Infinity;
+    // Try below/above first, then beside the marker or slightly off centre.
+    for (const [ox, oy] of [[0,dy], [0,-dy], [dx,0], [-dx,0],
+      [dx/2,dy], [-dx/2,dy], [dx/2,-dy], [-dx/2,-dy]]) {
+      const cx = inset(x + ox, hw), cy = inset(y + oy, hh);
+      if (Math.max(Math.abs(cx - x) - hw, Math.abs(cy - y) - hh) < gap - 1e-8) continue;
+      let score = 0;
+      for (const a of occupied) {
+        const w = Math.min(cx + hw, a.x + a.hw) - Math.max(cx - hw, a.x - a.hw);
+        const h = Math.min(cy + hh, a.y + a.hh) - Math.max(cy - hh, a.y - a.hh);
+        score += Math.max(0, w + .2 * d) * Math.max(0, h + .2 * d);
+      }
+      if (score < best) { best = score; tx = cx; ty = cy; }
+      if (!best) break;
+    }
+    occupied.push({ x: tx, y: ty, hw, hh });
+    Object.assign(badge, { tx, ty, hw, hh });
+  }
+  // All backplates before any text: even a crowded fallback cannot paint over glyphs.
+  for (const { tx, ty, hw, hh } of timers) {
+    c.fillStyle = 'rgba(6, 10, 22, 0.82)';
+    c.beginPath(); c.roundRect(tx - hw, ty - hh, 2 * hw, 2 * hh, 3 * d); c.fill();
+  }
+  for (const { m, tx, ty, font } of timers) {
+    c.font = font;
     c.fillStyle = m.epic ? '#f4ecff' : '#fff4c6';
-    c.fillText(m.timerText, tx, y + m.r + dy);
+    c.fillText(m.timerText, tx, ty);
   }
   // An explicit overlay (including null to hide it) takes precedence over world data.
   if (markers === undefined && (world.ping || world.alerts?.length)) markers = world;

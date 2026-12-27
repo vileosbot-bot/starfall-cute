@@ -17,9 +17,9 @@ function context() {
     restore() { Object.assign(this, stack.pop()); },
     setLineDash(dash) { this.dash = dash; },
     measureText(text) { return { width: text.length * 5, actualBoundingBoxLeft: text.length * 2.5,
-      actualBoundingBoxRight: text.length * 2.5 }; },
+      actualBoundingBoxRight: text.length * 2.5, actualBoundingBoxAscent: 5, actualBoundingBoxDescent: 4 }; },
   };
-  for (const name of ['setTransform','drawImage','beginPath','moveTo','lineTo','closePath','arc',
+  for (const name of ['setTransform','drawImage','beginPath','moveTo','lineTo','closePath','arc','roundRect',
     'fill','stroke','fillRect','strokeRect','strokeText','fillText']) {
     c[name] = (...args) => calls.push({
       name, args, alpha: c.globalAlpha, dash: c.dash, offset: c.lineDashOffset,
@@ -83,14 +83,28 @@ test('ordinary camps draw an empty track initially and use a smaller countdown n
   const soon = draw({ time: world.time, camps: world.camps.filter(camp => camp.id === normal.id || camp.id === epic.id) });
   const [ordinaryLabel, epicLabel] = soon('fillText');
   assert.equal(ordinaryLabel.args[0], '野0:10');
-  assert.equal(ordinaryLabel.font, '700 7px system-ui,sans-serif');
+  assert.equal(ordinaryLabel.font, '700 10px system-ui,sans-serif');
   assert.equal(epicLabel.args[0], '龙1:45');
-  assert.equal(epicLabel.font, '700 9px system-ui,sans-serif');
+  assert.equal(epicLabel.font, '700 11px system-ui,sans-serif');
   world.time = 25;
   world._spawnCamp(world._camps.find(camp => camp.id === normal.id));
   const spawned = world.camps.find(camp => camp.id === normal.id);
   assert.equal(spawned.alive, true);
   assert.equal(draw({ time: world.time, camps: [spawned] })('fillText').length, 0);
+});
+
+test('countdown badges stay inside the field and off their rings at all four corners', () => {
+  const edge = 4.5 * 172 / 121;
+  for (const viewSign of [1, -1]) for (const x of [-57.5, 57.5]) for (const y of [-57.5, 57.5]) {
+    const calls = draw({ camps: [{ x, y, variant: 'frost_golem', alive: false, respawnIn: 3, respawnTotal: 25 }] }, null, { viewSign });
+    const [left, top, width, height] = calls('roundRect')[0].args;
+    assert.ok(Math.min(left, top, 172 - left - width, 172 - top - height) >= edge - 1e-9);
+    const [cx, cy, r] = calls('arc')[1].args;
+    const dx = Math.max(left - cx, cx - left - width, 0), dy = Math.max(top - cy, cy - top - height, 0);
+    assert.ok(Math.hypot(dx, dy) >= r + 1.3 / 2 + 2 - 1e-8);
+    const [label, tx, ty] = calls('fillText')[0].args;
+    assert.equal(label, '蓝0:03'); near(tx, left + width / 2); near(ty, top + height / 2);
+  }
 });
 
 test('tower drawing follows protection changes when the outer tower is destroyed', () => {
