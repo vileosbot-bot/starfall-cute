@@ -242,7 +242,22 @@ function terrain(size, viewerTeam) {
   c.strokeStyle = '#59b7ee'; c.lineWidth = Math.max(1, 1.2 * k); c.setLineDash([3 * k, 5 * k]); path([{ x: -44, y: -44 }, { x: 44, y: 44 }]); c.stroke(); c.setLineDash([]);
   c.strokeStyle = '#d9c38a'; c.lineWidth = 6.4 * k; for (const lane of Object.values(MAP.lanes)) { path(lane); c.stroke(); } // lanes
   c.strokeStyle = '#c4ad76'; c.lineWidth = Math.max(.6, .5 * k); for (const lane of Object.values(MAP.lanes)) { path(lane); c.stroke(); }
-  for (const team of ['blue', 'red']) { const f = MAP.fountains[team], o = MAP.cores[team]; c.fillStyle = '#b9b3a2'; c.beginPath(); c.arc(X(o.x), X(o.y), 8.5 * k, 0, TAU); c.fill(); c.beginPath(); c.arc(X(f.x), X(f.y), 6.2 * k, 0, TAU); c.fill(); c.strokeStyle = COLORS[relativeTeam(team, viewerTeam)]; c.lineWidth = Math.max(1, .9 * k); c.beginPath(); c.arc(X(f.x), X(f.y), 4.2 * k, 0, TAU); c.stroke(); }
+  const fieldInset = mapPixel(-BOUND + 1.5, size, 1);
+  const fit = (v, extent) => {
+    const pad = Math.min(size / 2, fieldInset + extent);
+    return Math.max(pad, Math.min(size - pad, X(v)));
+  };
+  const coreR = 8.5 * k, fountainR = 6.2 * k, ringR = 4.2 * k, ringWidth = Math.max(1, .9 * k);
+  const fountainExtent = Math.max(fountainR, ringR + ringWidth / 2);
+  for (const team of ['blue', 'red']) {
+    const f = MAP.fountains[team], o = MAP.cores[team];
+    const fx = fit(f.x, fountainExtent), fy = fit(f.y, fountainExtent);
+    c.fillStyle = '#b9b3a2';
+    c.beginPath(); c.arc(fit(o.x, coreR), fit(o.y, coreR), coreR, 0, TAU); c.fill();
+    c.beginPath(); c.arc(fx, fy, fountainR, 0, TAU); c.fill();
+    c.strokeStyle = COLORS[relativeTeam(team, viewerTeam)]; c.lineWidth = ringWidth;
+    c.beginPath(); c.arc(fx, fy, ringR, 0, TAU); c.stroke();
+  }
   c.fillStyle = '#2a6f33'; for (const b of MAP.bushes || []) { path(b, true); c.fill(); }
   c.fillStyle = '#4d5560'; c.strokeStyle = '#9aa3ad'; c.lineWidth = Math.max(.8, .55 * k); for (const w of MAP.walls || []) { path(w, true); c.fill(); c.stroke(); } // stone walls
   cache = { size, team: viewerTeam, canvas }; return canvas;
