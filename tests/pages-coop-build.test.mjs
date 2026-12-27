@@ -53,7 +53,9 @@ test('coop Pages artifacts contain the complete local static and lazy module clo
   assert.equal(readFileSync(path.join(staging, 'index.html'), 'utf8'), standalone);
   const html = readFileSync(path.join(staging, 'coop.html'), 'utf8');
   assert.match(html, /<title>星陨萌宠战纪｜双人同队（简版）<\/title>/);
+  assert.match(html, /八位 AI 小伙伴/);
   const gameHtml = readFileSync(path.join(staging, 'coop-game.html'), 'utf8');
+  assert.match(gameHtml, /由 AI 小伙伴补齐队友/);
   assert.match(gameHtml, /<title>星陨萌宠战纪｜双人模式<\/title>/);
   assert.match(gameHtml, /<button\b(?=[^>]*\sid="host")[^>]*>\s*新建房间\s*<\/button>/);
   assert.match(html, /href="\.\/coop-game\.html"/);

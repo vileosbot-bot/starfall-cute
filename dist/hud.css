@@ -1293,8 +1293,8 @@
 /* GAP-445 (orig-ref @1491938): three sections; all previous row controls stay live. */
 .settings-modal .setting-section{min-width:0;margin:8px 0 0}
 .settings-modal .setting-section h3{margin:0;padding:4px 0;color:#e7cf91;font-size:13px;line-height:1.35;letter-spacing:.08em;border-bottom:1px solid rgba(190,163,105,.3)}
-/* Keep the display group above the footer at 720p without shrinking controls. */
-@media(min-width:720px) and (min-height:700px) and (max-height:800px){
+/* Keep the quality row clear of the pause footer without shrinking its controls. */
+@media(min-width:720px) and (min-height:531px) and (max-height:800px){
   #overlay #modal.settings-modal:has(.pause-label) .setting-row{padding-block:5px}
 }
 /* GAP-447 (orig-ref @1522697): paired figure and numbered instructions. */

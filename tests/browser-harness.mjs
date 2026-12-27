@@ -80,7 +80,7 @@ export async function analyse(page, png, { x = 0, y = 0, w = null, h = null } = 
   return page.evaluate(async ({ b64, x, y, w, h }) => {
     const img = await createImageBitmap(await (await fetch('data:image/png;base64,' + b64)).blob());
     const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-    const W = w ?? img.width - x, H = h ?? img.height - y, d = g.getImageData(x, y, W, H).data, n = W * H, out = { width: img.width, height: img.height, green: 0, water: 0, stone: 0, gold: 0, grey: 0, purple: 0, pink: 0, dark: 0, luma: 0 };
+    const W = w ?? img.width - x, H = h ?? img.height - y, d = g.getImageData(x, y, W, H).data, n = W * H, out = { width: img.width, height: img.height, green: 0, water: 0, stone: 0, gold: 0, grey: 0, muted: 0, purple: 0, pink: 0, dark: 0, luma: 0 };
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], gr = d[i + 1], b = d[i + 2], mx = Math.max(r, gr, b), mn = Math.min(r, gr, b), sat = mx ? (mx - mn) / mx : 0; out.luma += (r * .299 + gr * .587 + b * .114);
       if (gr > r * 1.15 && gr > b * 1.25 && gr > 70) out.green++;
@@ -90,9 +90,10 @@ export async function analyse(page, png, { x = 0, y = 0, w = null, h = null } = 
       if (b > r * 1.2 && r > gr * 1.1 && b > 60) out.purple++;
       if (r > 200 && b > gr * 1.1 && r > b) out.pink++;
       if (sat < .12) out.grey++;
+      if (sat < .2) out.muted++;
       if (mx < 50) out.dark++;
     }
-    for (const k of ['green', 'water', 'stone', 'gold', 'grey', 'purple', 'pink', 'dark']) out[k] = +(out[k] / n).toFixed(4); out.luma = +(out.luma / n).toFixed(2);
+    for (const k of ['green', 'water', 'stone', 'gold', 'grey', 'muted', 'purple', 'pink', 'dark']) out[k] = +(out[k] / n).toFixed(4); out.luma = +(out.luma / n).toFixed(2);
     return out;
   }, { b64: png.toString('base64'), x, y, w, h });
 }

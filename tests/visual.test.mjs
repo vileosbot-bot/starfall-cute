@@ -246,9 +246,13 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     await page.locator('#announce-banner-wrap').waitFor({ state: 'hidden' });
     await page.locator('#killfeed .feed-row').first().waitFor({ state: 'hidden' });
     // central battlefield area only (the minimap and HUD keep their colours)
-    const deadShot = await analyse(page, await baseline('dead'), { x: 300, y: 130, w: 360, h: 280 });
-    // 河道波光在 grayscale(.92) 下稳态约 0.039 蓝色像素；water 阈值放宽到 0.05，“已灰化”仍由 grey > .2 和 green < .01 保证。
-    assert.ok(deadShot.grey > .2 && deadShot.green < .01 && deadShot.water < .05, `battlefield colour is washed out while dead (${JSON.stringify(deadShot)})`);
+    const field = { x: 300, y: 130, w: 360, h: 280 };
+    const deadShot = await analyse(page, await baseline('dead'), field);
+    const liveShot = await analyse(page, spawnShot, field);
+    // A lavender cast is still muted. Spawn paving is muted too, so keep both colour limits.
+    const washedOut = shot => shot.muted > .5 && shot.green < .01 && shot.water < .05;
+    assert.ok(washedOut(deadShot), `battlefield colour is washed out while dead (${JSON.stringify(deadShot)})`);
+    assert.ok(!washedOut(liveShot), `live spawn must not pass the death colour check (${JSON.stringify(liveShot)})`);
     assert.deepEqual(errors, [], 'no page errors in WebGL2 mode');
     await context.close();
 
