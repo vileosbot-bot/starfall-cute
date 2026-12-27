@@ -124,7 +124,11 @@ test('crystal redraws as protected, attackable and destroyed in one match', () =
   const core = world.entities.find(e => e.type === 'core' && e.team === 'red');
   const towers = world.entities.filter(e => e.type === 'tower' && e.team === 'red' && e.lane === 'mid');
   const markers = () => draw({ entities: [core] });
-  const { x, y } = mapToMini(core.x, core.y, 172);
+  const pxPerUnit = 172 / 121;
+  // At this size the 8.5-unit halo is wider than the 8.4px diamond.
+  const margin = (4.5 + 8.5 + 2.1) * pxPerUnit;
+  const expectedAxis = v => Math.min(172 - margin, Math.max(margin, (v + 60.5) * pxPerUnit));
+  const x = expectedAxis(core.x), y = expectedAxis(core.y);
 
   const locked = markers();
   assert.deepEqual(locked('stroke').map(c => [c.stroke, c.alpha]), [['#f0483e', 1]]);

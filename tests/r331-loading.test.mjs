@@ -103,12 +103,21 @@ for (const [width,height,query=''] of [[1280,720],[390,844],[844,390],[320,880],
         is3D:!!window.__starfall.renderer.is3D
       }));
       if (shots) writeFileSync(shots+'/'+tag+'.json', JSON.stringify({data,errors},null,2));
+      const span = data.lastFull - data.full;
       const info = JSON.stringify(data);
+      console.log('[entry]', tag, JSON.stringify({ frames:data.frames, gaps:data.gaps,
+        duration:data.duration, span, tail:data.end - data.lastFull, hidden:data.hidden }));
       assert.deepEqual(errors, []);
-      assert.ok(data.first.top && data.frames >= 2 && data.complete && !data.gaps, info);
-      assert.ok(data.duration >= 1200 && data.lastFull - data.full >= 1200 && data.hidden <= 7000, info);
+      assert.ok(data.first.top, 'first.top: ' + info);
+      assert.ok(data.frames >= 2, 'frames >= 2: ' + info);
+      assert.ok(data.complete, '100% observed: ' + info);
+      assert.ok(!data.gaps, 'no broken frame after first intact frame: ' + info);
+      assert.ok(data.duration >= 1200, 'full to fade >= 1200ms: ' + info);
+      assert.ok(span >= 1200, 'first to last intact RAF >= 1200ms: ' + info);
+      assert.ok(data.hidden <= 7000, 'click to hidden <= 7000ms: ' + info);
       assert.equal(data.screen,'battle');
-      assert.ok(!data.simAdvanced && !data.modal, info);
+      assert.ok(!data.simAdvanced, 'simulation advanced under loading: ' + info);
+      assert.ok(!data.modal, 'unexpected modal: ' + info);
       assert.deepEqual(data.players,[selected]);
       if (query) assert.equal(data.is3D,false);
     } finally {

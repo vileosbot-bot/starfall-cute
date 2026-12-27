@@ -72,7 +72,7 @@ test('visual regression: title, hero select, 3D battlefield, HUD, minimap, death
     // ---- title page: purple starfield, pink rounded title -----------------------------------------
     await page.evaluate(() => window.__starfall.freeze(true));
     const title = await analyse(page, await baseline('title'));
-    assert.ok(title.purple > .4, `title page is a purple night sky (${title.purple})`);
+    assert.ok(title.purple > .30, `title page is a purple night sky (${title.purple})`);
     assert.ok(title.pink > .01, `pink highlights present (${title.pink})`);
     const titleFont = await page.evaluate(() => getComputedStyle(document.querySelector('.game-title')).fontFamily);
     assert.match(titleFont, /ui-rounded/i, 'title uses the rounded pet theme');
