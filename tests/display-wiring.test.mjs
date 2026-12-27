@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { DisplayPerformance, resolveDisplayTier } from '../dist/display.js';
+import { Renderer } from '../dist/render.js';
 import { Renderer3D } from '../dist/render3d.js';
 import { World } from '../dist/sim.js';
 import { launch, openGame, serveDist } from './browser-harness.mjs';
@@ -393,8 +394,7 @@ test('viewport and container events reflow a paused battle on the next drawable 
   frames(1, 16);
   assert.equal(resizes.length, 1, 'empty layout preserves existing buffers');
   assert.equal(draws.length, priorDraws);
-  assert.equal(setupStarsCalls.length, 6,
-    'setupStars invocation count for the current viewport-event burst');
+  assert.equal(setupStarsCalls.length, 1, 'hidden starfield keeps its initial buffer');
 
   for (let n = 0; n < 90; n++) ctx.displayPerformance.sampleFrame(.05);
   ctx.battleScaleDirty = true;
@@ -420,7 +420,9 @@ test('viewport and container events reflow a paused battle on the next drawable 
   assert.equal(resizes.length, 2);
 
   Object.assign(box, { width: 700, height: 400 });
+  const settle = captureLayoutTimer(ctx);
   listeners.containerResize();
+  settle();
   frames(1, 16);
   assert.equal(resizes.length, 3, 'container-only changes trigger a reflow');
   assert.deepEqual(minimaps.at(-1), [700, 400]);
@@ -620,12 +622,28 @@ test('battle settings apply all three tiers to the next draw without replacing t
 });
 
 
+function captureLayoutTimer(ctx) {
+  const timers = new Set();
+  ctx.setTimeout = (callback, delay) => {
+    assert.equal(delay, 200);
+    timers.add(callback);
+    return callback;
+  };
+  ctx.clearTimeout = id => timers.delete(id);
+  return () => {
+    assert.equal(timers.size, 1);
+    const [callback] = timers;
+    timers.clear();
+    callback();
+  };
+}
+
 test('battle viewport commits before the next frame, without drawing or advancing a paused match', () => {
   const { ctx, world, renderer, frames, resizes, draws, box, listeners, layoutTasks } = battleFrameHarness();
   ctx.resizeBattle();
   ctx.showModal('settings', '', { pause: true });
   const prior = { time: world.time, draws: draws.length, sizes: resizes.length };
-  Object.assign(box, { width: 390, height: 844 });
+  Object.assign(box, { width: 690, height: 384 });
   listeners.resize();
   listeners.visualResize();
   listeners.orientationchange();
@@ -633,7 +651,7 @@ test('battle viewport commits before the next frame, without drawing or advancin
   assert.equal(layoutTasks.length, 1, 'coalesce repeated visibility/layout signals within the task');
   assert.equal(resizes.length, prior.sizes);
   layoutTasks.shift()();
-  assert.deepEqual([renderer.width,renderer.height],[390,844]);
+  assert.deepEqual([renderer.width,renderer.height],[690,384]);
   assert.equal(resizes.length, prior.sizes + 1);
   assert.equal(draws.length, prior.draws, 'layout is not a scene draw');
   assert.equal(world.time, prior.time);
@@ -649,15 +667,29 @@ test('Canvas2D viewport still reflows on the existing paint frame', () => {
   renderer.is3D = false;
   ctx.resizeBattle();
   const prior = { sizes: resizes.length, draws: draws.length };
-  Object.assign(box, { width: 390, height: 844 });
+  Object.assign(box, { width: 690, height: 384 });
   listeners.resize();
   listeners.containerResize();
   assert.equal(layoutTasks.length, 0);
   assert.equal(resizes.length, prior.sizes);
   frames(1, 16);
-  assert.deepEqual([renderer.width,renderer.height],[390,844]);
+  assert.deepEqual([renderer.width,renderer.height],[690,384]);
   assert.equal(resizes.length, prior.sizes + 1);
   assert.equal(draws.length, prior.draws + 1);
+});
+
+test('Canvas2D keeps the CSS viewport while capping a large backing buffer', () => {
+  const { ctx, renderer, box } = battleFrameHarness();
+  Object.setPrototypeOf(renderer, Renderer.prototype);
+  delete renderer.resize;
+  const canvas = renderer.canvas = {};
+  renderer.is3D = false;
+  Object.assign(box, { width: 3840, height: 2160 });
+  ctx.resizeBattle();
+  assert.equal(renderer.canvas, canvas);
+  assert.deepEqual([renderer.width, renderer.height], [3840, 2160]);
+  assert.ok(Math.abs(canvas.width * canvas.height - 2_600_000) < 2000);
+  assert.equal(canvas.width, Math.round(renderer.width * renderer.dpr));
 });
 
 test('frozen WebGL repaints changed views once and commits portrait before MSAA validation', () => {
@@ -674,6 +706,9 @@ test('frozen WebGL repaints changed views once and commits portrait before MSAA 
   });
   Object.assign(box, { width: 1812, height: 2176 });
   ctx.resizeBattle();
+  for (const buffer of [renderer.canvas, renderer.overlay]) {
+    assert.ok(buffer.width * buffer.height <= 2_602_000);
+  }
   const time = world.time, prior = draws.length;
   frames(15, 200);
   assert.equal(draws.length, prior + 1);
@@ -682,7 +717,17 @@ test('frozen WebGL repaints changed views once and commits portrait before MSAA 
   assert.equal(draws.length, prior + 2);
   const before = renderer.viewCorners();
   Object.assign(box, { width: 390, height: 844 });
+  const settle = captureLayoutTimer(ctx);
   listeners.resize();
+  Object.assign(box, { width: 412, height: 915 });
+  listeners.visualResize();
+  Object.assign(box, { width: 390, height: 844 });
+  listeners.containerResize();
+  frames(2, 16);
+  assert.equal(layoutTasks.length, 0);
+  assert.equal(renderer.width, 1812);
+  settle();
+  assert.equal(layoutTasks.length, 1);
   layoutTasks.shift()();
   assert.deepEqual([renderer.width, renderer.height], [390, 844]);
   assert.deepEqual([renderer.canvas.width, renderer.canvas.height], [390, 844]);

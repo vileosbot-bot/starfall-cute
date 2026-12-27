@@ -50,7 +50,22 @@ test('save UI: compact landscape, confirmations, reload, resume and delete', asy
       await page.locator('#save-confirm').click();
       assert.equal(await page.evaluate(() => window.__starfall.world.time), saved.meta.time);
       assert.equal(await page.evaluate(() => window.__starfall.world.paused), false);
-      // A page reload exercises main-menu resume, not an in-memory reference.
+      // A reload restores the live match. Explicit quit must leave manual slots intact.
+      await page.reload();
+      await page.waitForFunction(() => window.__starfall?.screen === 'battle');
+      const restored = await page.evaluate(() => {
+        window.__starfall.freeze(true);
+        const { world } = window.__starfall;
+        return { time: world.time, hero: world.player.heroId, fullscreen: !!document.fullscreenElement };
+      });
+      assert.ok(restored.time >= saved.meta.time && restored.time < saved.meta.time + 5);
+      assert.equal(restored.hero, 'fighter');
+      assert.equal(restored.fullscreen, false);
+      await page.locator('#pause-button').click();
+      await page.locator('#quit-match').click();
+      await page.locator('#confirm-quit').click();
+      assert.equal(await page.evaluate(() => localStorage.getItem('sf-cute-autosave-v1')), null);
+      // A second reload exercises main-menu resume from the independent manual slot.
       await page.reload();
       await page.waitForFunction(() => !!window.__starfall);
       await page.evaluate(() => window.__starfall.freeze(true));

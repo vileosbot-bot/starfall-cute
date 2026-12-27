@@ -1,5 +1,5 @@
 import { HEROES, ITEMS, MAP, World, epicDisplayName } from './sim.js';
-import { installMatchHud, bannerTierTiming, killBannerTier, mergeKillBannerDeath, markBannerOut, resetBannerOut, SAVE_SLOTS, readSaveSlot, writeSaveSlot, loadSaveSlot, deleteSaveSlot } from './hud.js';
+import { installMatchHud, bannerTierTiming, killBannerTier, mergeKillBannerDeath, markBannerOut, resetBannerOut, SAVE_SLOTS, readSaveSlot, writeSaveSlot, loadSaveSlot, deleteSaveSlot, writeAutoSave, readAutoSave, loadAutoSave, clearAutoSave } from './hud.js';
 import { canFullscreen, DisplayPerformance, enterGameDisplay, normalizeScreenOrientation, resolveDisplayTier } from './display.js';
 import { makeHostPacing } from './coop-host-pacing.js';
 import { makeRoomDisplay } from './coop-game-display.js';
@@ -769,7 +769,9 @@ async function startMatch(options={}){
     audio.setTrack('battle');updateHUD();canvas.focus({preventScroll:true});lastFrame=performance.now();
     if(online?.role==='host')startHostTimer();
     if(coldRevision!==null)coldSucceeded=true;
+    if(!online&&!options.autoRestore)saveCurrentMatch();
   }catch(err){
+    if(options.autoRestore)throw err;
     if(coldRevision!==null&&coldWorld&&world===coldWorld)world=null;
     if(coldRevision!==null&&!renderer&&(screen!=='selection'||screenRevision!==coldRevision))return;
     if(online){world=null;notify(err?.message||'联机战场未就绪，请重试。','warn');}
@@ -787,6 +789,12 @@ async function startMatch(options={}){
       }
     }else $('#loading').hidden=true;
   }
+}
+function saveCurrentMatch(){
+  if(screen!=='battle'||!world||world.winner)return;
+  try{
+    writeAutoSave(window.localStorage,world,settings,{step:tutorialStep,start:tutorialStart,visible:!$('#tutorial').hidden});
+  }catch{} // Storage access and quota failures must not interrupt play.
 }
 $('#enter-match').addEventListener('click',event=>{
   if(event.isTrusted&&!coopStarting)requestEntryDisplay();
@@ -2120,6 +2128,7 @@ function showQuit(){
   if(!btn||modalType!=='settings'||screen!=='battle'||!world||world.winner)return;
   const now=performance.now();
   if(Number(btn.dataset.confirmUntil)>now){
+    discardAutoSave();
     clearTimeout(btn.quitTimer);closeModal({immediate:true});world=null;changeScreen('home');return;
   }
   clearTimeout(btn.quitTimer);
@@ -2131,6 +2140,11 @@ function showQuit(){
     delete btn.dataset.confirmUntil;btn.id='quit-match';btn.textContent='返回标题';btn.classList.remove('danger');
     btn.style.color='';btn.style.borderColor='';
   },5000);
+}
+
+function discardAutoSave(){
+  if(typeof coopBridge!=='undefined'&&coopBridge)return;
+  try{clearAutoSave(window.localStorage);}catch{}
 }
 
 function openHelp(tab='keys'){
@@ -2426,17 +2440,19 @@ function updateScoreboard(){
 }
 $('#scoreboard-button').addEventListener('click',()=>{if(battleLocked())return;clickSound();openScoreboard({pinned:true});});
 function showResult(){
-  if(resultShown||!world?.winner)return;resultShown=true;const p=world.player,won=world.winner===(p?.team||'blue');audio.play(won?'victory':'defeat');clearMusicReturnTimer();musicReturnTimer=setTimeout(()=>{musicReturnTimer=null;audio.setTrack('menu');},won?2200:1800);
+  if(resultShown||!world?.winner)return;resultShown=true;
+  discardAutoSave();
+  const p=world.player,won=world.winner===(p?.team||'blue');audio.play(won?'victory':'defeat');clearMusicReturnTimer();musicReturnTimer=setTimeout(()=>{musicReturnTimer=null;audio.setTrack('menu');},won?2200:1800);
   $('#tutorial').hidden=true;
   if(settings.tutorial){settings.tutorial=false;saveSettings();}
   const old=storage.read(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[]);storage.write(typeof coopBridge!=='undefined'&&coopBridge?'sf-rebuild-history-coop':'sf-rebuild-history',[{won,heroId:p.heroId,hero:p.name,kda:`${p.kills} / ${p.deaths} / ${p.assists}`,duration:fmt(world.time),date:new Date().toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}),difficulty:difficultyNames[difficulty]},...(Array.isArray(old)?old:[])].slice(0,30));
   showModal('result',`<div class="result-hero ${won?'':'defeat'}"><div class="result-symbol">★</div><h2>${won?'胜利':'失败'}</h2><p>${won?'VICTORY':'DEFEAT'}</p></div>${boardHTML(false)}`,{wide:'result-modal',footer:'<button class="secondary" id="result-home">返回标题</button><button class="primary" id="result-replay">再来一局</button>'});
   $('#result-home').addEventListener('click',()=>{
-    closeModal();world=null;changeScreen('home');
+    discardAutoSave();closeModal();world=null;changeScreen('home');
   });
   const replay=$('#result-replay');
   if(typeof coopBridge!=='undefined'&&coopBridge)replay.hidden=true;
-  else replay.addEventListener('click',()=>{closeModal();world=null;heroSelect();});
+  else replay.addEventListener('click',()=>{discardAutoSave();closeModal();world=null;heroSelect();});
 }
 function scheduleResult(){
   if(resultShown||!world?.winner)return;
@@ -2610,14 +2626,43 @@ function resolveBattleTier(resolutionScale=1){
   }
   return resolveDisplayTier(settings.quality,window.devicePixelRatio,{msaaSamples:battleMsaaOverride,resolutionScale});
 }
+function cappedDpr(width,height,dpr,capPixels=2_600_000){
+  return Math.max(.5,Math.min(dpr,Math.sqrt(capPixels/(width*height))));
+}
+function isViewportJump(prev,next){
+  if(!prev||!(prev.width>0&&prev.height>0&&next.width>0&&next.height>0))return false;
+  const area=prev.width*prev.height;
+  return Math.abs(next.width*next.height-area)>.4*area||
+    (prev.width-prev.height)*(next.width-next.height)<0;
+}
+let lastBattleBox=null,battleLayoutTimer=null;
 function resizeBattle(deferMsaa=false){
+  // A queued microtask or adaptive resolution change can also reach this path.
+  if(battleLayoutTimer!==null)return false;
   const box=battle.getBoundingClientRect();
   if(!(box.width>0&&box.height>0)){battleLayoutDirty=true;return false;}
   if(battleLayoutDirty&&(renderer.width!==box.width||renderer.height!==box.height))interruptBattleSampling();
-  const nativeDpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const nativeDpr=cappedDpr(box.width,box.height,Math.min(2,Math.max(1,window.devicePixelRatio||1)));
   const tier=resolveBattleTier(displayPerformance?.resolutionScale);
   displayOptions={quality:settings.quality,groundDetail:tier.groundDetail,msaaSamples:tier.msaaSamples};
-  renderer.resize(box.width,box.height,tier.dpr,nativeDpr,tier,deferMsaa);
+  const effectiveDpr=cappedDpr(box.width,box.height,tier.dpr);
+  // Overlay and Canvas2D resize clamp to at least 1. Below that, let the
+  // renderer compute CSS geometry without allocating a full-size buffer.
+  if(nativeDpr<1){
+    const key=renderer.is3D?'overlay':'canvas';
+    const surface=renderer[key],ratio=renderer.is3D?nativeDpr:effectiveDpr;
+    renderer[key]=renderer.is3D?null:{};
+    try{renderer.resize(box.width,box.height,effectiveDpr,nativeDpr,tier,deferMsaa);}
+    finally{renderer[key]=surface;}
+    if(renderer.is3D)renderer.overlayDpr=ratio;
+    else renderer.dpr=ratio;
+    if(surface){
+      const w=Math.round(box.width*ratio),h=Math.round(box.height*ratio);
+      if(surface.width!==w)surface.width=w;
+      if(surface.height!==h)surface.height=h;
+    }
+  }else renderer.resize(box.width,box.height,effectiveDpr,nativeDpr,tier,deferMsaa);
+  lastBattleBox={width:box.width,height:box.height};
   renderer.setPostOptions?.({quality:typeof hostPacing!=='undefined'&&hostPacing?hostPacing.quality(settings.quality):settings.quality,fps});
   battleLayoutDirty=battleScaleDirty=false;
   battleDisplayDirty=true;
@@ -2625,6 +2670,17 @@ function resizeBattle(deferMsaa=false){
 }
 function queueBattleLayout(){
   if(screen!=='battle'||!renderer)return;
+  if(battleLayoutTimer!==null||isViewportJump(lastBattleBox,battle.getBoundingClientRect())){
+    clearTimeout(battleLayoutTimer);
+    battleLayoutTimer=setTimeout(()=>{
+      battleLayoutTimer=null;
+      if(screen==='battle'&&renderer)commitBattleLayout();
+    },200);
+    return;
+  }
+  commitBattleLayout();
+}
+function commitBattleLayout(){
   battleLayoutDirty=true;
   // WebGL viewport and camera geometry must not wait for the battle draw
   // loop. Canvas2D retains its existing resize-and-paint frame behavior.
@@ -2637,7 +2693,6 @@ function queueBattleLayout(){
   });
 }
 function resize(){
-  setupStars();
   if(typeof window==='undefined'){
     if(!renderer||screen!=='battle')return;
     const box=battle.getBoundingClientRect();
@@ -2703,7 +2758,7 @@ function frame(now){
   const panelVisible=panel&&!panel.hidden;
   const loading=panelVisible||frame.wasLoading;
   frame.wasLoading=panelVisible;
-  if(typeof viewportResizePending!=='undefined'&&viewportResizePending){viewportResizePending=false;setupStars();}
+  if(typeof viewportResizePending!=='undefined'&&viewportResizePending&&screen!=='battle'){viewportResizePending=false;setupStars();}
   // Legacy frame counters are present only in the older app-display harness.
   if(!gapReset&&typeof frameCount!=='undefined'&&typeof fpsTime!=='undefined'){
     frameCount++;fpsTime+=dt;
@@ -2867,4 +2922,29 @@ if(coopBridge){
     });
   }
   heroSelect();
+}
+
+async function restoreAutoSave(){
+  try{
+    const store=window.localStorage;
+    const record=readAutoSave(store);
+    if(record.status==='empty'||record.status==='unavailable')return;
+    const age=Date.now()-record.meta?.savedAt;
+    if(record.status!=='valid'||age<0||age>30*60*1000){discardAutoSave();return;}
+    const loaded=loadAutoSave(store);
+    loaded.settings=validateSavedSettings(loaded.settings);
+    if(loaded.tutorial.step>tutorialSteps.length)throw new Error('存档引导数据损坏');
+    await startMatch({resume:loaded,autoRestore:true});
+    notify('已恢复上次对局','info');
+  }catch{
+    discardAutoSave();
+    world=null;
+    changeScreen('home');
+  }
+}
+if(!coopBridge){
+  setInterval(saveCurrentMatch,5000);
+  window.addEventListener('pagehide',saveCurrentMatch);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCurrentMatch();});
+  restoreAutoSave();
 }

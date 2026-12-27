@@ -19,7 +19,9 @@ function validSaveTutorial(t) {
     (t.start === null || (t.start && Number.isFinite(t.start.x) && Number.isFinite(t.start.y)));
 }
 export function readSaveSlot(store, slot) {
-  const key = saveSlotKey(slot);
+  return readEnvelope(store, saveSlotKey(slot));
+}
+function readEnvelope(store, key) {
   let raw;
   try { raw = store.getItem(key); }
   catch { return { status: 'unavailable', message: '无法访问本地存储' }; }
@@ -36,7 +38,9 @@ export function readSaveSlot(store, slot) {
   } catch { return { status: 'invalid', message: '存档数据损坏' }; }
 }
 export function writeSaveSlot(store, slot, world, settings, tutorial, savedAt = Date.now()) {
-  const key = saveSlotKey(slot);
+  return writeEnvelope(store, saveSlotKey(slot), world, settings, tutorial, savedAt);
+}
+function writeEnvelope(store, key, world, settings, tutorial, savedAt) {
   if (!world?.player || world.winner) throw new Error('没有可保存的进行中对局');
   const p = world.player;
   const meta = { heroId: p.heroId, level: p.level, time: world.time, kills: p.kills, deaths: p.deaths, assists: p.assists, savedAt };
@@ -48,7 +52,9 @@ export function writeSaveSlot(store, slot, world, settings, tutorial, savedAt = 
   return meta;
 }
 export function loadSaveSlot(store, slot) {
-  const result = readSaveSlot(store, slot);
+  return loadEnvelope(readSaveSlot(store, slot));
+}
+function loadEnvelope(result) {
   if (result.status !== 'valid') throw new Error(result.message || '该档位为空');
   const { meta, settings, tutorial, snapshot } = result.payload;
   const world = World.deserialize(snapshot), p = world.player;
@@ -58,6 +64,15 @@ export function loadSaveSlot(store, slot) {
   return { world, settings, tutorial };
 }
 export function deleteSaveSlot(store, slot) { store.removeItem(saveSlotKey(slot)); }
+
+const AUTO_SAVE_KEY = 'sf-cute-autosave-v1';
+export function writeAutoSave(store, world, settings, tutorial, savedAt = Date.now()) {
+  return writeEnvelope(store, AUTO_SAVE_KEY, world, settings, tutorial, savedAt);
+}
+export function readAutoSave(store) { return readEnvelope(store, AUTO_SAVE_KEY); }
+export function loadAutoSave(store) { return loadEnvelope(readAutoSave(store)); }
+export function clearAutoSave(store) { store.removeItem(AUTO_SAVE_KEY); }
+
 
 export function skillManaState(skill, rank, mp) {
   const cost = rank ? (skill.manaCosts?.[rank - 1] ?? skill.mana ?? 0) : 0;
