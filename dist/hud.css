@@ -51,6 +51,8 @@
 .detail-skills .detail-skill.passive{background:radial-gradient(circle at 40% 30%,#3d4c9e,#151a3a);border-color:#8fa6e8}
 .detail-skills .detail-skill.passive kbd{background:#121b38f5;border-color:#8fa6e888;color:#d6e4ff}
 .detail-skills .detail-skill.mini{flex:.55;border-width:1px;background:#0e1a30}
+.detail-skills .mini + .mini{margin-inline-start:4px}
+.detail-skills .detail-skill.mini kbd{padding-inline:1px}
 .skill-description{min-height:0;padding:10px 12px}
 .skill-description h4{font-size:16px;margin:0 0 6px}
 .skill-description h4 em{font-style:normal;font-size:12px;color:#8ed8ee;margin-left:6px;letter-spacing:.1em}
