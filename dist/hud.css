@@ -2426,3 +2426,11 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 .skill-cluster .sk-skill:not(.locked,.on-cooldown) .sf-hud__sk-pips {
   top:15%;bottom:auto;right:13%;width:44%;
 }
+/* Short desktop: fit the initial FPS row without reducing a control's hit area. */
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #overlay #modal.settings-modal:has(.pause-label) .setting-row{padding-block:2px}
+  #overlay #modal.settings-modal:has(.pause-label) .setting-section{margin-block-start:4px}
+  #selection #roster .hero-card[data-hero="assassin"] .card-info{padding-block-end:4px}
+  body:not([data-coop-role]) #selection #hero-detail .ability{row-gap:6px}
+  #selection #hero-detail .radar-compare>label{display:inline-flex;align-items:center;column-gap:8px}
+}
