@@ -1520,7 +1520,7 @@ export function heroRadarSVG(hero) {
   const values = heroRadarValues(hero);
   const maxima = RADAR_AXES.map(axis => axis.max);
   const points = vertices => vertices.map(({x,y}) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const description = RADAR_AXES.map(({label,max}, i) => `${label} ${values[i]}/${max}`).join('，');
+  const description = RADAR_AXES.map(({label,max}, i) => `${label} ${values[i].toFixed(1)}/${max}`).join('，');
   const rings = [14,28,42].map(r =>
     `<polygon points="${points(radarVertices(maxima,r))}" fill="none" stroke="#7f95c044"/>`).join('');
   const spokes = radarVertices(maxima).map(({x,y}) =>

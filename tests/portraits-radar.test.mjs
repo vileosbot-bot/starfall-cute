@@ -53,7 +53,8 @@ test('each chart has three pentagonal rings, a score polygon and five labeled sp
     for (const [,points] of polygons) assert.equal(points.split(' ').length,5);
     assert.equal(svg.match(/<line /g).length,5);
     assert.deepEqual([...svg.matchAll(/<text [^>]*>([^<]+)</g)].map(m => m[1]), RADAR_AXES.map(a => a.label));
-    assert.ok(svg.includes(`上手 ${scores[hero.id][4]}/10`));
+    assert.equal(svg.match(/aria-label="([^"]+)"/)[1],
+      scores[hero.id].map((score,i) => `${RADAR_AXES[i].label} ${score.toFixed(1)}/10`).join('，'));
     assert.ok(!/NaN|undefined/.test(svg));
   }
 });
@@ -334,10 +335,10 @@ test('comparison uses the same five axes and persists through hero and skill ref
     assert.ok(Math.hypot(x-expected[i].x,y-expected[i].y)<.13);
   }
   assert.ok(chart.label.startsWith(`我方 ${ownLabel}。敌方 美乐蒂`));
-  assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score}`));
+  assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score.toFixed(1)}`));
   select.value = 'assassin';
   onChange();
-  assert.deepEqual(enemyNumbers(),scores.assassin.map(score => ` / ${score}`));
+  assert.deepEqual(enemyNumbers(),scores.assassin.map(score => ` / ${score.toFixed(1)}`));
   select.value = 'mage';
   onChange();
   observer.refresh();
@@ -349,7 +350,7 @@ test('comparison uses the same five axes and persists through hero and skill ref
     assert.equal(foe.chart,chart);
     assert.ok(chart.label.includes('敌方 美乐蒂'));
     assert.deepEqual(ownNumbers(),scores[id]);
-    assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score}`));
+    assert.deepEqual(enemyNumbers(),scores.mage.map(score => ` / ${score.toFixed(1)}`));
     assert.deepEqual(attributes.get('points').split(' '),vertices);
   }
   select.value = '';

@@ -579,7 +579,7 @@ export function observeRadarComparison(root) {
         const side = i === 1 || i === 4;
         if (side) label.setAttribute('dx', i === 1 ? '4' : '-4');
         label.setAttribute('dy', side ? '34' : '28');
-        label.textContent = String(ownScores[i]);
+        label.textContent = ownScores[i].toFixed(1);
         axis.append(label);
         return label;
       }) : [];
@@ -598,7 +598,7 @@ export function observeRadarComparison(root) {
           enemy.setAttribute('data-radar-foe-score', '');
           label.append(enemy);
         }
-        enemy.textContent = ` / ${scores[i]}`;
+        enemy.textContent = ` / ${scores[i].toFixed(1)}`;
       } else {
         enemy?.remove();
       }
@@ -618,7 +618,7 @@ export function observeRadarComparison(root) {
     });
     foe.setAttribute('points', points.join(' '));
     chart.querySelector('polygon:last-of-type').before(foe);
-    const description = RADAR_AXES.map(({label,max}, i) => `${label} ${scores[i]}/${max}`).join('，');
+    const description = RADAR_AXES.map(({label,max}, i) => `${label} ${scores[i].toFixed(1)}/${max}`).join('，');
     chart.setAttribute('aria-label', `我方 ${ownLabel}。敌方 ${CAST[activeOpponent].name} ${description}`);
   }
 
