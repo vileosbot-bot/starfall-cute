@@ -2546,3 +2546,7 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 @media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
   #selection :is(.hero-stage-canvas,.hero-art){top:62px;height:calc(100% - 62px)}
 }
+
+@media (orientation:landscape) and (min-width:1051px){
+  .killfeed .feed-name{white-space:nowrap}
+}
