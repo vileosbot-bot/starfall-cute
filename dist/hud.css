@@ -2564,3 +2564,7 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 }
 
 .settings-modal .setting-note{text-wrap:balance}
+
+@media (orientation:landscape) and (min-width:1051px) and (min-height:531px) and (max-height:620px){
+  #selection .hero-description{text-wrap:balance}
+}
