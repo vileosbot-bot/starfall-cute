@@ -2267,7 +2267,7 @@ function purchaseSelectedShopItem(){
 function renderShopCard(item,steps){
   const card=shopCard(world.player,item,steps);
   const number=card.number?`<b class="item-number">${card.number}</b>`:'';
-  const shoes=card.shoeTier?`<span class="shoe-stage" aria-label="${card.shoeTier}阶鞋">${card.shoeTier===1?'●○':'●●'}</span>`:'';
+  const shoes=card.shoeTier?`<span class="shoe-stage" aria-label="${card.shoeTier}阶鞋">${card.shoeTier}阶</span>`:'';
   return `<button class="item-card ${card.owned?'owned':''} ${!shopSellSelection&&item.id===shopItemId?'selected':''}" data-item="${item.id}">
     <span class="item-meta">${number}${shoes}<span class="item-status">${card.status}</span></span>
     <span class="item-art">${iconSVG(item.id,{color:item.color})}</span><strong>${escape(item.name)}</strong>
@@ -2292,7 +2292,7 @@ function renderShop(){
   const item=sale?.item||getItem(shopItemId);
   const action=sale?`<p class="setting-note is-warn" id="sell-warning" style="color:#ffb475" ${sale.warn?'':'hidden'}>出售推荐装备后将关闭自动出装</p><button class="secondary danger" id="sell-item" style="color:#ffb4a8;border-color:#a64b42">出售 +${sale.value}</button>`:'<progress class="dt-save" aria-label="攒钱进度" max="1"></progress><button class="primary" id="buy-item" aria-keyshortcuts="Enter">购买装备 <kbd>回车</kbd></button>';
   $('#item-detail').innerHTML=`<span class="item-art">${iconSVG(item.id,{color:item.color||'#ead58e'})}</span><h3>${escape(item.name)}</h3><p>${escape(item.description)}${item.passive?`<br><br><span style="color:#c3cfe2">${escape(item.passive.name||'装备效果')}</span>`:''}</p><div class="item-price" id="item-price"></div>${action}`;
-  $('#shop-inventory').innerHTML='<span>当前装备</span>'+Array.from({length:6},(_,i)=>{const item=getItem(player.items[i]),selected=sale?.slot===i;return `<button data-sell="${i}" ${item?'':'disabled'} aria-pressed="${selected}" ${selected?'class="selected" style="outline:2px solid #e8cf90"':''} title="${item?escape(`选择 ${item.name}，返还 ${Math.floor(item.price*.6)} 金币`):'空装备栏'}" aria-label="${item?escape(`选择 ${item.name}`):'空装备栏'}">${item?iconSVG(item.id,{color:item.color||'#ecd79c'})+'<small>选择</small>':''}</button>`;}).join('');
+  $('#shop-inventory').innerHTML='<span>当前装备</span>'+Array.from({length:6},(_,i)=>{const item=getItem(player.items[i]),selected=sale?.slot===i;return `<button data-sell="${i}" ${item?'':'disabled'} aria-pressed="${selected}" ${selected?'class="selected" style="outline:2px solid #e8cf90"':''} title="${item?escape(`选择 ${item.name}，返还 ${Math.floor(item.price*.6)} 金币`):'空装备栏'}" aria-label="${item?escape(`选择 ${item.name}`):'空装备栏'}">${item?iconSVG(item.id,{color:item.color||'#ecd79c'})+`<small>${escape(item.name)}</small>`:''}</button>`;}).join('');
   $$('[data-category]').forEach(b=>b.addEventListener('click',()=>{shopSellSelection=null;shopCategory=b.dataset.category;if(shopCategory==='推荐'&&next)shopItemId=next.item.id;renderShop();}));
   $$('#shop-grid [data-item]').forEach(b=>b.addEventListener('click',()=>{shopSellSelection=null;shopItemId=b.dataset.item;audio.play('ui');renderShop();}));
   $('#buy-item')?.addEventListener('click',purchaseSelectedShopItem);

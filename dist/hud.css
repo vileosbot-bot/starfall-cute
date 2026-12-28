@@ -2550,3 +2550,11 @@ body[data-coop-side=red] .score-table[data-team="red"] tr:not(.is-you) .sb-gold-
 @media (orientation:landscape) and (min-width:1051px){
   .killfeed .feed-name{white-space:nowrap}
 }
+
+/* Give equipped slots a single-line name without taking height from the shop. */
+#shop-inventory button[data-sell]:not(:disabled){width:74px;min-width:0}
+#shop-inventory button[data-sell] > small{inset-inline:2px;font-size:11px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (orientation:portrait) and (max-width:550px){
+  #shop-inventory button[data-sell]:not(:disabled){padding-block:0 22px}
+  #shop-inventory button[data-sell] > small{bottom:1px;font-size:10px;line-height:10px;white-space:normal;text-wrap:balance}
+}
